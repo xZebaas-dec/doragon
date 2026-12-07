@@ -54,7 +54,7 @@ Abra `index.html` desde un servidor local (por ejemplo, `python -m http.server` 
 ## Desarrollo
 
 ```bash
-npm test                # 20 tests con node --test
+npm test                # 27 tests con node --test
 npm run test:coverage   # cobertura de lectura, liquidacion y exportar
 npm run ejemplo         # escribe el Excel de ejemplo en datos-ejemplo/
 ```
