@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doragon · Consultoría de gestión en Huancayo</title>
+<meta name="description" content="Doragon ordena registros, audita datos y construye herramientas pequeñas para negocios y empresas. Práctica independiente de Claudio Sebastián López, Huancayo.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'" />
+<style>
+/* Autocontenido: funciona sin internet. Composición asimétrica sobre 12 columnas; un solo acento. */
+:root{
+  --bg:#FAF7F1; --surface:#FFFFFF; --text:#1A1714; --muted:#6B635B;
+  --rule:#E4DED5; --rule-strong:#CFC7BB; --accent:#C0362E; --accent-ink:#FDF6F5;
+  --sans:"Inter","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --step-1:1.2rem; --step-2:1.6rem; --step-3:clamp(1.8rem,1.2rem + 2vw,2.4rem);
+  --step-5:clamp(2.5rem,1rem + 6vw,6.5rem);
+  --gutter:clamp(1.25rem,4vw,5rem);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171411; --surface:#1F1B17; --text:#F2EDE5; --muted:#A79D91;
+         --rule:#332E28; --rule-strong:#4A443C; --accent:#E26A61; --accent-ink:#1A0F0E; }
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;}
+a{color:inherit;}
+p{margin:0;}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(.75rem,1vw,1.5rem);
+  padding-inline:var(--gutter);max-width:1400px;margin-inline:auto;}
+.mono{font:500 .75rem/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.display{font-weight:640;letter-spacing:-.03em;line-height:1;margin:0;text-wrap:balance;}
+nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  padding:1.1rem var(--gutter);border-bottom:1px solid var(--rule);max-width:1400px;margin-inline:auto;}
+nav .wm{font-weight:600;letter-spacing:.14em;font-size:.95rem;}
+nav .enlaces{display:flex;gap:1.5rem;}
+nav a{text-decoration:none;border-bottom:1px solid var(--rule-strong);padding-bottom:2px;}
+nav a:hover,nav a:focus-visible{color:var(--accent);border-color:var(--accent);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px;}
+
+.hero{padding-block:clamp(2.25rem,5vw,4rem) clamp(2.5rem,5vw,4rem);row-gap:1.6rem;}
+.hero .meta{grid-column:1/span 12;display:flex;gap:.2rem 1.6rem;flex-wrap:wrap;}
+.hero h1{grid-column:1/span 10;font-size:var(--step-5);}
+.hero h1 em{font-style:normal;color:var(--accent);}
+.hero .sub{grid-column:3/span 6;color:var(--muted);font-size:var(--step-1);line-height:1.45;}
+
+section{padding-block:clamp(2.5rem,5vw,4.5rem);}
+.rotulo{grid-column:1/-1;border-top:1px solid var(--text);padding-top:1rem;margin-bottom:clamp(1.5rem,3vw,2.5rem);
+  display:flex;justify-content:space-between;}
+
+.puerta{grid-column:span 6;display:flex;flex-direction:column;gap:.9rem;padding:1.6rem 0 1.8rem;
+  border-top:1px solid var(--rule);text-decoration:none;transition:border-color .2s;}
+.puerta + .puerta{padding-left:clamp(1rem,2.5vw,2.5rem);border-left:1px solid var(--rule);}
+.puerta:hover,.puerta:focus-visible{border-top-color:var(--accent);}
+.puerta h2{margin:0;font-size:var(--step-3);font-weight:640;letter-spacing:-.025em;line-height:1.08;}
+.puerta p{color:var(--muted);max-width:44ch;}
+.puerta .ir{font:500 .75rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-top:auto;}
+
+.peldano{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;
+  padding-block:1.4rem;border-bottom:1px solid var(--rule);}
+.peldano:first-of-type{border-top:1px solid var(--rule);}
+.peldano .n{grid-column:1/span 1;font:500 .8rem/1 var(--mono);color:var(--accent);}
+.peldano h3{grid-column:2/span 4;margin:0;font-size:var(--step-2);font-weight:640;letter-spacing:-.02em;line-height:1.15;}
+.peldano p{grid-column:6/span 4;color:var(--muted);}
+.peldano .precio{grid-column:10/span 3;text-align:right;font:500 1.05rem/1.3 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.peldano .precio small{display:block;font-size:.75rem;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-top:.2rem;}
+.nota{grid-column:2/span 8;margin-top:1.4rem;color:var(--muted);font-size:.88rem;}
+.nota a{color:var(--text);}
+
+.hecho{grid-column:span 4;padding-top:1rem;border-top:1px solid var(--rule);}
+.hecho .v{font:600 clamp(1.6rem,1rem + 2vw,2.4rem)/1.1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.hecho .v em{font-style:normal;color:var(--accent);}
+.hecho p{color:var(--muted);font-size:.9rem;margin-top:.4rem;max-width:34ch;}
+.mas{grid-column:1/-1;margin-top:2rem;display:flex;gap:2rem;flex-wrap:wrap;}
+.rule-link{text-decoration:none;border-bottom:1px solid var(--rule-strong);padding-bottom:.35rem;transition:color .2s,border-color .2s;}
+.rule-link:hover,.rule-link:focus-visible{color:var(--accent);border-color:var(--accent);}
+
+.cierre{border-top:1px solid var(--text);padding-block:clamp(3rem,7vw,5.5rem);}
+.cierre h2{grid-column:1/span 8;font-size:var(--step-5);}
+.cierre .act{grid-column:9/span 4;align-self:end;display:flex;flex-direction:column;gap:.8rem;}
+.cta{display:flex;justify-content:space-between;text-decoration:none;font-weight:600;padding:.9rem 1.1rem;
+  background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);transition:filter .2s;}
+.cta:hover,.cta:focus-visible{filter:brightness(1.08);}
+footer{border-top:1px solid var(--rule);padding:1.4rem var(--gutter) 2.5rem;display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:.6rem;max-width:1400px;margin-inline:auto;}
+
+@media (max-width:860px){
+  .hero h1,.hero .sub,.puerta,.peldano .n,.peldano h3,.peldano p,.peldano .precio,.nota,.hecho,.cierre h2,.cierre .act{grid-column:1/-1;}
+  .puerta + .puerta{padding-left:0;border-left:0;}
+  .peldano{row-gap:.5rem;}
+  .peldano .precio{text-align:left;}
+  .hecho{margin-bottom:1.5rem;}
+  .cierre .act{margin-top:2rem;}
+}
+
+/* Barra de navegación única del sitio */
+nav.dn{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.5rem;border-bottom:1px solid var(--rule);}
+.dn a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding-bottom:0;}
+.dn-marca{font-weight:600;letter-spacing:.14em;font-size:.95rem;color:var(--text);}
+.dn-enlaces{display:flex;align-items:center;gap:clamp(.9rem,2.5vw,1.6rem);font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;}
+.dn-enlaces a:hover,.dn-enlaces a:focus-visible{color:var(--accent);}
+.dn .dn-cta{padding:0 .9rem;background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.dn .dn-cta:hover,.dn .dn-cta:focus-visible{color:var(--accent-ink);filter:brightness(1.08);}
+@media (max-width:520px){.dn-servicios{display:none !important;}}
+
+.hero-act{grid-column:3/span 8;display:flex;flex-wrap:wrap;gap:.8rem 1.6rem;align-items:center;}
+.hero-act .cta{min-height:48px;align-items:center;gap:1.5rem;}
+.rule-link{display:inline-flex;align-items:center;min-height:44px;}
+@media (max-width:860px){.hero-act{grid-column:1/-1;}}
+</style>
+</head>
+<body>
+
+<nav class="dn" aria-label="Navegación principal">
+  <a class="dn-marca" href="inicio.html">DORAGON</a>
+  <span class="dn-enlaces">
+    <a class="dn-servicios" href="inicio.html#servicios">Servicios</a>
+    <a href="portafolio.html">Portafolio</a>
+    <a class="dn-cta" href="https://wa.me/51980443485?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Doragon%20y%20quiero%20conversar">WhatsApp</a>
+  </span>
+</nav>
+
+<main>
+<header class="grid hero">
+  <div class="meta mono"><span>Consultoría de gestión</span><span>Claudio Sebastián López</span><span>Huancayo · Perú</span></div>
+  <h1 class="display">Procesos en orden.<br>Datos que cuadran.<br><em>Una herramienta a la vez.</em></h1>
+  <p class="sub">Doragon ordena registros, audita datos y construye herramientas pequeñas sobre lo que el negocio ya usa: el celular, WhatsApp y las hojas de cálculo. Sin sistemas nuevos ni licencias.</p>
+  <div class="hero-act">
+    <a class="cta" href="https://wa.me/51980443485?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Doragon%20y%20quiero%20conversar"><span>Escribir por WhatsApp</span><span aria-hidden="true">→</span></a>
+    <a class="rule-link" href="#servicios">Ver servicios y precios ↓</a>
+  </div>
+</header>
+
+<section class="grid" aria-labelledby="t-hecho">
+  <div class="rotulo mono"><span id="t-hecho">/ Trabajo hecho</span><span>Casos reales, empresas anónimas</span></div>
+  <div class="hecho"><div class="v">176</div><p>archivos Excel de facturación logística consolidados en una base única, sin pérdida de datos.</p></div>
+  <div class="hecho"><div class="v"><em>239,649</em></div><p>filas ocultas por filtros detectadas: alteraban los totales facturables.</p></div>
+  <div class="hecho"><div class="v">US$ 180,903</div><p>en valorizaciones de mantenimiento verificadas contra los documentos fuente.</p></div>
+  <div class="mas">
+    <a class="rule-link" href="portafolio.html">Ver los casos y las demos →</a>
+    <a class="rule-link" href="auditor-fletes/index.html?demo=1">Probar el auditor de fletes (datos ficticios) →</a>
+    <a class="rule-link" href="validador-consolidados/index.html?demo=1">Probar el validador de consolidados →</a>
+    <a class="rule-link" href="cobranzas-vencidas/index.html?demo=1">Probar cobranzas vencidas →</a>
+    <a class="rule-link" href="liquidador-viajes/index.html?demo=1">Probar el liquidador de viajes →</a>
+    <a class="rule-link" href="costeo-ordenes/index.html?demo=1">Probar el costeo de órdenes →</a>
+  </div>
+</section>
+
+<section class="grid" aria-labelledby="t-puertas">
+  <div class="rotulo mono"><span id="t-puertas">/ Dos puertas de entrada</span><span>Según el tamaño</span></div>
+  <a class="puerta" href="landing.html">
+    <span class="mono">Negocio · bodega, ferretería, restaurante, taller</span>
+    <h2>Las ventas y los fiados siguen en un cuaderno</h2>
+    <p>Ventas, caja, fiados y stock ordenados en el celular, con el personal capacitado para que funcione solo.</p>
+    <span class="ir">Ver Negocio Digital →</span>
+  </a>
+  <a class="puerta" href="micro-apps.html">
+    <span class="mono">Empresa · distribuidora, mayorista, manufactura</span>
+    <h2>La operación vive en Excel y cada mes alguien lo revisa a mano</h2>
+    <p>Una herramienta de una sola función sobre los Excel de la empresa. Cinco demos: fletes, consolidados, cobranzas, viajes y costeo de órdenes.</p>
+    <span class="ir">Ver micro apps →</span>
+  </a>
+</section>
+
+<section class="grid" id="servicios" aria-labelledby="t-escalera">
+  <div class="rotulo mono"><span id="t-escalera">/ Escalera de servicios</span><span>De menor a mayor alcance</span></div>
+  <article class="peldano">
+    <span class="n">1</span><h3>Diagnóstico exprés</h3>
+    <p>Una visita de 60 a 90 minutos y un informe con las 3 mejoras que más dinero ahorran.</p>
+    <div class="precio">S/ 150<small>Se descuenta del paquete</small></div>
+  </article>
+  <article class="peldano">
+    <span class="n">2</span><h3>Negocio Digital</h3>
+    <p>Del cuaderno al celular: ventas, caja, fiados y stock, más capacitación. De 2 a 3 semanas.</p>
+    <div class="precio">S/ 900 – 1,800<small>Por proyecto</small></div>
+  </article>
+  <article class="peldano">
+    <span class="n">3</span><h3>Micro apps</h3>
+    <p>Un problema, una herramienta, 2 semanas o menos: fletes, consolidados, cobranzas, liquidación de viajes o costeo de órdenes.</p>
+    <div class="precio">S/ 400 – 5,000<small>Según alcance</small></div>
+  </article>
+  <article class="peldano">
+    <span class="n">4</span><h3>Mejora continua</h3>
+    <p>Diagnóstico operativo y rediseño de procesos con Pareto, VSM y retorno por acción, sobre datos ya ordenados.</p>
+    <div class="precio">S/ 2,000 – 7,000<small>Por proyecto</small></div>
+  </article>
+  <p class="nota">Precios referenciales. Pago 50% al inicio y 50% a la entrega. Se emite Recibo por Honorarios Electrónico, sin IGV. Detalle en el <a href="tarifario.html">tarifario</a>.</p>
+</section>
+
+<section class="grid cierre" id="contacto" aria-labelledby="t-cierre">
+  <h2 class="display" id="t-cierre">Empieza con una conversación.</h2>
+  <div class="act">
+    <a class="cta" href="https://wa.me/51980443485?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Doragon%20y%20quiero%20conversar"><span>Escribir por WhatsApp</span><span aria-hidden="true">→</span></a>
+    <p class="mono">Diagnóstico desde S/ 150 · sin compromiso</p>
+  </div>
+</section>
+</main>
+
+<footer class="mono">
+  <span>DORAGON · Claudio Sebastián López</span>
+  <span>Huancayo · Junín · Perú · 2026</span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doragon Presenta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Diagnóstico para tableta: el cliente pone sus números, ve su propio flujo y lo que le cuesta. */
+:root{
+  --papel:#FAF7F1; --superficie:#FFFFFF; --tinta:#1A1714; --suave:#6B635B;
+  --linea:#E4DED5; --linea-fuerte:#CFC7BB; --bermellon:#C0362E; --bermellon-tinta:#FDF6F5; --bermellon-suave:#F8E6E3;
+  --ok:#2E7D4F; --ok-suave:#E3F1E8; --aviso:#9A5B00; --aviso-fondo:#F6ECD9; --qr-fondo:#FFFFFF;
+  --sans:"Inter","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --titulo:clamp(1.6rem,1rem + 2.2vw,2.5rem);
+  --margen:clamp(1.25rem,4vw,3.5rem);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --papel:#171411; --superficie:#1F1B17; --tinta:#F2EDE5; --suave:#A79D91;
+    --linea:#332E28; --linea-fuerte:#4A443C; --bermellon:#E26A61; --bermellon-tinta:#1A0F0E; --bermellon-suave:#3A1F1C;
+    --ok:#5BBF8A; --ok-suave:#1D3327; --aviso:#E0A44C; --aviso-fondo:#33291A; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --papel:#171411; --superficie:#1F1B17; --tinta:#F2EDE5; --suave:#A79D91;
+  --linea:#332E28; --linea-fuerte:#4A443C; --bermellon:#E26A61; --bermellon-tinta:#1A0F0E; --bermellon-suave:#3A1F1C;
+  --ok:#5BBF8A; --ok-suave:#1D3327; --aviso:#E0A44C; --aviso-fondo:#33291A; color-scheme:dark; }
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;background:var(--papel);color:var(--tinta);font:18px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;}
+p,h1,h2,h3,dl,dd,ul,ol{margin:0;}
+ul,ol{padding:0;list-style:none;}
+button{font:inherit;color:inherit;cursor:pointer;}
+:focus-visible{outline:3px solid var(--bermellon);outline-offset:3px;}
+[hidden]{display:none !important;}
+.mono{font:500 .8rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--suave);}
+.titulo{font-size:var(--titulo);font-weight:640;letter-spacing:-.03em;line-height:1.05;text-wrap:balance;}
+.titulo em{font-style:normal;color:var(--bermellon);}
+.sub{font-size:1.1rem;color:var(--suave);max-width:60ch;line-height:1.4;}
+
+.cabecera{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem var(--margen);border-bottom:1px solid var(--linea);}
+.marca{font-weight:600;letter-spacing:.14em;}
+.pie{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:.6rem var(--margen);border-top:1px solid var(--linea);background:var(--superficie);}
+.paso-btn{min-width:56px;min-height:56px;border:1px solid var(--tinta);background:transparent;font-size:1.4rem;line-height:1;}
+.paso-btn:disabled{opacity:.3;cursor:default;}
+.paso-btn:not(:disabled):active{background:var(--tinta);color:var(--papel);}
+.indice{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;min-width:0;}
+.indice::-webkit-scrollbar{display:none;}
+.indice button{flex:none;min-height:48px;padding:0 .8rem;border:0;border-top:3px solid transparent;background:transparent;
+  font:500 .78rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--suave);white-space:nowrap;}
+.indice button[aria-current="true"]{color:var(--tinta);border-top-color:var(--bermellon);}
+
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0;}
+.deck::-webkit-scrollbar{display:none;}
+.pantalla{flex:none;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;
+  padding:clamp(1rem,3vh,2.25rem) var(--margen);display:grid;align-content:start;gap:clamp(.9rem,2.2vh,1.5rem);}
+.pantalla.centrada{align-content:center;}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.25rem,3vw,3rem);align-items:start;}
+.dos>*{min-width:0;}
+.pila{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr);}
+.aviso{justify-self:start;padding:.35rem .7rem;border:1px dashed var(--aviso);color:var(--aviso);background:var(--aviso-fondo);font:600 .8rem/1.3 var(--mono);}
+.btn{min-height:52px;padding:0 1.1rem;border:1px solid var(--tinta);background:transparent;font-weight:600;font-size:1rem;}
+.btn:active{background:var(--tinta);color:var(--papel);}
+.btn.fuerte{background:var(--bermellon);border-color:var(--bermellon);color:var(--bermellon-tinta);}
+.btn.fuerte:active{filter:brightness(.9);background:var(--bermellon);color:var(--bermellon-tinta);}
+.btn.chico{min-height:44px;font-size:.9rem;padding:0 .8rem;}
+.acciones{display:flex;flex-wrap:wrap;gap:.6rem;}
+.segmento{display:inline-flex;border:1px solid var(--tinta);}
+.segmento button{min-height:48px;padding:0 1.2rem;border:0;background:transparent;font-weight:600;}
+.segmento button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);}
+
+/* Inicio */
+.inicio .titulo{font-size:clamp(2.4rem,1rem + 5.5vw,5rem);line-height:.98;letter-spacing:-.035em;max-width:14ch;}
+.modos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+.modo{text-align:left;min-height:132px;padding:1.2rem 1.3rem;border:1px solid var(--linea-fuerte);background:var(--superficie);display:grid;gap:.4rem;align-content:start;}
+.modo b{font-size:1.45rem;font-weight:640;letter-spacing:-.02em;line-height:1.15;}
+.modo span{color:var(--suave);font-size:1rem;line-height:1.35;}
+.modo .ir{font:500 .8rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bermellon);margin-top:.3rem;}
+.modo[aria-pressed="true"]{border-color:var(--bermellon);border-left-width:6px;padding-left:calc(1.3rem - 5px);}
+
+/* Sus números */
+.controles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem clamp(1.25rem,3vw,3rem);}
+.control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .8rem;align-items:baseline;padding:.45rem 0;border-top:1px solid var(--linea);}
+.control label{font-weight:600;font-size:1rem;line-height:1.25;}
+.control output{font:600 1.15rem/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--bermellon);white-space:nowrap;}
+.control input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--bermellon);}
+.control small{grid-column:1/-1;color:var(--suave);font-size:.85rem;line-height:1.3;margin-top:-.35rem;}
+
+/* Flujograma */
+.flujo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1.6rem;counter-reset:paso;}
+.nodo{position:relative;text-align:left;min-height:150px;padding:.8rem .85rem;border:1px solid var(--linea-fuerte);background:var(--superficie);
+  display:grid;gap:.35rem;align-content:start;counter-increment:paso;}
+.nodo::before{content:counter(paso);font:500 .75rem/1 var(--mono);color:var(--suave);}
+.nodo:not(.ultimo)::after{content:"→";position:absolute;right:-1.3rem;top:50%;transform:translateY(-50%);font-size:1.1rem;color:var(--suave);}
+.nodo b{font-size:1.02rem;font-weight:640;line-height:1.2;letter-spacing:-.01em;}
+.nodo .dato{font:600 .95rem/1.25 var(--mono);font-variant-numeric:tabular-nums;color:var(--suave);}
+.nodo.fuga{border-color:var(--bermellon);background:var(--bermellon-suave);}
+.nodo.fuga .dato{color:var(--bermellon);}
+.nodo.bien{border-color:var(--ok);background:var(--ok-suave);}
+.nodo.bien .dato{color:var(--ok);}
+.nodo[aria-pressed="true"]{outline:3px solid var(--tinta);outline-offset:2px;}
+.detalle{min-height:4.6em;padding:.8rem 1rem;border-left:4px solid var(--bermellon);background:var(--superficie);font-size:1.05rem;line-height:1.4;}
+.detalle.bien{border-left-color:var(--ok);}
+.leyenda{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;font-size:.9rem;color:var(--suave);}
+.leyenda i{display:inline-block;width:.9rem;height:.9rem;margin-right:.4rem;vertical-align:-.1rem;border:1px solid var(--bermellon);background:var(--bermellon-suave);}
+.leyenda i.b{border-color:var(--ok);background:var(--ok-suave);}
+
+/* Lo que cuesta */
+.cifra{font:700 clamp(2.6rem,.6rem + 5.4vw,4.6rem)/.95 var(--sans);letter-spacing:-.045em;color:var(--bermellon);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .8rem;padding:.55rem 0;border-top:1px solid var(--linea);}
+.barra b{font-weight:600;font-size:1rem;} .barra .v{font:600 1rem/1.4 var(--mono);font-variant-numeric:tabular-nums;}
+.barra .pista{grid-column:1/-1;height:12px;background:var(--linea);}
+.barra .pista i{display:block;height:100%;background:var(--bermellon);}
+.barra small{grid-column:1/-1;color:var(--suave);font-size:.84rem;line-height:1.35;font-family:var(--mono);}
+.equivale{padding:.8rem 1rem;border:1px solid var(--tinta);font-size:1.05rem;line-height:1.4;}
+.equivale b{color:var(--bermellon);}
+
+/* Demos */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);}
+.kpi{background:var(--superficie);padding:.7rem .9rem;min-width:0;}
+.kpi dt{font:500 .72rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--suave);}
+.kpi dd{font:640 clamp(1.3rem,.9rem + 1.3vw,1.8rem)/1.1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.kpi small{display:block;font-size:.84rem;color:var(--suave);line-height:1.3;}
+.kpi.mal dd{color:var(--bermellon);} .kpi.bien dd{color:var(--ok);}
+.rotulo{font:500 .8rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--suave);margin-bottom:.4rem;}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.6rem;align-items:center;padding:.45rem 0;border-top:1px solid var(--linea);}
+.fila b{font-weight:600;} .fila span{display:block;color:var(--suave);font-size:.86rem;}
+.vacio{padding:.8rem 0;color:var(--ok);font-weight:600;border-top:1px solid var(--linea);}
+.mensaje{min-height:3.2em;padding:.7rem .9rem;border-left:4px solid var(--bermellon);background:var(--superficie);font-size:1rem;}
+.tabla{width:100%;border-collapse:collapse;font-size:.96rem;}
+.tabla th{text-align:left;font:500 .72rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--suave);padding:.3rem .6rem .3rem 0;border-bottom:1px solid var(--tinta);}
+.tabla td{padding:.42rem .6rem .42rem 0;border-bottom:1px solid var(--linea);vertical-align:top;}
+.tabla .d{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0;padding-left:.8rem;}
+
+/* Pruebas reales */
+.grafico{display:grid;gap:.15rem;}
+.columna{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) auto;gap:.8rem;align-items:center;min-height:48px;padding:0 .4rem;border:0;background:transparent;text-align:left;width:100%;}
+.columna .n{font-size:.95rem;line-height:1.2;}
+.columna .pista{height:22px;background:var(--linea);}
+.columna .pista i{display:block;height:100%;background:var(--tinta);opacity:.55;}
+.columna[aria-pressed="true"]{background:var(--superficie);}
+.columna[aria-pressed="true"] .pista i{background:var(--bermellon);opacity:1;}
+.columna .v{font:600 1rem/1 var(--mono);font-variant-numeric:tabular-nums;}
+.total{display:flex;justify-content:space-between;gap:1rem;padding:.6rem .4rem 0;border-top:2px solid var(--tinta);font-weight:600;}
+.total .v{font-family:var(--mono);color:var(--bermellon);white-space:nowrap;}
+
+/* Siguiente paso */
+.qr{width:min(38vh,260px);aspect-ratio:1;max-width:100%;padding:12px;background:var(--qr-fondo);border:1px solid var(--linea-fuerte);}
+.qr svg{display:block;width:100%;height:100%;}
+.telefono{font:600 clamp(1.5rem,1rem + 2vw,2.2rem)/1 var(--mono);letter-spacing:-.02em;user-select:all;}
+.resumen{display:grid;gap:0;}
+.resumen div{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--linea);}
+.resumen dt{color:var(--suave);} .resumen dd{font:600 1rem/1.4 var(--mono);font-variant-numeric:tabular-nums;text-align:right;}
+
+@media (max-width:900px){
+  .dos,.controles{grid-template-columns:minmax(0,1fr);}
+  .flujo{grid-auto-flow:row;gap:1.4rem;}
+  .nodo{min-height:0;}
+  .nodo:not(.ultimo)::after{content:"↓";right:auto;left:1rem;top:auto;bottom:-1.35rem;transform:none;}
+}
+@media (max-width:700px){
+  body{font-size:16px;}
+  .modos{grid-template-columns:minmax(0,1fr);}
+  .columna{grid-template-columns:minmax(0,1fr) auto;} .columna .pista{grid-column:1/-1;grid-row:2;}
+  .indice button{padding:0 .55rem;}
+}
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <span class="marca">DORAGON</span>
+  <span class="mono">Claudio Sebastián López · ingeniero industrial</span>
+</header>
+
+<main class="deck" id="deck" tabindex="0" aria-label="Diagnóstico de Doragon">
+
+  <section class="pantalla inicio centrada" id="inicio" aria-labelledby="t-inicio">
+    <p class="mono">Diagnóstico en la mesa · 3 minutos</p>
+    <h1 class="titulo" id="t-inicio">Veamos <em>su</em> negocio, con <em>sus</em> números.</h1>
+    <p class="sub">Usted mueve los controles. La tableta dibuja cómo fluye hoy su operación y calcula cuánto le cuesta cada mes. Nada de esto se guarda ni se envía.</p>
+    <div class="modos">
+      <button type="button" class="modo" id="modo-negocio" aria-pressed="true"><b>Vendo, fío y cobro</b><span>Bodega, ferretería, restaurante, taller, distribuidora.</span><span class="ir">Empezar →</span></button>
+      <button type="button" class="modo" id="modo-fletes" aria-pressed="false"><b>Mi empresa paga fletes</b><span>Contrata transportistas y aprueba sus facturas.</span><span class="ir">Empezar →</span></button>
+    </div>
+  </section>
+
+  <section class="pantalla" id="numeros" aria-labelledby="t-numeros">
+    <div><p class="mono">1 · Sus números</p>
+      <h2 class="titulo" id="t-numeros">Mueva cada control hasta que se parezca a su negocio</h2></div>
+    <div class="controles" id="controles"></div>
+    <p class="sub" style="font-size:.95rem">Los valores iniciales son solo un punto de partida. Si no sabe uno exacto, ponga su mejor cálculo: no saberlo también es parte del diagnóstico.</p>
+  </section>
+
+  <section class="pantalla" id="flujo" aria-labelledby="t-flujo">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem">
+      <div><p class="mono">2 · Su flujo</p><h2 class="titulo" id="t-flujo">Toque cada paso para ver qué pasa ahí</h2></div>
+      <div class="segmento" role="group" aria-label="Estado del flujo">
+        <button type="button" id="ver-hoy" aria-pressed="true">Hoy</button>
+        <button type="button" id="ver-orden" aria-pressed="false">Con orden</button>
+      </div>
+    </div>
+    <div class="flujo" id="nodos"></div>
+    <p class="detalle" id="detalle" aria-live="polite"></p>
+    <p class="leyenda"><span><i></i>Paso donde hoy se pierde dinero o tiempo</span><span><i class="b"></i>Paso que queda bajo control</span></p>
+  </section>
+
+  <section class="pantalla" id="costo" aria-labelledby="t-costo">
+    <div><p class="mono">3 · Lo que cuesta</p>
+      <h2 class="titulo" id="t-costo">Con los números que usted puso</h2></div>
+    <div class="dos">
+      <div class="pila">
+        <p class="cifra" id="c-total"></p>
+        <p class="sub" id="c-leyenda"></p>
+        <p class="equivale" id="c-equivale"></p>
+        <p class="sub" style="font-size:.92rem" id="c-nota"></p>
+      </div>
+      <div id="c-barras"></div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pruebe" aria-labelledby="t-pruebe">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem">
+      <div><p class="mono">4 · Pruébelo</p><h2 class="titulo" id="t-pruebe">Así se ve cuando está ordenado</h2></div>
+      <div class="segmento" role="group" aria-label="Demo">
+        <button type="button" id="demo-negocio-btn" aria-pressed="true">Negocio</button>
+        <button type="button" id="demo-fletes-btn" aria-pressed="false">Fletes</button>
+      </div>
+    </div>
+
+    <div class="dos" id="demo-negocio">
+      <div class="pila">
+        <span class="aviso">Bodega de ejemplo · datos inventados</span>
+        <dl class="kpis">
+          <div class="kpi"><dt>Ventas de hoy</dt><dd id="k-ventas"></dd><small id="k-ventas-nota"></small></div>
+          <div class="kpi" id="k-fiados-caja"><dt>Fiados por cobrar</dt><dd id="k-fiados"></dd><small id="k-fiados-nota"></small></div>
+          <div class="kpi" id="k-cuadre-caja"><dt>Cuadre de caja</dt><dd id="k-cuadre"></dd><small id="k-cuadre-nota"></small></div>
+          <div class="kpi"><dt>Efectivo · Yape · Plin</dt><dd id="k-medios" style="font-size:1rem;line-height:1.45"></dd></div>
+        </dl>
+        <div class="acciones">
+          <button type="button" class="btn fuerte" id="b-venta-yape">Vender S/ 12.50 por Yape</button>
+          <button type="button" class="btn" id="b-venta-efectivo">Vender S/ 18 en efectivo</button>
+          <button type="button" class="btn" id="b-faltante">Contar caja con S/ 20 menos</button>
+        </div>
+      </div>
+      <div class="pila">
+        <p class="mensaje" id="n-mensaje" aria-live="polite">Toque un botón: cada venta y cada cobro actualiza los cuadros al instante.</p>
+        <div><p class="rotulo">Fiados · cobrar primero</p><div id="n-fiados"></div></div>
+        <button type="button" class="btn chico" id="b-reiniciar-negocio" style="justify-self:start">Reiniciar demo</button>
+      </div>
+    </div>
+
+    <div class="dos" id="demo-fletes" hidden>
+      <div class="pila">
+        <span class="aviso">Empresas, guías y facturas inventadas</span>
+        <p class="sub">62 líneas de factura de 4 transportistas, un tarifario de 10 rutas y 58 despachos. El mismo motor que usa la herramienta real.</p>
+        <div class="acciones">
+          <button type="button" class="btn fuerte" id="b-auditar">Auditar las 62 facturas</button>
+          <button type="button" class="btn chico" id="b-reiniciar-fletes" hidden>Reiniciar</button>
+        </div>
+        <div id="f-resultado" hidden>
+          <p class="cifra" id="f-cifra" style="font-size:clamp(2.2rem,.5rem + 4.2vw,3.4rem)"></p>
+          <p class="sub" id="f-leyenda"></p>
+        </div>
+      </div>
+      <div class="pila">
+        <p class="sub" id="f-espera">Toque el botón. La revisión tarda menos de un segundo.</p>
+        <div id="f-tipos" hidden><p class="rotulo">Qué encontró</p>
+          <table class="tabla"><thead><tr><th>Hallazgo</th><th class="d">Casos</th><th class="d">Por reclamar</th></tr></thead><tbody id="f-tipos-cuerpo"></tbody></table></div>
+        <div id="f-transportistas" hidden><p class="rotulo">A quién reclamar</p>
+          <table class="tabla"><thead><tr><th>Transportista</th><th class="d">Por reclamar</th></tr></thead><tbody id="f-transportistas-cuerpo"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="casos" aria-labelledby="t-casos">
+    <div><p class="mono">5 · Pruebas reales</p>
+      <h2 class="titulo" id="t-casos">Esto sí pasó. Los nombres se omiten por confidencialidad.</h2></div>
+    <div class="dos">
+      <div class="pila">
+        <p class="rotulo" style="margin:0">Caso 1 · Operador logístico nacional · toque cada barra</p>
+        <div class="grafico" id="g-filas"></div>
+        <div class="total"><span>Filas ocultas detectadas y tratadas</span><span class="v">239,649</span></div>
+        <p class="detalle" id="g-detalle" aria-live="polite">Tres meses de facturación en 176 archivos Excel de más de 15 clientes. Al consolidarlos aparecieron filas ocultas por filtros que cambiaban los totales facturables.</p>
+      </div>
+      <div class="pila">
+        <p class="rotulo" style="margin:0">Caso 2 · Mantenimiento de pistas en aeropuertos regionales</p>
+        <div class="grafico" id="g-valor"></div>
+        <div class="total"><span>Verificado contra documentos fuente, antes de IGV</span><span class="v">US$ 180,903</span></div>
+        <p class="sub" style="font-size:1rem">Expedientes de 168 a 223 páginas en tres regiones. Se cruzaron cotizaciones, valorizaciones y actas, y se documentó evidencia de imágenes reutilizadas entre informes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="cierre" aria-labelledby="t-cierre">
+    <div><p class="mono">6 · Siguiente paso</p>
+      <h2 class="titulo" id="t-cierre">Lo de hoy fue un cálculo. La visita lo mide con sus registros.</h2></div>
+    <div class="dos" style="align-items:center">
+      <div class="pila">
+        <dl class="resumen" id="r-resumen"></dl>
+        <p class="equivale">Diagnóstico exprés: <b>S/ 150</b>. De 60 a 90 minutos en su local y un informe con las 3 mejoras que más dinero ahorran. Se descuenta si después contrata.</p>
+        <p class="sub" style="font-size:.92rem">Recibo por Honorarios Electrónico, sin IGV. Los paquetes van de S/ 400 a S/ 7,000 según el alcance.</p>
+      </div>
+      <div class="pila" style="justify-items:center;text-align:center">
+        <div class="qr" id="qr" role="img" aria-label="Código QR que abre WhatsApp con el número 980 443 485"></div>
+        <p class="sub" style="font-size:.95rem">Escanee con la cámara de su celular. El mensaje ya lleva su resultado.</p>
+        <p class="telefono">980 443 485</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="pie" aria-label="Pantallas">
+  <button type="button" class="paso-btn" id="anterior" aria-label="Pantalla anterior">←</button>
+  <div class="indice" id="indice"></div>
+  <button type="button" class="paso-btn" id="siguiente" aria-label="Pantalla siguiente">→</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* Lectura y validación de los archivos de entrada (CSV o matrices leídas de Excel). */
+(function (raiz, fabrica) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) {
+    module.exports = fabrica();
+  } else {
+    raiz.AuditorFletes = raiz.AuditorFletes || {};
+    raiz.AuditorFletes.lectura = fabrica();
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  class ErrorDeLectura extends Error {
+    constructor(mensaje) {
+      super(mensaje);
+      this.name = 'ErrorDeLectura';
+    }
+  }
+
+  const NOMBRES_DE_ARCHIVO = Object.freeze({
+    tarifario: 'tarifario',
+    facturas: 'facturas de flete',
+    despachos: 'despachos',
+  });
+
+  const CAMPOS_DE_DINERO = new Set(['tarifa', 'importe', 'total']);
+  /** Un tráiler carga unas 30 t; un peso mayor a esto suele ser un separador decimal mal leído. */
+  const PESO_MAXIMO_PLAUSIBLE_TN = 60;
+
+  const MODALIDADES = Object.freeze({
+    VIAJE: 'VIAJE',
+    'POR VIAJE': 'VIAJE',
+    TONELADA: 'TONELADA',
+    'POR TONELADA': 'TONELADA',
+    TN: 'TONELADA',
+    TM: 'TONELADA',
+  });
+
+  /** Columnas esperadas por archivo. `alias` son encabezados alternativos ya normalizados. */
+  const ESQUEMAS = Object.freeze({
+    tarifario: [
+      { nombre: 'origen', tipo: 'texto', obligatorio: true, alias: [] },
+      { nombre: 'destino', tipo: 'texto', obligatorio: true, alias: [] },
+      { nombre: 'tipo_unidad', tipo: 'texto', obligatorio: true, alias: ['tipo_de_unidad', 'unidad', 'vehiculo', 'tipo_vehiculo'] },
+      { nombre: 'modalidad', tipo: 'modalidad', obligatorio: true, alias: ['tipo_tarifa', 'cobro_por'] },
+      { nombre: 'tarifa', tipo: 'numero', obligatorio: true, alias: ['tarifa_s', 'tarifa_soles', 'precio', 'tarifa_sin_igv'] },
+    ],
+    facturas: [
+      { nombre: 'n_factura', tipo: 'texto', obligatorio: true, alias: ['factura', 'nro_factura', 'numero_factura', 'comprobante'] },
+      { nombre: 'fecha', tipo: 'texto', obligatorio: true, alias: ['fecha_emision', 'fecha_factura'] },
+      { nombre: 'ruc', tipo: 'texto', obligatorio: true, alias: ['ruc_transportista', 'ruc_proveedor'] },
+      { nombre: 'transportista', tipo: 'texto', obligatorio: true, alias: ['proveedor', 'razon_social'] },
+      { nombre: 'n_guia', tipo: 'texto', obligatorio: true, alias: ['guia', 'nro_guia', 'numero_guia', 'guia_remision'] },
+      { nombre: 'origen', tipo: 'texto', obligatorio: true, alias: [] },
+      { nombre: 'destino', tipo: 'texto', obligatorio: true, alias: [] },
+      { nombre: 'tipo_unidad', tipo: 'texto', obligatorio: true, alias: ['tipo_de_unidad', 'unidad', 'vehiculo', 'tipo_vehiculo'] },
+      { nombre: 'peso_tn', tipo: 'numero', obligatorio: true, alias: ['peso', 'peso_tm', 'toneladas', 'peso_t'] },
+      { nombre: 'importe', tipo: 'numero', obligatorio: true, alias: ['importe_sin_igv', 'valor_venta', 'subtotal', 'base_imponible'] },
+      { nombre: 'igv', tipo: 'numero', obligatorio: true, alias: [] },
+      { nombre: 'total', tipo: 'numero', obligatorio: true, alias: ['importe_total', 'total_factura'] },
+      { nombre: 'detraccion', tipo: 'numero', obligatorio: false, alias: ['detraccion_depositada', 'deposito_detraccion'] },
+    ],
+    despachos: [
+      { nombre: 'n_guia', tipo: 'texto', obligatorio: true, alias: ['guia', 'nro_guia', 'numero_guia', 'guia_remision'] },
+      { nombre: 'fecha', tipo: 'texto', obligatorio: true, alias: ['fecha_despacho', 'fecha_emision'] },
+      { nombre: 'origen', tipo: 'texto', obligatorio: true, alias: [] },
+      { nombre: 'destino', tipo: 'texto', obligatorio: true, alias: [] },
+      { nombre: 'peso_tn', tipo: 'numero', obligatorio: true, alias: ['peso', 'peso_tm', 'toneladas', 'peso_t'] },
+    ],
+  });
+
+  /**
+   * Mayúsculas, sin tildes y sin espacios sobrantes; sirve para comparar rutas y unidades.
+   * @param {unknown} valor
+   * @returns {string}
+   */
+  function normalizarTexto(valor) {
+    if (valor === null || valor === undefined) return '';
+    return String(valor)
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toUpperCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /**
+   * Convierte "1,250.50", "1.250,50", "S/ 4,200" o 320 en número. Devuelve NaN si no es un número.
+   * @param {unknown} valor
+   * @returns {number}
+   */
+  function parsearNumero(valor) {
+    if (typeof valor === 'number') return valor;
+    if (valor === null || valor === undefined) return NaN;
+    const limpio = String(valor).replace(/S\/\.?/gi, '').replace(/\s/g, '');
+    if (!/^-?[\d.,]+$/.test(limpio) || !/\d/.test(limpio)) return NaN;
+    return Number(aFormatoDecimalConPunto(limpio));
+  }
+
+  function aFormatoDecimalConPunto(texto) {
+    const ultimaComa = texto.lastIndexOf(',');
+    const ultimoPunto = texto.lastIndexOf('.');
+    if (ultimaComa !== -1 && ultimoPunto !== -1) {
+      return ultimaComa > ultimoPunto
+        ? texto.replace(/\./g, '').replace(',', '.')
+        : texto.replace(/,/g, '');
+    }
+    if (ultimaComa !== -1) {
+      const esSeparadorDeMiles = /^-?\d{1,3}(,\d{3})+$/.test(texto);
+      return esSeparadorDeMiles ? texto.replace(/,/g, '') : texto.replace(',', '.');
+    }
+    return texto;
+  }
+
+  function detectarDelimitador(texto) {
+    const finDeLinea = texto.search(/\r?\n/);
+    const primeraLinea = (finDeLinea === -1 ? texto : texto.slice(0, finDeLinea)).replace(/"[^"]*"/g, '');
+    const candidatos = [';', '\t', ','];
+    const conteos = candidatos.map((c) => primeraLinea.split(c).length - 1);
+    return candidatos[conteos.indexOf(Math.max(...conteos))];
+  }
+
+  /**
+   * Convierte texto CSV en una matriz de celdas. Detecta coma, punto y coma o tabulador.
+   * @param {string} textoCrudo
+   * @returns {string[][]}
+   */
+  function parsearCsv(textoCrudo) {
+    const texto = String(textoCrudo).replace(/^﻿/, '');
+    const delimitador = detectarDelimitador(texto);
+    const filas = [];
+    let fila = [];
+    let celda = '';
+    let entreComillas = false;
+
+    for (let i = 0; i < texto.length; i += 1) {
+      const caracter = texto[i];
+      if (entreComillas) {
+        if (caracter === '"' && texto[i + 1] === '"') {
+          celda += '"';
+          i += 1;
+        } else if (caracter === '"') {
+          entreComillas = false;
+        } else {
+          celda += caracter;
+        }
+      } else if (caracter === '"' && celda === '') {
+        entreComillas = true;
+      } else if (caracter === delimitador) {
+        fila.push(celda);
+        celda = '';
+      } else if (caracter === '\n' || caracter === '\r') {
+        if (caracter === '\r' && texto[i + 1] === '\n') i += 1;
+        fila.push(celda);
+        filas.push(fila);
+        fila = [];
+        celda = '';
+      } else {
+        celda += caracter;
+      }
+    }
+    if (entreComillas) {
+      throw new ErrorDeLectura(
+        `El archivo tiene una comilla (") que se abre en la fila ${filas.length + 1} y no se cierra. Corrija esa celda y cargue el archivo de nuevo.`,
+      );
+    }
+    if (celda !== '' || fila.length > 0) {
+      fila.push(celda);
+      filas.push(fila);
+    }
+    return filas;
+  }
+
+  function claveDeEncabezado(valor) {
+    return normalizarTexto(valor).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+
+  function ubicarColumnas(encabezados, esquema, nombreArchivo) {
+    const claves = encabezados.map(claveDeEncabezado);
+    const posiciones = {};
+    const faltantes = [];
+    esquema.forEach((campo) => {
+      const indice = claves.findIndex((clave) => clave === campo.nombre || campo.alias.includes(clave));
+      posiciones[campo.nombre] = indice;
+      if (indice === -1 && campo.obligatorio) faltantes.push(campo.nombre);
+    });
+    if (faltantes.length > 0) {
+      const detalle = faltantes.map((nombre) => {
+        const alias = esquema.find((c) => c.nombre === nombre).alias;
+        return alias.length > 0 ? `${nombre} (también se acepta: ${alias.join(', ')})` : nombre;
+      });
+      throw new ErrorDeLectura(
+        `Al archivo de ${nombreArchivo} le faltan estas columnas: ${detalle.join('; ')}. ` +
+          `En la primera fila se encontró: ${encabezados.map((e) => String(e).trim()).filter(Boolean).join(', ')}. ` +
+          'El peso debe estar en toneladas y los montos en soles.',
+      );
+    }
+    return posiciones;
+  }
+
+  function leerCelda(campo, valorCrudo, columnaPresente) {
+    const texto = valorCrudo === null || valorCrudo === undefined ? '' : String(valorCrudo).trim();
+    if (campo.tipo === 'texto') {
+      return texto === '' ? { error: `${campo.nombre} está vacío` } : { valor: texto };
+    }
+    if (campo.tipo === 'modalidad') {
+      const modalidad = MODALIDADES[normalizarTexto(texto)];
+      return modalidad ? { valor: modalidad } : { error: `modalidad "${texto}" no es VIAJE ni TONELADA` };
+    }
+    if (!columnaPresente) return { valor: null };
+    if (texto === '' && !campo.obligatorio) return { valor: 0 };
+    const numero = parsearNumero(valorCrudo);
+    if (Number.isNaN(numero) || numero < 0) return { error: `${campo.nombre} "${texto}" no es un número válido` };
+    return { valor: numero, aviso: avisoDeNumeroDudoso(campo.nombre, texto, numero) };
+  }
+
+  /** Un separador mal interpretado multiplica o divide por mil y altera el monto reclamable. */
+  function avisoDeNumeroDudoso(nombre, texto, numero) {
+    if (CAMPOS_DE_DINERO.has(nombre) && /^\D*\d{1,3}\.\d{3}$/.test(texto)) {
+      return `${nombre} "${texto}" se leyó como ${numero} soles; si quiso decir ${numero * 1000}, escríbalo sin punto`;
+    }
+    if (nombre === 'peso_tn' && numero > PESO_MAXIMO_PLAUSIBLE_TN) {
+      return `peso_tn "${texto}" se leyó como ${numero} toneladas; revise si el decimal está escrito con punto`;
+    }
+    return null;
+  }
+
+  function leerFila(celdas, esquema, posiciones, numeroDeFila) {
+    const registro = { fila: numeroDeFila };
+    const errores = [];
+    const avisos = [];
+    esquema.forEach((campo) => {
+      const indice = posiciones[campo.nombre];
+      const resultado = leerCelda(campo, indice === -1 ? '' : celdas[indice], indice !== -1);
+      if (resultado.error) errores.push(resultado.error);
+      else registro[campo.nombre] = resultado.valor;
+      if (resultado.aviso) avisos.push(`Fila ${numeroDeFila}: ${resultado.aviso}.`);
+    });
+    return errores.length > 0 ? { error: errores.join('; ') } : { registro, avisos };
+  }
+
+  /**
+   * Convierte la matriz de un archivo en registros validados.
+   * @param {unknown[][]} matriz Primera fila con encabezados.
+   * @param {'tarifario'|'facturas'|'despachos'} tipoDeArchivo
+   * @returns {{ registros: object[], filasInvalidas: { fila: number, motivo: string }[], avisos: string[] }}
+   * @throws {ErrorDeLectura} Si faltan columnas obligatorias o no queda ninguna fila válida.
+   */
+  function filasARegistros(matriz, tipoDeArchivo) {
+    const esquema = ESQUEMAS[tipoDeArchivo];
+    if (!esquema) throw new ErrorDeLectura(`Tipo de archivo desconocido: ${tipoDeArchivo}.`);
+    const nombreArchivo = NOMBRES_DE_ARCHIVO[tipoDeArchivo];
+    if (!Array.isArray(matriz) || matriz.length === 0) {
+      throw new ErrorDeLectura(`El archivo de ${nombreArchivo} está vacío.`);
+    }
+    const posiciones = ubicarColumnas(matriz[0], esquema, nombreArchivo);
+    const registros = [];
+    const filasInvalidas = [];
+    const avisos = [];
+    matriz.slice(1).forEach((celdas, indice) => {
+      const estaVacia = celdas.every((c) => c === null || c === undefined || String(c).trim() === '');
+      if (estaVacia) return;
+      const numeroDeFila = indice + 2;
+      const resultado = leerFila(celdas, esquema, posiciones, numeroDeFila);
+      if (resultado.error) {
+        filasInvalidas.push({ fila: numeroDeFila, motivo: resultado.error });
+      } else {
+        registros.push(resultado.registro);
+        avisos.push(...resultado.avisos);
+      }
+    });
+    if (registros.length === 0 && filasInvalidas.length === 0) {
+      throw new ErrorDeLectura(`El archivo de ${nombreArchivo} no tiene filas de datos.`);
+    }
+    if (registros.length === 0) {
+      throw new ErrorDeLectura(
+        `No se pudo usar ninguna fila del archivo de ${nombreArchivo}. Primer problema, en la fila ${filasInvalidas[0].fila}: ${filasInvalidas[0].motivo}.`,
+      );
+    }
+    return { registros, filasInvalidas, avisos };
+  }
+
+  return { ErrorDeLectura, ESQUEMAS, normalizarTexto, parsearNumero, parsearCsv, filasARegistros };
+});
+</script>
+<script>
+/* Reglas de auditoría: cruza facturas de flete contra tarifario, despachos y detracción. */
+(function (raiz, fabrica) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) {
+    module.exports = fabrica(require('./lectura.js'));
+  } else {
+    raiz.AuditorFletes = raiz.AuditorFletes || {};
+    raiz.AuditorFletes.auditoria = fabrica(raiz.AuditorFletes.lectura);
+  }
+})(typeof self !== 'undefined' ? self : this, function (lectura) {
+  'use strict';
+  const { normalizarTexto } = lectura;
+
+  const TIPOS = Object.freeze({
+    SOBRECOBRO: 'SOBRECOBRO',
+    GUIA_DUPLICADA: 'GUIA_DUPLICADA',
+    SIN_TARIFA: 'SIN_TARIFA',
+    GUIA_NO_ENCONTRADA: 'GUIA_NO_ENCONTRADA',
+    PESO_DIFERENTE: 'PESO_DIFERENTE',
+    IGV_INCORRECTO: 'IGV_INCORRECTO',
+    TOTAL_INCORRECTO: 'TOTAL_INCORRECTO',
+    DETRACCION_FALTANTE: 'DETRACCION_FALTANTE',
+    DETRACCION_INSUFICIENTE: 'DETRACCION_INSUFICIENTE',
+    COBRO_MENOR: 'COBRO_MENOR',
+  });
+
+  const ETIQUETAS = Object.freeze({
+    SOBRECOBRO: 'Sobrecobro contra tarifario',
+    GUIA_DUPLICADA: 'Guía facturada más de una vez',
+    SIN_TARIFA: 'Ruta sin tarifa pactada',
+    GUIA_NO_ENCONTRADA: 'Guía que no figura en despachos',
+    PESO_DIFERENTE: 'Peso facturado mayor al despachado',
+    IGV_INCORRECTO: 'IGV distinto al 18%',
+    TOTAL_INCORRECTO: 'Total que no cuadra',
+    DETRACCION_FALTANTE: 'Detracción sin depósito',
+    DETRACCION_INSUFICIENTE: 'Detracción menor a la esperada',
+    COBRO_MENOR: 'Cobro menor al tarifario',
+  });
+
+  /** Valores por defecto; la interfaz permite cambiarlos. Tasas vigentes a noviembre de 2026. */
+  const OPCIONES_POR_DEFECTO = Object.freeze({
+    toleranciaSoles: 1,
+    toleranciaPesoPct: 2,
+    toleranciaCentimos: 0.05,
+    tasaIgv: 0.18,
+    tasaDetraccion: 0.04,
+    minimoDetraccion: 400,
+  });
+
+  function redondear2(numero) {
+    return Math.round((numero + Number.EPSILON) * 100) / 100;
+  }
+
+  function claveDeTarifa(registro) {
+    return [registro.origen, registro.destino, registro.tipo_unidad].map(normalizarTexto).join('|');
+  }
+
+  function indexarTarifario(tarifario) {
+    const indice = new Map();
+    const avisos = [];
+    tarifario.forEach((tarifa) => {
+      const clave = claveDeTarifa(tarifa);
+      if (indice.has(clave)) {
+        avisos.push(`El tarifario repite la ruta ${clave.replace(/\|/g, ' / ')}; se usó la primera tarifa.`);
+      } else {
+        indice.set(clave, tarifa);
+      }
+    });
+    return { indice, avisos };
+  }
+
+  /** "EG01 - 123" y "eg01-123" son la misma guía. */
+  function claveDeGuia(numeroDeGuia) {
+    return normalizarTexto(numeroDeGuia).replace(/\s+/g, '');
+  }
+
+  function indexarDespachos(despachos) {
+    const indice = new Map();
+    const avisos = [];
+    despachos.forEach((despacho) => {
+      const clave = claveDeGuia(despacho.n_guia);
+      if (indice.has(clave)) {
+        avisos.push(`Los despachos repiten la guía ${despacho.n_guia}; se usó la primera fila.`);
+      } else {
+        indice.set(clave, despacho);
+      }
+    });
+    return { indice, avisos };
+  }
+
+  function crearHallazgo(tipo, severidad, factura, datos) {
+    return {
+      tipo,
+      severidad,
+      fila: factura.fila,
+      n_factura: factura.n_factura,
+      fecha: factura.fecha,
+      ruc: factura.ruc,
+      transportista: factura.transportista,
+      n_guia: factura.n_guia,
+      ruta: `${normalizarTexto(factura.origen)} - ${normalizarTexto(factura.destino)}`,
+      unidad: 'S/',
+      esperado: null,
+      facturado: null,
+      diferencia: 0,
+      ...datos,
+    };
+  }
+
+  function revisarTarifa(factura, tarifa, despacho, opciones) {
+    if (!tarifa) {
+      return [crearHallazgo(TIPOS.SIN_TARIFA, 'media', factura, {
+        detalle: `No hay tarifa pactada para ${normalizarTexto(factura.tipo_unidad)} en esta ruta.`,
+        facturado: factura.importe,
+      })];
+    }
+    const peso = despacho ? despacho.peso_tn : factura.peso_tn;
+    const esperado = redondear2(tarifa.modalidad === 'TONELADA' ? tarifa.tarifa * peso : tarifa.tarifa);
+    const diferencia = redondear2(factura.importe - esperado);
+    const base = tarifa.modalidad === 'TONELADA' ? `${tarifa.tarifa} por tonelada × ${peso} t` : 'tarifa por viaje';
+    if (diferencia > opciones.toleranciaSoles) {
+      return [crearHallazgo(TIPOS.SOBRECOBRO, 'alta', factura, {
+        detalle: `Facturó S/ ${factura.importe.toFixed(2)} y lo pactado es S/ ${esperado.toFixed(2)} (${base}).`,
+        esperado, facturado: factura.importe, diferencia,
+      })];
+    }
+    if (-diferencia > opciones.toleranciaSoles) {
+      return [crearHallazgo(TIPOS.COBRO_MENOR, 'info', factura, {
+        detalle: `Facturó S/ ${(-diferencia).toFixed(2)} menos que lo pactado (${base}). Solo informativo.`,
+        esperado, facturado: factura.importe,
+      })];
+    }
+    return [];
+  }
+
+  function revisarDespacho(factura, despacho, hayDespachos, opciones) {
+    if (!hayDespachos) return [];
+    if (!despacho) {
+      return [crearHallazgo(TIPOS.GUIA_NO_ENCONTRADA, 'media', factura, {
+        detalle: 'La guía facturada no figura en el registro de despachos.',
+        facturado: factura.importe,
+      })];
+    }
+    const exceso = factura.peso_tn - despacho.peso_tn;
+    const limite = (despacho.peso_tn * opciones.toleranciaPesoPct) / 100;
+    if (exceso <= limite) return [];
+    return [crearHallazgo(TIPOS.PESO_DIFERENTE, 'media', factura, {
+      detalle: `Facturó ${factura.peso_tn} t y se despacharon ${despacho.peso_tn} t.`,
+      unidad: 't', esperado: despacho.peso_tn, facturado: factura.peso_tn,
+    })];
+  }
+
+  function revisarImpuestos(factura, opciones) {
+    const hallazgos = [];
+    const igvEsperado = redondear2(factura.importe * opciones.tasaIgv);
+    if (Math.abs(factura.igv - igvEsperado) > opciones.toleranciaCentimos) {
+      hallazgos.push(crearHallazgo(TIPOS.IGV_INCORRECTO, 'media', factura, {
+        detalle: `El IGV debería ser S/ ${igvEsperado.toFixed(2)} y figura S/ ${factura.igv.toFixed(2)}.`,
+        esperado: igvEsperado, facturado: factura.igv,
+      }));
+    }
+    const totalEsperado = redondear2(factura.importe + factura.igv);
+    if (Math.abs(factura.total - totalEsperado) > opciones.toleranciaCentimos) {
+      hallazgos.push(crearHallazgo(TIPOS.TOTAL_INCORRECTO, 'media', factura, {
+        detalle: `Importe más IGV suma S/ ${totalEsperado.toFixed(2)} y el total dice S/ ${factura.total.toFixed(2)}.`,
+        esperado: totalEsperado, facturado: factura.total,
+      }));
+    }
+    return hallazgos;
+  }
+
+  function revisarDetraccion(factura, opciones) {
+    if (factura.detraccion === null || factura.detraccion === undefined) return [];
+    if (factura.total <= opciones.minimoDetraccion) return [];
+    const esperada = Math.round(factura.total * opciones.tasaDetraccion);
+    if (factura.detraccion >= esperada - 0.5) return [];
+    const sinDeposito = factura.detraccion <= 0;
+    return [crearHallazgo(sinDeposito ? TIPOS.DETRACCION_FALTANTE : TIPOS.DETRACCION_INSUFICIENTE, 'alta', factura, {
+      detalle: sinDeposito
+        ? `Operación sujeta a detracción (S/ ${esperada}) sin depósito registrado.`
+        : `Depósito de S/ ${factura.detraccion.toFixed(2)}; se esperaba S/ ${esperada}.`,
+      esperado: esperada, facturado: factura.detraccion,
+    })];
+  }
+
+  function auditarFactura(factura, contexto) {
+    const { indiceTarifas, indiceDespachos, guiasVistas, opciones } = contexto;
+    const guia = claveDeGuia(factura.n_guia);
+    const despacho = indiceDespachos.get(guia);
+    const impuestos = [...revisarImpuestos(factura, opciones), ...revisarDetraccion(factura, opciones)];
+    const cobrosPrevios = guiasVistas.get(guia) || [];
+    const delMismoTransportista = cobrosPrevios.find((cobro) => cobro.ruc === factura.ruc);
+    if (delMismoTransportista) {
+      const duplicada = crearHallazgo(TIPOS.GUIA_DUPLICADA, 'alta', factura, {
+        detalle: `La guía ya fue cobrada en la factura ${delMismoTransportista.n_factura}.`,
+        esperado: 0, facturado: factura.importe, diferencia: redondear2(factura.importe),
+      });
+      return [duplicada, ...impuestos];
+    }
+    // Otro RUC con el mismo número puede ser un tramo distinto o una coincidencia de serie: se avisa sin monto.
+    const deOtroTransportista = cobrosPrevios.length === 0 ? [] : [crearHallazgo(TIPOS.GUIA_DUPLICADA, 'media', factura, {
+      detalle: `Otro transportista ya cobró esta guía en la factura ${cobrosPrevios[0].n_factura}. Revise si es el mismo despacho.`,
+      facturado: factura.importe,
+    })];
+    return [
+      ...deOtroTransportista,
+      ...revisarTarifa(factura, indiceTarifas.get(claveDeTarifa(factura)), despacho, opciones),
+      ...revisarDespacho(factura, despacho, indiceDespachos.size > 0, opciones),
+      ...impuestos,
+    ];
+  }
+
+  function resumirPorTransportista(facturas, hallazgos) {
+    const grupos = new Map();
+    facturas.forEach((f) => {
+      const previo = grupos.get(f.ruc) || { ruc: f.ruc, transportista: f.transportista, lineas: 0, facturado: 0, reclamable: 0, hallazgos: 0 };
+      grupos.set(f.ruc, { ...previo, lineas: previo.lineas + 1, facturado: redondear2(previo.facturado + f.importe) });
+    });
+    hallazgos.forEach((h) => {
+      const previo = grupos.get(h.ruc);
+      grupos.set(h.ruc, { ...previo, hallazgos: previo.hallazgos + 1, reclamable: redondear2(previo.reclamable + h.diferencia) });
+    });
+    return [...grupos.values()].sort((a, b) => b.reclamable - a.reclamable || b.hallazgos - a.hallazgos);
+  }
+
+  function resumir(facturas, hallazgos) {
+    const porTipo = hallazgos.reduce((conteo, h) => ({ ...conteo, [h.tipo]: (conteo[h.tipo] || 0) + 1 }), {});
+    return {
+      lineas: facturas.length,
+      totalFacturado: redondear2(facturas.reduce((suma, f) => suma + f.importe, 0)),
+      totalReclamable: redondear2(hallazgos.reduce((suma, h) => suma + h.diferencia, 0)),
+      lineasConHallazgo: new Set(hallazgos.map((h) => h.fila)).size,
+      porTipo,
+      detraccionRevisada: facturas.some((f) => f.detraccion !== null && f.detraccion !== undefined),
+    };
+  }
+
+  /**
+   * Audita las facturas de flete. Los montos reclamables se expresan sin IGV.
+   * @param {{ tarifario: object[], facturas: object[], despachos?: object[], opciones?: object }} entrada
+   * @returns {{ hallazgos: object[], resumen: object, porTransportista: object[], avisos: string[] }}
+   */
+  function auditar(entrada) {
+    const { tarifario, facturas, despachos = [], opciones: opcionesDelUsuario = {} } = entrada || {};
+    if (!Array.isArray(tarifario) || tarifario.length === 0) throw new Error('Falta cargar el tarifario.');
+    if (!Array.isArray(facturas) || facturas.length === 0) throw new Error('Falta cargar las facturas de flete.');
+    const opciones = { ...OPCIONES_POR_DEFECTO, ...opcionesDelUsuario };
+    const { indice: indiceTarifas, avisos: avisosDeTarifario } = indexarTarifario(tarifario);
+    const { indice: indiceDespachos, avisos: avisosDeDespachos } = indexarDespachos(despachos);
+    const avisos = [...avisosDeTarifario, ...avisosDeDespachos];
+    const contexto = { indiceTarifas, indiceDespachos, guiasVistas: new Map(), opciones };
+
+    const hallazgos = [];
+    facturas.forEach((factura) => {
+      hallazgos.push(...auditarFactura(factura, contexto));
+      const guia = claveDeGuia(factura.n_guia);
+      const cobrosPrevios = contexto.guiasVistas.get(guia) || [];
+      contexto.guiasVistas.set(guia, [...cobrosPrevios, { ruc: factura.ruc, n_factura: factura.n_factura }]);
+    });
+
+    return {
+      hallazgos,
+      resumen: resumir(facturas, hallazgos),
+      porTransportista: resumirPorTransportista(facturas, hallazgos),
+      avisos,
+    };
+  }
+
+  const COLUMNAS_CSV = ['tipo', 'n_factura', 'fecha', 'ruc', 'transportista', 'n_guia', 'ruta', 'detalle', 'unidad', 'esperado', 'facturado', 'diferencia'];
+  const COLUMNAS_NUMERICAS = new Set(['esperado', 'facturado', 'diferencia']);
+
+  function celdaCsv(columna, valor) {
+    if (COLUMNAS_NUMERICAS.has(columna)) return typeof valor === 'number' ? valor.toFixed(2) : '';
+    const texto = valor === null || valor === undefined ? '' : String(valor);
+    // Un texto que empieza con = + - @ se ejecutaría como fórmula al abrir el CSV en Excel.
+    const seguro = /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
+    return /[";\r\n]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
+  }
+
+  /**
+   * Hallazgos como CSV con punto y coma, listo para abrir en Excel.
+   * @param {object[]} hallazgos
+   * @returns {string}
+   */
+  function hallazgosACsv(hallazgos) {
+    const filas = hallazgos.map((h) => COLUMNAS_CSV.map((columna) => celdaCsv(columna, h[columna])).join(';'));
+    return [COLUMNAS_CSV.join(';'), ...filas].join('\r\n') + '\r\n';
+  }
+
+  return { TIPOS, ETIQUETAS, OPCIONES_POR_DEFECTO, COLUMNAS_CSV, auditar, hallazgosACsv };
+});
+</script>
+<script>
+/* Generado por scripts/generar-ejemplo.js. Datos ficticios. No editar a mano. */
+(function (raiz) {
+  raiz.AuditorFletes = raiz.AuditorFletes || {};
+  raiz.AuditorFletes.ejemplo = Object.freeze({
+  "tarifario": "origen,destino,tipo_unidad,modalidad,tarifa\r\nLIMA,AREQUIPA,TRAILER,VIAJE,4200\r\nLIMA,AREQUIPA,CAMION 10TN,VIAJE,2600\r\nLIMA,TRUJILLO,TRAILER,VIAJE,2900\r\nLIMA,TRUJILLO,CAMION 10TN,VIAJE,1800\r\nLIMA,HUANCAYO,CAMION 10TN,VIAJE,1500\r\nLIMA,ICA,CAMION 5TN,VIAJE,650\r\nLIMA,PIURA,TRAILER,TONELADA,185\r\nLIMA,CHICLAYO,TRAILER,TONELADA,150\r\nCALLAO,LIMA,CAMION 5TN,VIAJE,320\r\nLIMA,CUSCO,TRAILER,TONELADA,260\r\n",
+  "facturas": "n_factura,fecha,ruc,transportista,n_guia,origen,destino,tipo_unidad,peso_tn,importe,igv,total,detraccion\r\nF001-2000,2026-10-01,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10000,Lima,Arequipa,Tráiler,3,4200,756,4956,198\r\nF002-2001,2026-10-02,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10001,Lima,Arequipa,Camión 10TN,4,2600,468,3068,123\r\nF003-2002,2026-10-03,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10002,\"  lima \",Trujillo,Tráiler,5,2900,522,3422,137\r\nF004-2003,2026-10-04,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10003,Lima,Trujillo,Camión 10TN,6,1920,345.6,2265.6,91\r\nF001-2004,2026-10-05,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10004,Lima,Huancayo,Camión 10TN,7,1500,270,1770,71\r\nF002-2005,2026-10-06,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10005,Lima,Ica,Camión 5TN,3,650,117,767,31\r\nF003-2006,2026-10-07,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10006,Lima,Piura,Tráiler,26.5,4902.5,882.45,5784.95,231\r\nF004-2007,2026-10-08,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10007,Lima,Chiclayo,Tráiler,18,2700,486,3186,127\r\nF001-2008,2026-10-09,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10008,Callao,Lima,Camión 5TN,6,320,57.6,377.6,0\r\nF002-2009,2026-10-10,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10009,Lima,Cusco,Tráiler,20,5200,936,6136,0\r\nF003-2010,2026-10-11,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10010,Lima,Arequipa,Tráiler,3,4200,756,4956,198\r\nF004-2011,2026-10-12,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10011,\"  lima \",Arequipa,Camión 10TN,4,2680,482.4,3162.4,126\r\nF001-2012,2026-10-13,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10012,Lima,Trujillo,Tráiler,5,2900,522,3422,137\r\nF002-2013,2026-10-14,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10013,Lima,Trujillo,Camión 10TN,6,1800,324,2124,85\r\nF003-2014,2026-10-15,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10014,Lima,Huancayo,Camión 10TN,7,1500,270,1770,71\r\nF004-2015,2026-10-16,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10015,Lima,Ica,Camión 5TN,3,650,117,767,31\r\nF001-2016,2026-10-17,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10016,Lima,Piura,Tráiler,20,3700,666,4366,175\r\nF002-2017,2026-10-18,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10017,Lima,Chiclayo,Tráiler,21,3150,567,3717,149\r\nF003-2018,2026-10-19,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10018,Callao,Lima,Camión 5TN,6,320,57.6,377.6,0\r\nF004-2019,2026-10-20,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10019,Lima,Tarapoto,Tráiler,23,5980,1076.4,7056.4,282\r\nF001-2020,2026-10-21,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10020,\"  lima \",Arequipa,Tráiler,3,4200,756,4956,198\r\nF002-2021,2026-10-22,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10021,Lima,Arequipa,Camión 10TN,4,2600,468,3068,123\r\nF003-2022,2026-10-23,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10022,Lima,Trujillo,Tráiler,5,2900,522,3422,137\r\nF004-2023,2026-10-24,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10023,Lima,Trujillo,Camión 10TN,6,1800,324,2124,85\r\nF001-2024,2026-10-25,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10024,Lima,Huancayo,Camión 10TN,7,1750,315,2065,83\r\nF002-2025,2026-10-26,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10025,Lima,Ica,Camión 5TN,3,650,117,767,31\r\nF003-2026,2026-10-27,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10026,Lima,Piura,Tráiler,25.5,4717.5,849.15,5566.65,223\r\nF004-2027,2026-10-28,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10027,Lima,Chiclayo,Tráiler,24,3600,648,4248,170\r\nF001-2028,2026-10-01,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10028,Callao,Lima,Camión 5TN,6,320,57.6,377.6,0\r\nF002-2029,2026-10-02,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10029,\"  lima \",Cusco,Tráiler,19,4940,889.2,5829.2,233\r\nF003-2030,2026-10-03,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10030,Lima,Arequipa,Tráiler,3,4200,771,4971,199\r\nF004-2031,2026-10-04,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10031,Lima,Arequipa,Camión 10TN,4,2600,468,3068,123\r\nF001-2032,2026-10-05,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10032,Lima,Trujillo,Tráiler,5,2900,522,3422,137\r\nF002-2033,2026-10-06,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10033,Lima,Trujillo,Camión 10TN,6,1800,324,2124,42\r\nF003-2034,2026-10-07,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10034,Lima,Huancayo,Camión 10TN,7,1500,270,1770,71\r\nF004-2035,2026-10-08,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10035,Lima,Ica,Camión 5TN,3,710,127.8,837.8,34\r\nF001-2036,2026-10-09,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10036,Lima,Piura,Tráiler,19,3515,632.7,4147.7,166\r\nF002-2037,2026-10-10,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10037,Lima,Chiclayo,Tráiler,20,3000,540,3540,142\r\nF003-2038,2026-10-11,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10038,\"  callao \",Lima,Camión 5TN,6,320,57.6,377.6,0\r\nF004-2039,2026-10-12,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10039,Lima,Cusco,Tráiler,22,5720,1029.6,6749.6,270\r\nF001-2040,2026-10-13,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10040,Lima,Arequipa,Tráiler,3,4200,756,4956,198\r\nF002-2041,2026-10-14,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10041,Lima,Arequipa,Camión 10TN,4,2600,468,3068,123\r\nF003-2042,2026-10-15,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10042,Lima,Trujillo,Tráiler,5,2900,522,3422,137\r\nF004-2043,2026-10-16,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10043,Lima,Trujillo,Camión 10TN,6,1800,324,2124,85\r\nF001-2044,2026-10-17,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10044,Lima,Huancayo,Camión 10TN,7,1500,270,1770,71\r\nF002-2045,2026-10-18,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10045,Lima,Ica,Camión 5TN,3,650,117,767,15\r\nF003-2046,2026-10-19,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10046,Lima,Piura,Tráiler,22,4070,732.6,4802.6,192\r\nF004-2047,2026-10-20,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10047,\"  lima \",Chiclayo,Tráiler,23,3625,652.5,4277.5,171\r\nF001-2048,2026-10-21,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10048,Callao,Lima,Camión 5TN,6,320,57.6,377.6,0\r\nF002-2049,2026-10-22,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10049,Lima,Cusco,Tráiler,18,4680,842.4,5522.4,221\r\nF003-2050,2026-10-23,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10050,Lima,Arequipa,Tráiler,3,4200,756,4956,198\r\nF004-2051,2026-10-24,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10051,Lima,Arequipa,Camión 10TN,4,2600,468,3068,123\r\nF001-2052,2026-10-25,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10052,Lima,Trujillo,Tráiler,5,2900,522,3422,137\r\nF002-2053,2026-10-26,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10053,Lima,Trujillo,Camión 10TN,6,1800,324,2124,85\r\nF003-2054,2026-10-27,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10054,Lima,Huancayo,Camión 10TN,7,1500,270,1770,71\r\nF004-2055,2026-10-28,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10055,Lima,Ica,Camión 5TN,3,550,99,649,26\r\nF001-2056,2026-10-01,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10056,\"  lima \",Piura,Tráiler,18,3330,599.4,3929.4,157\r\nF002-2057,2026-10-02,20999000022,Logística Río Chillón E.I.R.L. (ficticio),EG01-10057,Lima,Chiclayo,Tráiler,19,2850,513,3363,135\r\nF003-2058,2026-10-03,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10058,Callao,Lima,Camión 5TN,6,320,57.6,377.6,0\r\nF004-2059,2026-10-04,20999000044,Fletes Costa Verde S.A.C. (ficticio),EG01-10059,Lima,Cusco,Tráiler,21,5460,982.8,6442.8,258\r\nF003-2900,2026-10-30,20999000033,Cargas del Sur Andino S.R.L. (ficticio),EG01-10014,Lima,Huancayo,Camión 10TN,7,1500,270,1770,71\r\nF001-2901,2026-10-30,20999000011,Transportes Qhapaq Ñan S.A.C. (ficticio),EG01-10040,Lima,Arequipa,Tráiler,3,4200,756,4956,198\r\n",
+  "despachos": "n_guia,fecha,origen,destino,peso_tn\r\nEG01-10000,2026-10-01,LIMA,AREQUIPA,3\r\nEG01-10001,2026-10-02,LIMA,AREQUIPA,4\r\nEG01-10002,2026-10-03,LIMA,TRUJILLO,5\r\nEG01-10003,2026-10-04,LIMA,TRUJILLO,6\r\nEG01-10004,2026-10-05,LIMA,HUANCAYO,7\r\nEG01-10005,2026-10-06,LIMA,ICA,3\r\nEG01-10006,2026-10-07,LIMA,PIURA,24\r\nEG01-10007,2026-10-08,LIMA,CHICLAYO,18\r\nEG01-10008,2026-10-09,CALLAO,LIMA,6\r\nEG01-10009,2026-10-10,LIMA,CUSCO,20\r\nEG01-10010,2026-10-11,LIMA,AREQUIPA,3\r\nEG01-10011,2026-10-12,LIMA,AREQUIPA,4\r\nEG01-10012,2026-10-13,LIMA,TRUJILLO,5\r\nEG01-10013,2026-10-14,LIMA,TRUJILLO,6\r\nEG01-10014,2026-10-15,LIMA,HUANCAYO,7\r\nEG01-10015,2026-10-16,LIMA,ICA,3\r\nEG01-10016,2026-10-17,LIMA,PIURA,20\r\nEG01-10017,2026-10-18,LIMA,CHICLAYO,21\r\nEG01-10018,2026-10-19,CALLAO,LIMA,6\r\nEG01-10019,2026-10-20,LIMA,TARAPOTO,23\r\nEG01-10020,2026-10-21,LIMA,AREQUIPA,3\r\nEG01-10021,2026-10-22,LIMA,AREQUIPA,4\r\nEG01-10023,2026-10-24,LIMA,TRUJILLO,6\r\nEG01-10024,2026-10-25,LIMA,HUANCAYO,7\r\nEG01-10025,2026-10-26,LIMA,ICA,3\r\nEG01-10026,2026-10-27,LIMA,PIURA,23\r\nEG01-10027,2026-10-28,LIMA,CHICLAYO,24\r\nEG01-10028,2026-10-01,CALLAO,LIMA,6\r\nEG01-10029,2026-10-02,LIMA,CUSCO,19\r\nEG01-10030,2026-10-03,LIMA,AREQUIPA,3\r\nEG01-10031,2026-10-04,LIMA,AREQUIPA,4\r\nEG01-10032,2026-10-05,LIMA,TRUJILLO,5\r\nEG01-10033,2026-10-06,LIMA,TRUJILLO,6\r\nEG01-10034,2026-10-07,LIMA,HUANCAYO,7\r\nEG01-10035,2026-10-08,LIMA,ICA,3\r\nEG01-10036,2026-10-09,LIMA,PIURA,19\r\nEG01-10037,2026-10-10,LIMA,CHICLAYO,20\r\nEG01-10038,2026-10-11,CALLAO,LIMA,6\r\nEG01-10039,2026-10-12,LIMA,CUSCO,22\r\nEG01-10040,2026-10-13,LIMA,AREQUIPA,3\r\nEG01-10041,2026-10-14,LIMA,AREQUIPA,4\r\nEG01-10042,2026-10-15,LIMA,TRUJILLO,5\r\nEG01-10043,2026-10-16,LIMA,TRUJILLO,6\r\nEG01-10044,2026-10-17,LIMA,HUANCAYO,7\r\nEG01-10045,2026-10-18,LIMA,ICA,3\r\nEG01-10046,2026-10-19,LIMA,PIURA,22\r\nEG01-10047,2026-10-20,LIMA,CHICLAYO,23\r\nEG01-10048,2026-10-21,CALLAO,LIMA,6\r\nEG01-10049,2026-10-22,LIMA,CUSCO,18\r\nEG01-10050,2026-10-23,LIMA,AREQUIPA,3\r\nEG01-10052,2026-10-25,LIMA,TRUJILLO,5\r\nEG01-10053,2026-10-26,LIMA,TRUJILLO,6\r\nEG01-10054,2026-10-27,LIMA,HUANCAYO,7\r\nEG01-10055,2026-10-28,LIMA,ICA,3\r\nEG01-10056,2026-10-01,LIMA,PIURA,18\r\nEG01-10057,2026-10-02,LIMA,CHICLAYO,19\r\nEG01-10058,2026-10-03,CALLAO,LIMA,6\r\nEG01-10059,2026-10-04,LIMA,CUSCO,21\r\n"
+});
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', maximumFractionDigits: 0 });
+  const solesExactos = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
+  const numero = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
+  const miles = new Intl.NumberFormat('es-PE');
+  const crear = (etiqueta, texto, clase) => {
+    const nodo = document.createElement(etiqueta);
+    if (texto !== undefined) nodo.textContent = String(texto);
+    if (clase) nodo.className = clase;
+    return nodo;
+  };
+  const PRECIO_DIAGNOSTICO = 150;
+
+  /* ── Navegación ── */
+  const deck = $('deck');
+  const pantallas = [...deck.querySelectorAll('.pantalla')];
+  const ROTULOS = { inicio: 'Inicio', numeros: 'Sus números', flujo: 'Su flujo', costo: 'Lo que cuesta', pruebe: 'Pruébelo', casos: 'Pruebas reales', cierre: 'Siguiente paso' };
+  let actual = 0;
+  let avisoDeReposo = null;
+  const REPOSO_MS = 140;
+  function irA(indice, suave) {
+    const destino = Math.max(0, Math.min(pantallas.length - 1, indice));
+    // Salto directo: los botones deben responder siempre, aunque el dispositivo frene las animaciones.
+    // Deslizar con el dedo sigue siendo fluido porque lo maneja el propio navegador.
+    deck.scrollTo({ left: destino * deck.clientWidth, behavior: 'auto' });
+    // Se marca el destino de inmediato; al terminar el desplazamiento se confirma con la posición real.
+    marcarActual(destino);
+  }
+  const botonesIndice = pantallas.map((pantalla, indice) => {
+    const boton = crear('button', ROTULOS[pantalla.id]);
+    boton.type = 'button';
+    boton.addEventListener('click', () => irA(indice, true));
+    $('indice').append(boton);
+    return boton;
+  });
+  function marcarActual(indice) {
+    actual = indice;
+    botonesIndice.forEach((boton, i) => boton.setAttribute('aria-current', String(i === indice)));
+    $('anterior').disabled = indice === 0;
+    $('siguiente').disabled = indice === pantallas.length - 1;
+    botonesIndice[indice].scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    try { history.replaceState(null, '', '#' + pantallas[indice].id); } catch (error) { /* el visor puede impedirlo; la página sigue igual */ }
+  }
+  deck.addEventListener('scroll', () => {
+    // Solo cuando el dedo o la animación se detienen: evita marcar pantallas intermedias.
+    clearTimeout(avisoDeReposo);
+    avisoDeReposo = setTimeout(() => {
+      const indice = Math.round(deck.scrollLeft / deck.clientWidth);
+      if (indice !== actual && pantallas[indice]) marcarActual(indice);
+    }, REPOSO_MS);
+  }, { passive: true });
+  $('anterior').addEventListener('click', () => irA(actual - 1, true));
+  $('siguiente').addEventListener('click', () => irA(actual + 1, true));
+  document.addEventListener('keydown', (evento) => {
+    if (evento.target.matches('input')) return;
+    if (evento.key === 'ArrowRight') irA(actual + 1, true);
+    if (evento.key === 'ArrowLeft') irA(actual - 1, true);
+  });
+  function irAlHash() {
+    const indice = pantallas.findIndex((p) => '#' + p.id === location.hash);
+    irA(indice === -1 ? 0 : indice, false);
+    marcarActual(indice === -1 ? 0 : indice);
+  }
+  window.addEventListener('hashchange', irAlHash);
+  window.addEventListener('resize', () => irA(actual, false));
+
+  /* ── Modelo: controles y cálculo por tipo de negocio ── */
+  const CONTROLES = {
+    negocio: [
+      { id: 'ventasDia', texto: '¿Cuánto vende en un día normal?', min: 100, max: 5000, paso: 50, inicial: 500, formato: (v) => soles.format(v) },
+      { id: 'diasMes', texto: '¿Cuántos días abre al mes?', min: 15, max: 31, paso: 1, inicial: 26, formato: (v) => `${v} días` },
+      { id: 'pctFiado', texto: 'De lo que vende, ¿cuánto es fiado?', min: 0, max: 60, paso: 1, inicial: 15, formato: (v) => `${v} %` },
+      { id: 'diasCobro', texto: '¿En cuántos días le pagan un fiado?', min: 0, max: 90, paso: 1, inicial: 20, formato: (v) => `${v} días` },
+      { id: 'pctNoCobra', texto: 'De cada S/ 100 que fía, ¿cuánto nunca cobra?', min: 0, max: 30, paso: 1, inicial: 5, formato: (v) => soles.format(v) },
+      { id: 'minutosDia', texto: 'Minutos al día en apuntar y cuadrar caja', min: 0, max: 180, paso: 5, inicial: 40, formato: (v) => `${v} min` },
+      { id: 'valorHora', texto: '¿Cuánto vale una hora de su tiempo?', min: 5, max: 60, paso: 1, inicial: 10, formato: (v) => soles.format(v) },
+      { id: 'quiebres', texto: 'Veces al mes que se queda sin un producto que sí se vende', min: 0, max: 20, paso: 1, inicial: 4, formato: (v) => `${v} veces` },
+      { id: 'ventaPerdida', texto: 'Venta que pierde cada vez que pasa', min: 0, max: 500, paso: 10, inicial: 60, formato: (v) => soles.format(v) },
+    ],
+    fletes: [
+      { id: 'facturasMes', texto: '¿Cuántas facturas de flete recibe al mes?', min: 5, max: 500, paso: 5, inicial: 60, formato: (v) => `${v} facturas` },
+      { id: 'montoPromedio', texto: 'Monto promedio de cada factura', min: 100, max: 10000, paso: 100, inicial: 1500, formato: (v) => soles.format(v) },
+      { id: 'pctRevisadas', texto: '¿Qué parte compara hoy contra la tarifa pactada?', min: 0, max: 100, paso: 5, inicial: 20, formato: (v) => `${v} %` },
+      { id: 'pctDiferencia', texto: 'Supuesto: diferencia en lo que no se revisa', min: 0, max: 10, paso: 0.5, inicial: 2, formato: (v) => `${numero.format(v)} %`, nota: 'Es un supuesto suyo, no un dato. Muévalo para ver cuánto pesa cada punto.' },
+      { id: 'minutosFactura', texto: 'Minutos que toma revisar una factura a mano', min: 0, max: 30, paso: 1, inicial: 5, formato: (v) => `${v} min` },
+      { id: 'valorHora', texto: '¿Cuánto cuesta una hora de quien revisa?', min: 5, max: 60, paso: 1, inicial: 15, formato: (v) => soles.format(v) },
+    ],
+  };
+  const iniciales = (modo) => Object.freeze(Object.fromEntries(CONTROLES[modo].map((c) => [c.id, c.inicial])));
+  let estado = Object.freeze({ modo: 'negocio', valores: iniciales('negocio'), vista: 'hoy', nodo: null });
+  const actualizar = (cambios) => { estado = Object.freeze({ ...estado, ...cambios }); };
+
+  function calcularNegocio(v) {
+    const ventasMes = v.ventasDia * v.diasMes;
+    const fiadoMes = ventasMes * v.pctFiado / 100;
+    const enLaCalle = v.ventasDia * v.pctFiado / 100 * v.diasCobro;
+    const noCobrado = fiadoMes * v.pctNoCobra / 100;
+    const horas = v.minutosDia * v.diasMes / 60;
+    const tiempo = horas * v.valorHora;
+    const quiebres = v.quiebres * v.ventaPerdida;
+    return {
+      ventasMes, fiadoMes, enLaCalle, horas, total: noCobrado + tiempo + quiebres,
+      partidas: [
+        { nombre: 'Fiados que no se cobran', monto: noCobrado, formula: `${soles.format(ventasMes)} de venta × ${v.pctFiado}% fiado × ${v.pctNoCobra}% que no vuelve` },
+        { nombre: 'Tiempo en apuntar y cuadrar', monto: tiempo, formula: `${v.minutosDia} min × ${v.diasMes} días = ${numero.format(horas)} horas × ${soles.format(v.valorHora)}` },
+        { nombre: 'Ventas perdidas por falta de stock', monto: quiebres, formula: `${v.quiebres} veces × ${soles.format(v.ventaPerdida)}` },
+      ],
+    };
+  }
+  function calcularFletes(v) {
+    const gasto = v.facturasMes * v.montoPromedio;
+    const sinRevisar = gasto * (100 - v.pctRevisadas) / 100;
+    const expuesto = sinRevisar * v.pctDiferencia / 100;
+    const horas = v.facturasMes * v.minutosFactura / 60;
+    const tiempo = horas * v.valorHora;
+    return {
+      gasto, sinRevisar, horas, porPunto: sinRevisar / 100, total: expuesto + tiempo,
+      partidas: [
+        { nombre: 'Diferencias en lo que no se revisa', monto: expuesto, formula: `${soles.format(sinRevisar)} sin revisar × ${numero.format(v.pctDiferencia)}% (su supuesto)` },
+        { nombre: 'Tiempo de revisar todo a mano', monto: tiempo, formula: `${v.facturasMes} facturas × ${v.minutosFactura} min = ${numero.format(horas)} horas × ${soles.format(v.valorHora)}` },
+      ],
+    };
+  }
+  const calcular = () => (estado.modo === 'negocio' ? calcularNegocio(estado.valores) : calcularFletes(estado.valores));
+
+  /* ── 1 · Controles ── */
+  function pintarControles() {
+    const nodos = CONTROLES[estado.modo].map((control) => {
+      const caja = crear('div', undefined, 'control');
+      const etiqueta = crear('label', control.texto);
+      etiqueta.htmlFor = 'ctl-' + control.id;
+      const salida = crear('output', control.formato(estado.valores[control.id]));
+      salida.htmlFor = 'ctl-' + control.id;
+      const entrada = document.createElement('input');
+      Object.assign(entrada, { type: 'range', id: 'ctl-' + control.id, min: control.min, max: control.max, step: control.paso });
+      entrada.value = estado.valores[control.id];
+      entrada.addEventListener('input', () => {
+        actualizar({ valores: Object.freeze({ ...estado.valores, [control.id]: Number(entrada.value) }) });
+        salida.textContent = control.formato(estado.valores[control.id]);
+        pintarDerivados();
+      });
+      caja.append(etiqueta, salida, entrada);
+      if (control.nota) caja.append(crear('small', control.nota));
+      return caja;
+    });
+    $('controles').replaceChildren(...nodos);
+  }
+
+  /* ── 2 · Flujograma ── */
+  function pasos(r) {
+    const v = estado.valores;
+    if (estado.modo === 'negocio') {
+      return {
+        hoy: [
+          { t: 'Vende', d: `${soles.format(v.ventasDia)} al día`, x: `En el mes son ${soles.format(r.ventasMes)}. Hoy ese total se arma sumando a mano el cuaderno, la memoria y el Yape.` },
+          { t: 'Apunta en cuaderno o de memoria', d: `${numero.format(r.horas)} horas al mes`, fuga: true, x: `${v.minutosDia} minutos diarios en apuntar y cuadrar. Son ${numero.format(r.horas)} horas al mes que no se dedican a vender ni a comprar mejor.` },
+          { t: 'Fía', d: `${soles.format(r.enLaCalle)} en la calle`, x: `Fía ${soles.format(r.fiadoMes)} al mes. Como tardan ${v.diasCobro} días en pagarle, en cualquier momento tiene unos ${soles.format(r.enLaCalle)} suyos en manos de otros.` },
+          { t: 'Cobra cuando se acuerda', d: `${soles.format(r.partidas[0].monto)} al mes no vuelven`, fuga: true, x: `Sin una lista con nombre, monto y fecha, se cobra a quien uno recuerda. Con sus números, ${soles.format(r.partidas[0].monto)} al mes no regresan.` },
+          { t: 'Cuadra la caja a ojo', d: 'faltantes sin fecha', fuga: true, x: 'Entre efectivo, Yape y Plin, un faltante se nota días después, cuando ya no se sabe de qué turno fue.' },
+          { t: 'Compra por costumbre', d: `${soles.format(r.partidas[2].monto)} en ventas perdidas`, fuga: true, x: `Se queda sin producto ${v.quiebres} veces al mes. A ${soles.format(v.ventaPerdida)} cada vez, son ${soles.format(r.partidas[2].monto)} que el cliente gastó en otro lado.` },
+        ],
+        orden: [
+          { t: 'Vende', d: `${soles.format(v.ventasDia)} al día`, x: 'Lo mismo de siempre. No cambia cómo atiende.' },
+          { t: 'Registra en el celular', d: 'segundos por venta', bien: true, x: 'Cada venta se anota en el celular al momento. El total del día y de la semana se arma solo.' },
+          { t: 'Fía con nombre y fecha', d: 'lista siempre al día', bien: true, x: 'Cada fiado queda con quién, cuánto y desde cuándo. Usted ve el total que le deben en un solo cuadro.' },
+          { t: 'Recordatorio por WhatsApp', d: 'primero el más atrasado', bien: true, x: 'La lista ordena a quién cobrar primero y deja listo el mensaje de recordatorio.' },
+          { t: 'Caja contra Yape cada noche', d: 'el faltante se ve el mismo día', bien: true, x: 'Lo contado se compara contra lo registrado al cierre. Si falta, se sabe ese día y de qué turno.' },
+          { t: 'Alerta antes de quedarse sin stock', d: 'compra con datos', bien: true, x: 'Lo que más rota avisa cuando quedan pocos días de venta, para pedir a tiempo.' },
+        ],
+      };
+    }
+    return {
+      hoy: [
+        { t: 'Despacha con guía', d: `${v.facturasMes} envíos al mes`, x: 'La carga sale con su guía. El peso y la ruta quedan en su registro de despachos.' },
+        { t: 'El transportista factura', d: `${soles.format(v.montoPromedio)} en promedio`, x: `Al mes le facturan cerca de ${soles.format(r.gasto)} en fletes.` },
+        { t: 'Alguien aprueba por el monto', d: `${100 - v.pctRevisadas}% sin comparar`, fuga: true, x: `Solo ${v.pctRevisadas}% se compara contra la tarifa pactada. Quedan ${soles.format(r.sinRevisar)} al mes que se aprueban sin cruzar con nada.` },
+        { t: 'Se paga', d: 'incluida la detracción', x: 'Se paga la factura y se deposita la detracción, cuando alguien se acuerda de calcularla.' },
+        { t: 'La diferencia aparece tarde o nunca', d: `${soles.format(r.porPunto)} por cada 1%`, fuga: true, x: `Cada punto porcentual de diferencia en lo que no se revisa son ${soles.format(r.porPunto)} al mes. Con su supuesto de ${numero.format(v.pctDiferencia)}%, ${soles.format(r.partidas[0].monto)}.` },
+      ],
+      orden: [
+        { t: 'Despacha con guía', d: `${v.facturasMes} envíos al mes`, x: 'Igual que hoy. No cambia su operación.' },
+        { t: 'El transportista factura', d: `${soles.format(v.montoPromedio)} en promedio`, x: 'Igual que hoy.' },
+        { t: 'Carga 3 hojas de Excel', d: 'tarifario, facturas, despachos', bien: true, x: 'Las hojas que ya tiene. No se instala nada y los archivos no salen de su equipo.' },
+        { t: 'Lista de diferencias', d: '100% de las facturas', bien: true, x: 'Sobrecobros, guías cobradas dos veces, peso de más, rutas sin tarifa y detracciones faltantes, factura por factura.' },
+        { t: 'Paga lo correcto y reclama el resto', d: 'por transportista', bien: true, x: 'El detalle sale agrupado por transportista, listo para enviarlo como reclamo.' },
+      ],
+    };
+  }
+  function pintarFlujo(r) {
+    const lista = pasos(r)[estado.vista];
+    const porDefecto = Math.max(0, lista.findIndex((p) => p.fuga || p.bien));
+    const seleccion = Math.min(estado.nodo === null ? porDefecto : estado.nodo, lista.length - 1);
+    const nodos = lista.map((paso, indice) => {
+      const clases = ['nodo', paso.fuga ? 'fuga' : '', paso.bien ? 'bien' : '', indice === lista.length - 1 ? 'ultimo' : ''].filter(Boolean).join(' ');
+      const boton = crear('button', undefined, clases);
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(indice === seleccion));
+      boton.append(crear('b', paso.t), crear('span', paso.d, 'dato'));
+      boton.addEventListener('click', () => { actualizar({ nodo: indice }); pintarFlujo(calcular()); });
+      return boton;
+    });
+    $('nodos').replaceChildren(...nodos);
+    $('detalle').textContent = lista[seleccion].x;
+    $('detalle').className = 'detalle' + (estado.vista === 'orden' ? ' bien' : '');
+    $('ver-hoy').setAttribute('aria-pressed', String(estado.vista === 'hoy'));
+    $('ver-orden').setAttribute('aria-pressed', String(estado.vista === 'orden'));
+  }
+  $('ver-hoy').addEventListener('click', () => { actualizar({ vista: 'hoy', nodo: null }); pintarFlujo(calcular()); });
+  $('ver-orden').addEventListener('click', () => { actualizar({ vista: 'orden', nodo: null }); pintarFlujo(calcular()); });
+
+  /* ── 3 · Lo que cuesta ── */
+  function pintarCosto(r) {
+    $('c-total').textContent = soles.format(r.total);
+    $('c-leyenda').textContent = `al mes. En un año, ${soles.format(r.total * 12)}.`;
+    const equivale = $('c-equivale');
+    if (r.total <= 0) {
+      equivale.textContent = 'Con estos números no aparece pérdida. Mueva los controles de la pantalla anterior.';
+    } else {
+      const dias = PRECIO_DIAGNOSTICO / (r.total / 30);
+      equivale.replaceChildren(document.createTextNode('La visita de diagnóstico cuesta S/ 150. Con sus números, eso es lo que se pierde en '), crear('b', dias < 1 ? 'menos de un día' : `${numero.format(dias)} días`), document.createTextNode('.'));
+    }
+    $('c-nota').textContent = estado.modo === 'negocio'
+      ? 'Es un cálculo con los valores que usted puso, no una medición. Cuánto de esto se recupera depende de su caso; para eso es la visita.'
+      : 'La primera partida depende del supuesto que usted eligió. La visita lo reemplaza por un dato: se revisan sus facturas reales contra su tarifario.';
+    const maximo = Math.max(...r.partidas.map((p) => p.monto), 1);
+    $('c-barras').replaceChildren(...r.partidas.map((partida) => {
+      const caja = crear('div', undefined, 'barra');
+      const pista = crear('div', undefined, 'pista');
+      const relleno = document.createElement('i');
+      relleno.style.width = `${(partida.monto / maximo) * 100}%`;
+      pista.append(relleno);
+      caja.append(crear('b', partida.nombre), crear('span', soles.format(partida.monto), 'v'), pista, crear('small', partida.formula));
+      return caja;
+    }));
+  }
+
+  /* ── 6 · Resumen y código QR ── */
+  function pintarCierre(r) {
+    const filas = estado.modo === 'negocio'
+      ? [['Ventas al mes', soles.format(r.ventasMes)], ['Dinero suyo en la calle', soles.format(r.enLaCalle)], ['Horas al mes en apuntar y cuadrar', numero.format(r.horas)], ['Costo estimado al mes', soles.format(r.total)]]
+      : [['Fletes al mes', soles.format(r.gasto)], ['Se aprueba sin comparar', soles.format(r.sinRevisar)], ['Cada 1% de diferencia', soles.format(r.porPunto)], ['Costo estimado al mes', soles.format(r.total)]];
+    $('r-resumen').replaceChildren(...filas.map(([termino, valor]) => {
+      const caja = document.createElement('div');
+      caja.append(crear('dt', termino), crear('dd', valor));
+      return caja;
+    }));
+    const caja = $('qr');
+    if (typeof window.qrcode !== 'function') { caja.textContent = 'WhatsApp 980 443 485'; return; }
+    const mensaje = `Hola, hice el diagnóstico en la tableta. Me salió ${soles.format(r.total)} al mes. Quiero agendar la visita.`;
+    const qr = window.qrcode(0, 'M');
+    qr.addData('https://wa.me/51980443485?text=' + encodeURIComponent(mensaje));
+    qr.make();
+    caja.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+
+  function pintarDerivados() {
+    const r = calcular();
+    pintarFlujo(r);
+    pintarCosto(r);
+    pintarCierre(r);
+  }
+
+  /* ── 4 · Demos ── */
+  function elegirDemo(cual) {
+    $('demo-negocio').hidden = cual !== 'negocio';
+    $('demo-fletes').hidden = cual !== 'fletes';
+    $('demo-negocio-btn').setAttribute('aria-pressed', String(cual === 'negocio'));
+    $('demo-fletes-btn').setAttribute('aria-pressed', String(cual === 'fletes'));
+  }
+  $('demo-negocio-btn').addEventListener('click', () => elegirDemo('negocio'));
+  $('demo-fletes-btn').addEventListener('click', () => elegirDemo('fletes'));
+
+  function elegirModo(modo, avanzar) {
+    actualizar({ modo, valores: iniciales(modo), vista: 'hoy', nodo: null });
+    $('modo-negocio').setAttribute('aria-pressed', String(modo === 'negocio'));
+    $('modo-fletes').setAttribute('aria-pressed', String(modo === 'fletes'));
+    pintarControles();
+    pintarDerivados();
+    elegirDemo(modo);
+    if (avanzar) irA(1, true);
+  }
+  $('modo-negocio').addEventListener('click', () => elegirModo('negocio', true));
+  $('modo-fletes').addEventListener('click', () => elegirModo('fletes', true));
+
+  const NEGOCIO_INICIAL = Object.freeze({
+    efectivo: 213.5, yape: 224, plin: 49.5, faltante: 0,
+    fiados: Object.freeze([
+      Object.freeze({ nombre: 'Sra. Carmen Q.', monto: 285, dias: 24 }),
+      Object.freeze({ nombre: 'Taller Huamán', monto: 420, dias: 18 }),
+      Object.freeze({ nombre: 'Don Julio (menú)', monto: 160, dias: 12 }),
+    ]),
+    otrosFiados: 375,
+  });
+  let negocio = NEGOCIO_INICIAL;
+  function pintarNegocio(mensaje) {
+    const ventas = negocio.efectivo + negocio.yape + negocio.plin;
+    const fiados = negocio.fiados.reduce((suma, f) => suma + f.monto, 0) + negocio.otrosFiados;
+    $('k-ventas').textContent = solesExactos.format(ventas);
+    $('k-ventas-nota').textContent = 'registradas hasta este momento';
+    $('k-fiados').textContent = solesExactos.format(fiados);
+    $('k-fiados-nota').textContent = `${negocio.fiados.length + 6} personas · ${negocio.fiados.length} atrasadas`;
+    $('k-fiados-caja').className = 'kpi' + (negocio.fiados.length ? ' mal' : ' bien');
+    $('k-cuadre').textContent = negocio.faltante ? `Faltan ${solesExactos.format(negocio.faltante)}` : 'Cuadra';
+    $('k-cuadre-nota').textContent = negocio.faltante ? 'el efectivo contado no llega a lo registrado' : 'lo contado es igual a lo registrado';
+    $('k-cuadre-caja').className = 'kpi ' + (negocio.faltante ? 'mal' : 'bien');
+    $('k-medios').textContent = `${solesExactos.format(negocio.efectivo - negocio.faltante)} · ${solesExactos.format(negocio.yape)} · ${solesExactos.format(negocio.plin)}`;
+    $('b-faltante').textContent = negocio.faltante ? 'Volver a contar la caja' : 'Contar caja con S/ 20 menos';
+    const filas = negocio.fiados.map((fiado) => {
+      const fila = crear('div', undefined, 'fila');
+      const quien = crear('div');
+      quien.append(crear('b', fiado.nombre), crear('span', `debe hace ${fiado.dias} días`));
+      const recordar = crear('button', 'Recordar', 'btn chico');
+      recordar.type = 'button';
+      recordar.addEventListener('click', () => pintarNegocio(`Recordatorio listo para enviar por WhatsApp a ${fiado.nombre}: «Le recuerdo su saldo de ${solesExactos.format(fiado.monto)}».`));
+      const cobrar = crear('button', `Cobrar ${soles.format(fiado.monto)}`, 'btn chico');
+      cobrar.type = 'button';
+      cobrar.addEventListener('click', () => {
+        negocio = Object.freeze({ ...negocio, efectivo: negocio.efectivo + fiado.monto, fiados: Object.freeze(negocio.fiados.filter((f) => f !== fiado)) });
+        pintarNegocio(`${fiado.nombre} pagó ${solesExactos.format(fiado.monto)}. Entra a la caja y sale de la lista de fiados.`);
+      });
+      fila.append(quien, recordar, cobrar);
+      return fila;
+    });
+    $('n-fiados').replaceChildren(...(filas.length ? filas : [crear('p', 'Nadie atrasado. Quedan solo los fiados al día.', 'vacio')]));
+    if (mensaje) $('n-mensaje').textContent = mensaje;
+  }
+  function vender(medio, monto, texto) {
+    negocio = Object.freeze({ ...negocio, [medio]: negocio[medio] + monto });
+    pintarNegocio(texto);
+  }
+  $('b-venta-yape').addEventListener('click', () => vender('yape', 12.5, 'Venta de S/ 12.50 por Yape registrada. Suben las ventas del día y el total de Yape; la caja sigue cuadrando.'));
+  $('b-venta-efectivo').addEventListener('click', () => vender('efectivo', 18, 'Venta de S/ 18 en efectivo registrada. Sube el efectivo esperado en caja.'));
+  $('b-faltante').addEventListener('click', () => {
+    negocio = Object.freeze({ ...negocio, faltante: negocio.faltante ? 0 : 20 });
+    pintarNegocio(negocio.faltante ? 'Al contar el efectivo faltan S/ 20. Se marca el mismo día, no a fin de mes.' : 'Caja contada de nuevo: cuadra.');
+  });
+  $('b-reiniciar-negocio').addEventListener('click', () => { negocio = NEGOCIO_INICIAL; pintarNegocio('Demo reiniciada.'); });
+
+  function filaTabla(celdas) {
+    const tr = document.createElement('tr');
+    celdas.forEach((celda, i) => tr.append(crear('td', celda, i === 0 ? '' : 'd')));
+    return tr;
+  }
+  const BLOQUES_FLETES = ['f-resultado', 'f-tipos', 'f-transportistas', 'b-reiniciar-fletes'];
+  $('b-auditar').addEventListener('click', () => {
+    let resultado; let auditoria;
+    try {
+      const motor = window.AuditorFletes;
+      const leer = (tipo) => motor.lectura.filasARegistros(motor.lectura.parsearCsv(motor.ejemplo[tipo]), tipo).registros;
+      auditoria = motor.auditoria;
+      resultado = auditoria.auditar({ tarifario: leer('tarifario'), facturas: leer('facturas'), despachos: leer('despachos') });
+    } catch (error) {
+      $('f-espera').textContent = 'No se pudo ejecutar la demo en este dispositivo. Recargue la página.';
+      return;
+    }
+    const grupos = new Map();
+    resultado.hallazgos.forEach((h) => {
+      const previo = grupos.get(h.tipo) || { casos: 0, monto: 0 };
+      grupos.set(h.tipo, { casos: previo.casos + 1, monto: previo.monto + h.diferencia });
+    });
+    const tipos = [...grupos.entries()].sort((a, b) => b[1].monto - a[1].monto || b[1].casos - a[1].casos).slice(0, 5);
+    $('f-cifra').textContent = solesExactos.format(resultado.resumen.totalReclamable);
+    $('f-leyenda').textContent = `por reclamar, sin IGV. ${resultado.hallazgos.length} hallazgos en ${resultado.resumen.lineas} líneas.`;
+    $('f-tipos-cuerpo').replaceChildren(...tipos.map(([tipo, g]) => filaTabla([auditoria.ETIQUETAS[tipo], g.casos, g.monto > 0 ? solesExactos.format(g.monto) : '—'])));
+    $('f-transportistas-cuerpo').replaceChildren(...resultado.porTransportista.map((t) => filaTabla([t.transportista.replace(' (ficticio)', ''), solesExactos.format(t.reclamable)])));
+    BLOQUES_FLETES.forEach((id) => { $(id).hidden = false; });
+    $('f-espera').hidden = true;
+    $('b-auditar').hidden = true;
+  });
+  $('b-reiniciar-fletes').addEventListener('click', () => {
+    BLOQUES_FLETES.forEach((id) => { $(id).hidden = true; });
+    $('f-espera').hidden = false;
+    $('b-auditar').hidden = false;
+  });
+
+  /* ── 5 · Pruebas reales: cifras de casos reales del portafolio ── */
+  function pintarGrafico(id, datos, formato, alTocar) {
+    const maximo = Math.max(...datos.map((d) => d.valor));
+    const botones = datos.map((dato, indice) => {
+      const boton = crear('button', undefined, 'columna');
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(indice === 0));
+      const pista = crear('span', undefined, 'pista');
+      const relleno = document.createElement('i');
+      relleno.style.width = `${(dato.valor / maximo) * 100}%`;
+      pista.append(relleno);
+      boton.append(crear('span', dato.nombre, 'n'), pista, crear('span', formato(dato.valor), 'v'));
+      boton.addEventListener('click', () => {
+        botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+        if (alTocar) alTocar(dato);
+      });
+      return boton;
+    });
+    $(id).replaceChildren(...botones);
+  }
+  pintarGrafico('g-filas', [
+    { nombre: 'Facturación jun. 1.ª quincena', valor: 116628, x: 'Un solo archivo concentraba 116,628 filas ocultas, casi la mitad del total. A simple vista la hoja se veía completa.' },
+    { nombre: 'Facturación abr. 1.ª quincena', valor: 44305, x: '44,305 filas ocultas por un filtro que alguien dejó activo y nadie volvió a quitar.' },
+    { nombre: 'Facturación jun. 2.ª quincena', valor: 33664, x: '33,664 filas ocultas. El total que se veía en pantalla no era el total de la hoja.' },
+    { nombre: 'Otras 19 hojas', valor: 45052, x: 'En 19 hojas más había 45,052 filas ocultas en conjunto. El problema no era un archivo: era la forma de trabajar.' },
+  ], (v) => miles.format(v), (dato) => { $('g-detalle').textContent = dato.x; });
+  pintarGrafico('g-valor', [
+    { nombre: 'Val. 01 · Actividades adicionales', valor: 91868 },
+    { nombre: 'Val. 01 · Mayores metrados', valor: 89035 },
+  ], (v) => `US$ ${miles.format(v)}`);
+
+  pintarNegocio();
+  elegirModo('negocio', false);
+  irAlHash();
+})();
+</script>
+</body>
+</html>

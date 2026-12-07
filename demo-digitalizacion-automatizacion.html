@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doragon · Digitalización y Automatización — así queda</title>
+<style>
+/* Autocontenido — ejemplos antes → después, formato celular */
+:root{
+  --bg:#FAF7F1; --card:#FFFFFF; --text:#1A1714; --muted:#6B635B;
+  --rule:#E4DED5; --accent:#C0362E; --ok:#2E7D4F; --warn:#B26A00;
+  --papel:#FDFBF4; --linea:#D8E4EE; --margen:#E8B4B4;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --manus:'Segoe Script','Comic Sans MS',cursive;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171411; --card:#1F1B17; --text:#F2EDE5; --muted:#A79D91;
+         --rule:#332E28; --accent:#D9564D; --ok:#5BBF8A; --warn:#E0A44C;
+         --papel:#242019; --linea:#3A4652; --margen:#5A3838; }
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 40px;}
+.banner{background:var(--accent);color:#fff;text-align:center;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;padding:6px;}
+header.top{padding:18px 2px 4px;}
+header.top h1{margin:0;font-size:1.3rem;font-weight:640;letter-spacing:-.02em;}
+header.top .sub{font-size:.78rem;color:var(--muted);margin-top:3px;}
+h2{font-size:.76rem;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;margin:26px 0 4px;font-weight:500;}
+h2 b{color:var(--accent);font-weight:500;}
+.intro{font-size:.85rem;color:var(--muted);margin:.3rem 0 12px;}
+/* par antes/después */
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+@media (max-width:520px){ .par{grid-template-columns:1fr;} }
+.lado{background:var(--card);border:1px solid var(--rule);padding:11px 13px;display:flex;flex-direction:column;}
+.lado .tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+.lado.antes .tag{color:var(--muted);}
+.lado.despues .tag{color:var(--ok);}
+.lado .cuerpo{flex:1;}
+/* cuaderno */
+.cuaderno{background:var(--papel);border:1px solid var(--rule);padding:8px 10px 8px 26px;position:relative;
+  background-image:repeating-linear-gradient(transparent, transparent 21px, var(--linea) 21px, var(--linea) 22px);
+  font-family:var(--manus);font-size:.82rem;line-height:22px;color:var(--text);}
+.cuaderno::before{content:'';position:absolute;left:18px;top:0;bottom:0;width:1px;background:var(--margen);}
+.cuaderno .t{text-decoration:line-through;opacity:.65;}
+/* mini registro digital */
+.reg{font-size:.78rem;}
+.reg .fila{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--rule);}
+.reg .fila:last-child{border-bottom:0;}
+.reg .fila b{font-family:var(--mono);font-weight:500;}
+.reg .ok{color:var(--ok);} .reg .bad{color:var(--accent);} .reg .warn{color:var(--warn);}
+/* lista procesos (plataforma flujogramas) */
+.proc{font-size:.78rem;}
+.proc .fila{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule);}
+.proc .fila:last-child{border-bottom:0;}
+.proc .cod{font-family:var(--mono);font-size:.68rem;color:var(--muted);white-space:nowrap;}
+.proc .nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pill{font-family:var(--mono);font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--rule);white-space:nowrap;}
+.pill.v{color:var(--ok);border-color:var(--ok);}
+.pill.r{color:var(--warn);border-color:var(--warn);}
+.pill.o{color:var(--accent);border-color:var(--accent);}
+/* chat de automatización */
+.chat{display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:92%;background:var(--card);border:1px solid var(--rule);padding:8px 11px;font-size:.78rem;align-self:flex-start;}
+.msg .hora{font-family:var(--mono);font-size:.58rem;color:var(--muted);display:block;margin-bottom:3px;letter-spacing:.08em;text-transform:uppercase;}
+.msg b{font-weight:600;}
+.msg.sys{border-left:2px solid var(--accent);}
+.paso{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:.8rem;align-items:baseline;}
+.paso:last-child{border-bottom:0;}
+.paso .d{font-family:var(--mono);font-size:.65rem;color:var(--accent);white-space:nowrap;min-width:3.4rem;}
+.link{display:inline-block;text-decoration:none;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px;font-size:.78rem;margin-top:8px;}
+.nota{font-size:.72rem;color:var(--muted);margin:6px 0 0;}
+.pie{margin-top:28px;text-align:center;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.pie .yo{color:var(--accent);}
+.cta{display:inline-block;text-decoration:none;font-weight:600;background:var(--accent);color:#fff;padding:.75rem 1.4rem;border:1px solid var(--accent);font-size:.85rem;}
+</style>
+</head>
+<body>
+
+<div class="banner">Ejemplos · antes → después · así queda tu negocio</div>
+
+<div class="wrap">
+
+  <header class="top">
+    <h1>Digitalización y automatización</h1>
+    <div class="sub">Lo que cambia, mostrado con ejemplos — no con promesas.</div>
+  </header>
+
+  <!-- ============ DIGITALIZACIÓN ============ -->
+  <h2>/ Digitalización <b>01</b> · Ventas, caja y fiados</h2>
+  <div class="par">
+    <div class="lado antes">
+      <span class="tag">Antes — el cuaderno</span>
+      <div class="cuerpo cuaderno">
+        sáb 9 — Sra Carmen 2 leches fiado<br/>
+        gaseosa 3lt + pan S/. 14.50 ¿yape?<br/>
+        <span class="t">Julio menú debe 160</span> ¿ya pagó?<br/>
+        arroz costeño ¿queda? preguntar<br/>
+        caja: falta como 30 soles…
+      </div>
+    </div>
+    <div class="lado despues">
+      <span class="tag">Después — en tu celular</span>
+      <div class="cuerpo reg">
+        <div class="fila"><span>Ventas de hoy</span><b>S/ 487.00</b></div>
+        <div class="fila"><span>Cuadre Yape vs. caja</span><b class="ok">S/ 0 ✓</b></div>
+        <div class="fila"><span>Fiados por cobrar</span><b class="warn">S/ 1,240</b></div>
+        <div class="fila"><span>Sra. Carmen · 24 días</span><b class="bad">S/ 285</b></div>
+      </div>
+      <a class="link" href="demo-negocio-digital.html">Ver la demo completa →</a>
+    </div>
+  </div>
+
+  <h2>/ Digitalización <b>02</b> · Tus procesos y flujogramas, en una plataforma</h2>
+  <p class="intro">Para empresas con más estructura: los procesos que hoy viven en la cabeza del dueño,
+  en Word sueltos o impresos en versiones viejas, pasan a una plataforma central con estado de vigencia y alertas de revisión.</p>
+  <div class="par">
+    <div class="lado antes">
+      <span class="tag">Antes — dispersos</span>
+      <div class="cuerpo reg">
+        <div class="fila"><span>«El proceso lo conoce Marta»</span><b class="bad">en su cabeza</b></div>
+        <div class="fila"><span>Compras_v3_FINAL(2).docx</span><b class="warn">¿versión vigente?</b></div>
+        <div class="fila"><span>Flujograma impreso 2023</span><b class="bad">desactualizado</b></div>
+        <div class="fila"><span>¿Quién aprueba qué?</span><b class="warn">depende del día</b></div>
+      </div>
+    </div>
+    <div class="lado despues">
+      <span class="tag">Después — plataforma central</span>
+      <div class="cuerpo proc">
+        <div class="fila"><span class="cod">PR-COM-01</span><span class="nom">Selección de proveedores</span><span class="pill v">Vigente</span></div>
+        <div class="fila"><span class="cod">PR-COM-02</span><span class="nom">Órdenes de compra</span><span class="pill r">En revisión</span></div>
+        <div class="fila"><span class="cod">PR-FAC-03</span><span class="nom">Comprobantes electrónicos</span><span class="pill v">Vigente</span></div>
+        <div class="fila"><span class="cod">PR-SOP-03</span><span class="nom">Reclutamiento</span><span class="pill o">Obsoleto</span></div>
+      </div>
+      <a class="link" href="demo-explorador-procesos.html">Abrir la plataforma (prototipo) →</a>
+    </div>
+  </div>
+  <p class="nota">Cómo se construye: levantamiento con ficha estándar en tu local → flujograma por roles
+  (quién hace qué, editable en draw.io) → inventario central con dueño, vigencia y alerta cuando toca revisar.
+  El prototipo de arriba muestra 8 procesos de una empresa de ejemplo, con 2 alertas de revisión activas.</p>
+
+  <!-- ============ AUTOMATIZACIÓN ============ -->
+  <h2>/ Automatización <b>01</b> · Cobranza de fiados sin perseguir</h2>
+  <div class="par">
+    <div class="lado antes">
+      <span class="tag">Antes</span>
+      <div class="cuerpo reg">
+        <div class="fila"><span>Cobras cuando te acuerdas</span><b class="bad">de memoria</b></div>
+        <div class="fila"><span>Da vergüenza insistir</span><b class="warn">se deja pasar</b></div>
+        <div class="fila"><span>Fiados de +30 días</span><b class="bad">plata perdida</b></div>
+      </div>
+    </div>
+    <div class="lado despues">
+      <span class="tag">Después — solo, cada semana</span>
+      <div class="cuerpo">
+        <div class="paso"><span class="d">Día 0</span><span>Se registra el fiado en 10 segundos</span></div>
+        <div class="paso"><span class="d">Día 7</span><span>Recordatorio amable por WhatsApp, automático</span></div>
+        <div class="paso"><span class="d">Día 15</span><span>Segundo recordatorio con el detalle</span></div>
+        <div class="paso"><span class="d">Día 21</span><span>Alerta al dueño: «hablar con este cliente»</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>/ Automatización <b>02</b> · El negocio te reporta solo</h2>
+  <div class="chat">
+    <div class="msg sys"><span class="hora">Mensaje automático · 8:02 p. m.</span>
+      <b>Cierre de hoy — Bodega Los Andes</b><br/>
+      Ventas: S/ 487 (+12% vs. sáb. pasado) · Yape cuadró ✓<br/>
+      Fiados cobrados hoy: S/ 95 · Pendiente total: S/ 1,240</div>
+    <div class="msg sys"><span class="hora">Mensaje automático · 8:02 p. m.</span>
+      <b>⚠ Stock para pedir mañana</b><br/>
+      Leche Gloria (quedan 4, salen ~9/día) · Arroz Costeño 5 kg (quedan 2)</div>
+    <div class="msg sys"><span class="hora">Lunes · 7:00 a. m.</span>
+      <b>Resumen semanal</b><br/>
+      Vendiste S/ 3,215 · Tu mejor día: sábado · Producto estrella: gaseosa 3 L<br/>
+      Sugerencia: la merma de pan subió 2 días seguidos — revisar pedido.</div>
+  </div>
+  <p class="nota">Los reportes llegan a tu WhatsApp sin que nadie los arme. Cada flujo (cobranza, reporte, alertas)
+  se implementa por separado — desde S/ 400 según el tarifario — y queda funcionando sobre tus propios registros.</p>
+
+  <div style="text-align:center;margin-top:26px">
+    <a class="cta" href="https://wa.me/51980443485?text=Hola,%20quiero%20esto%20para%20mi%20negocio">Quiero esto en mi negocio</a>
+  </div>
+
+  <div class="pie"> DORAGON · digitalización → automatización → mejora continua<br/>todo sobre herramientas que ya tienes</div>
+
+</div>
+</body>
+</html>

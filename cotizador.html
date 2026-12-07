@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doragon · Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..144,400..600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@500;700&display=swap" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..144,400..600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@500;700&display=swap" /></noscript>
+<style>
+:root{
+  /* Color — OKLCH, neutros tintados hacia shu (hue 31) */
+  --shu:        oklch(55% 0.175 31);     /* 朱 bermellón */
+  --shu-press:  color-mix(in oklch, var(--shu) 85%, oklch(15% 0 0));
+  --shu-soft:   color-mix(in oklch, var(--shu) 12%, transparent);
+  --ink:        oklch(24% 0.012 55);     /* 墨 sumi */
+  --ink-soft:   oklch(46% 0.012 58);     /* muted */
+  --paper:      oklch(98.6% 0.006 80);   /* 紙 washi */
+  --canvas:     oklch(96.4% 0.006 75);   /* workspace */
+  --surface:    oklch(99.6% 0.002 80);   /* documento / cards */
+  --rule:       oklch(24% 0.012 55 / 0.13);
+  --rule-2:     oklch(24% 0.012 55 / 0.24);
+  --chrome:     oklch(21% 0.013 50);     /* sidebar */
+  --chrome-tx:  oklch(93% 0.006 80);
+  --accent:     var(--shu);
+  --font:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,'Courier New',monospace; --jp:'Noto Serif JP','Yu Mincho',serif;
+  /* Sombras teñidas (cálidas, no negras) */
+  --shadow: 40 16% 30%;
+  --elev-1: 0 1px 2px hsl(var(--shadow)/0.10);
+  --elev-2: 0 1px 2px hsl(var(--shadow)/0.06), 0 3px 6px hsl(var(--shadow)/0.05), 0 8px 16px hsl(var(--shadow)/0.05);
+  --elev-3: 0 2px 6px hsl(var(--shadow)/0.06), 0 8px 18px hsl(var(--shadow)/0.06), 0 18px 40px hsl(var(--shadow)/0.07);
+  /* Espacio + movimiento */
+  --s1:.5rem; --s2:.75rem; --s3:1rem; --s4:1.5rem; --s5:2.25rem; --s6:3.5rem;
+  --dur-fast:150ms; --dur:240ms; --ease:cubic-bezier(.16,1,.3,1); --ease-std:cubic-bezier(.4,0,.2,1);
+  --sbw:248px;
+  accent-color:var(--shu);
+}
+@media (prefers-reduced-motion: reduce){ :root{ --dur-fast:.01ms; --dur:.01ms; } }
+
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+body{margin:0;font-family:var(--font);font-size:15px;line-height:1.55;color:var(--ink);background:var(--canvas);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-optical-sizing:auto;}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;} .jp{font-family:var(--jp);} .muted{color:var(--ink-soft);}
+.mk-north{fill:var(--accent);} .seal-bg{fill:var(--accent);}
+button{font-family:var(--font);cursor:pointer;} a{color:var(--shu);}
+button:focus-visible,a:focus-visible,.card:focus-visible,[contenteditable]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--canvas),0 0 0 4px color-mix(in oklch,var(--shu) 55%,transparent);}
+
+/* View Transitions */
+@media (prefers-reduced-motion: no-preference){
+  ::view-transition-old(root){animation:vto 110ms var(--ease-std) both;}
+  ::view-transition-new(root){animation:vtn 260ms var(--ease) both;}
+  @keyframes vto{to{opacity:0;transform:translateY(-6px);}}
+  @keyframes vtn{from{opacity:0;transform:translateY(10px);}}
+}
+@media (prefers-reduced-motion: reduce){ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important;} }
+
+/* Layout */
+.app{display:flex;min-height:100vh;}
+.nav{width:var(--sbw);flex:none;background:var(--chrome);color:var(--chrome-tx);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:1.1rem .8rem;}
+.nav__brand{display:flex;align-items:center;gap:11px;padding:.2rem .5rem 1rem;border-bottom:1px solid oklch(100% 0 0 / .1);}
+.nav__brand .wm{font-size:16px;font-weight:600;letter-spacing:.16em;line-height:1;}
+.nav__brand .wm small{display:block;font-family:var(--mono);font-size:7px;letter-spacing:.26em;color:oklch(100% 0 0 / .5);margin-top:4px;}
+.nav__list{display:flex;flex-direction:column;gap:1px;margin-top:.9rem;}
+.nav__btn{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:oklch(100% 0 0 / .72);padding:9px 12px;font-size:14px;border-radius:6px;letter-spacing:.005em;transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);}
+.nav__btn:hover{background:oklch(100% 0 0 / .07);color:#fff;}
+.nav__btn.is-active{background:color-mix(in oklch,var(--shu) 20%,transparent);color:#fff;font-weight:500;}
+.nav__btn.is-active::before{content:"";position:absolute;left:1px;top:7px;bottom:7px;width:2px;background:var(--shu);border-radius:2px;}
+.nav__btn .ic{font-size:14px;width:18px;text-align:center;opacity:.9;}
+.nav__sec{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:oklch(100% 0 0 / .38);padding:1rem .8rem .35rem;}
+.nav__foot{margin-top:auto;font-family:var(--mono);font-size:9px;color:oklch(100% 0 0 / .38);letter-spacing:.08em;padding:.6rem .5rem 0;}
+.main{flex:1;min-width:0;background:var(--canvas);}
+.view{display:none;} .view.is-active{display:block;}
+
+/* Toolbar */
+.doc-toolbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:11px clamp(1rem,3vw,2rem);background:color-mix(in oklch,var(--canvas) 80%,transparent);backdrop-filter:saturate(150%) blur(10px);
+  border-bottom:1px solid var(--rule);transition:box-shadow var(--dur) var(--ease);}
+body.scrolled .doc-toolbar{box-shadow:0 6px 16px hsl(var(--shadow)/.08);}
+.doc-toolbar .tt{font-weight:600;font-size:14px;letter-spacing:.01em;} .doc-toolbar .tt small{color:var(--ink-soft);font-weight:400;}
+.tb-actions{display:flex;gap:.55rem;align-items:center;}
+.btn{font-size:13px;padding:8px 15px;background:var(--surface);color:var(--ink);border:1px solid var(--rule-2);border-radius:7px;
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform 120ms var(--ease),box-shadow var(--dur-fast) ease;box-shadow:var(--elev-1);}
+.btn:hover{border-color:var(--shu);color:var(--shu);}
+.btn:active{transform:translateY(.5px) scale(.99);}
+.btn--accent{background:var(--shu);color:#fff;border-color:var(--shu);}
+.btn--accent:hover{background:var(--shu-press);color:#fff;border-color:var(--shu-press);}
+.btn--ghost{border-style:dashed;color:var(--ink-soft);box-shadow:none;background:transparent;}
+.btn--ghost:hover{color:var(--shu);border-color:var(--shu);}
+.hint{font-size:12px;color:var(--ink-soft);} .editnote{font-family:var(--mono);font-size:11px;color:var(--shu);}
+
+/* Hoja documento */
+.paper-wrap{padding:clamp(1.2rem,3.5vw,3rem);display:flex;justify-content:center;}
+.sheet{background:var(--surface);width:100%;max-width:820px;padding:clamp(2rem,4.5vw,3.5rem);border:1px solid var(--rule);border-radius:3px;box-shadow:var(--elev-2);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.dh{display:grid;grid-template-columns:1fr auto;gap:var(--s4);align-items:start;padding-bottom:var(--s4);border-bottom:1.5px solid var(--ink);margin-bottom:var(--s4);}
+.lockup{display:flex;align-items:center;gap:13px;} .lockup svg{flex:none;color:var(--ink);}
+.lockup .wm{font-size:23px;font-weight:600;letter-spacing:.13em;line-height:1;}
+.lockup .wm small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.24em;color:var(--ink-soft);margin-top:5px;font-weight:400;}
+.dh__sub{font-size:11px;color:var(--ink-soft);margin-top:6px;font-family:var(--mono);}
+.dmeta{text-align:right;} .dmeta .badge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--shu);padding:3px 9px;border-radius:3px;margin-bottom:9px;}
+.dmeta dl{margin:0;font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;}
+.dmeta .r{display:grid;grid-template-columns:auto auto;gap:.8rem;justify-content:end;align-items:baseline;}
+.dmeta dt{color:var(--ink-soft);} .dmeta dd{margin:0;}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--shu);}
+h1.title{font-size:clamp(1.5rem,1rem+2vw,2.2rem);font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:.35rem 0 1.3rem;text-wrap:balance;}
+.sheet h2{font-size:1.02rem;font-weight:600;margin:1.6rem 0 .4rem;letter-spacing:-.01em;}
+.sheet p{margin:.5rem 0;text-wrap:pretty;} .sheet ul,.sheet ol{margin:.4rem 0;padding-left:1.3rem;} .sheet li{margin-bottom:.3rem;}
+.sheet table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:13px;}
+.sheet th,.sheet td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+.sheet th{font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;}
+.sheet td.num,.sheet th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.sheet table.lined th{border-bottom:1px solid var(--rule-2);}
+.sheet tbody tr{transition:background var(--dur-fast) ease;}
+.note{border-left:3px solid var(--shu);background:var(--shu-soft);padding:.85rem 1rem;margin:1rem 0;font-size:13px;border-radius:0 3px 3px 0;} .note strong{color:var(--shu);}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5);padding:var(--s3) 0;border-bottom:1px solid var(--rule);margin-bottom:var(--s3);}
+.plabel{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:5px;}
+.pname{font-weight:600;} .pline{font-size:12px;color:var(--ink-soft);}
+.totline{display:grid;grid-template-columns:1fr auto;gap:1rem;padding:.45rem 0;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums;}
+.totline dt,.totline .k{color:var(--ink-soft);font-family:var(--font);}
+.totline--grand{border-top:1.5px solid var(--ink);margin-top:.3rem;padding-top:.55rem;font-size:1.1rem;}
+.totline--grand .k{color:var(--ink);font-weight:600;} .totline--grand .v{color:var(--shu);font-weight:600;}
+.signatures{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2.6rem;}
+.sign{border-top:1px solid var(--ink);padding-top:.55rem;font-size:12.5px;} .sign .role{font-weight:600;}
+.stamp{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;margin-top:var(--s4);} .stamp svg{transform:rotate(-5deg);} .stamp .cap{font-family:var(--mono);font-size:10px;color:var(--ink-soft);}
+.sheet-foot{margin-top:var(--s5);padding-top:var(--s2);border-top:1px solid var(--rule);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-family:var(--mono);font-size:10px;color:var(--ink-soft);letter-spacing:.05em;}
+.disclaimer{margin-top:var(--s3);font-size:11px;color:var(--ink-soft);border-left:2px solid var(--shu);padding-left:.8rem;line-height:1.45;}
+
+/* Editable */
+[contenteditable]{outline:none;}
+.ed{border-bottom:1px dashed color-mix(in oklch,var(--shu) 45%,transparent);background:var(--shu-soft);padding:0 3px;border-radius:2px;min-width:18px;display:inline-block;transition:background var(--dur-fast) ease;}
+.ed:hover{background:color-mix(in oklch,var(--shu) 16%,transparent);}
+.ed:focus{background:color-mix(in oklch,var(--shu) 20%,transparent);box-shadow:0 0 0 2px var(--shu-soft);}
+.edblock{outline:none;border-radius:3px;transition:box-shadow var(--dur-fast) ease;}
+.edblock:hover{box-shadow:0 0 0 1px var(--rule-2);}
+.edblock:focus{box-shadow:0 0 0 2px color-mix(in oklch,var(--shu) 40%,transparent);}
+
+/* Cotizador */
+.cot{display:grid;grid-template-columns:minmax(330px,400px) 1fr;align-items:start;}
+.cot-editor{border-right:1px solid var(--rule);background:var(--surface);position:sticky;top:50px;max-height:calc(100vh - 50px);overflow-y:auto;}
+.panel{border-bottom:1px solid var(--rule);}
+.panel__h{display:flex;align-items:baseline;gap:.6rem;padding:.9rem 1.3rem;font-weight:600;font-size:14px;cursor:pointer;list-style:none;}
+.panel__h::-webkit-details-marker{display:none;} .panel__h::after{content:"+";margin-left:auto;font-family:var(--mono);color:var(--ink-soft);} .panel[open] .panel__h::after{content:"–";}
+.panel__n{font-size:10px;color:var(--shu);font-family:var(--mono);} .panel__b{padding:0 1.3rem 1.2rem;}
+.field{margin-bottom:.8rem;} .field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:4px;}
+.field input,.field select,.field textarea{width:100%;font-family:var(--font);font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--rule-2);border-radius:5px;padding:8px 10px;transition:border-color var(--dur-fast) ease,box-shadow var(--dur-fast) ease;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--shu);box-shadow:0 0 0 3px var(--shu-soft);}
+.field input[type=color]{height:38px;padding:3px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:6px;overflow:hidden;}
+.seg button{font-size:13px;padding:6px 14px;background:transparent;border:0;color:var(--ink-soft);transition:background var(--dur-fast) ease,color var(--dur-fast) ease;}
+.seg button + button{border-left:1px solid var(--rule-2);} .seg button.is-active{background:var(--ink);color:var(--paper);}
+.items{display:flex;flex-direction:column;gap:.5rem;margin-bottom:.8rem;}
+.irow{display:grid;grid-template-columns:1fr 44px 52px 80px 22px;gap:.4rem;align-items:start;}
+.irow textarea{width:100%;font-size:13px;background:var(--paper);border:1px solid var(--rule-2);border-radius:5px;padding:6px 8px;resize:vertical;min-height:38px;font-family:var(--font);}
+.irow input{width:100%;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;text-align:right;background:var(--paper);border:1px solid var(--rule-2);border-radius:5px;padding:6px 8px;}
+.irow input:focus,.irow textarea:focus{outline:none;border-color:var(--shu);}
+.idel{border:0;background:transparent;color:var(--ink-soft);font-size:18px;line-height:1;padding:6px 0;transition:color var(--dur-fast) ease;} .idel:hover{color:var(--shu);}
+.ihead{display:grid;grid-template-columns:1fr 44px 52px 80px 22px;gap:.4rem;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);}
+.ihead span:not(:first-child){text-align:right;}
+.taxes{margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--rule);}
+.check{display:flex;align-items:center;gap:.5rem;font-size:13px;margin-bottom:.4rem;cursor:pointer;} .check input{width:16px;height:16px;}
+.hint--warn{color:var(--shu);font-weight:500;}
+.field input.invalid{border-color:var(--shu);box-shadow:0 0 0 3px var(--shu-soft);}
+
+/* Historial */
+.hist{width:100%;border-collapse:collapse;font-size:13px;}
+.hist th{font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;text-align:left;padding:.5rem .5rem;border-bottom:1px solid var(--rule-2);}
+.hist td{padding:.6rem .5rem;border-bottom:1px solid var(--rule);vertical-align:middle;}
+.hist td.num,.hist th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.hist select{font-family:var(--mono);font-size:11px;border:1px solid var(--rule-2);border-radius:5px;background:var(--paper);padding:3px 6px;color:var(--ink);}
+.hacts{white-space:nowrap;text-align:right;}
+.hacts button{border:0;background:transparent;color:var(--shu);font-size:12px;padding:3px 7px;border-radius:4px;cursor:pointer;transition:background var(--dur-fast) ease;}
+.hacts button:hover{background:var(--shu-soft);}
+.hacts [data-rm]{color:var(--ink-soft);font-size:14px;}
+.hacts [data-rm]:hover{color:var(--shu);}
+
+/* Inicio — portada editorial con impacto */
+.hub{position:relative;overflow:hidden;max-width:1080px;margin:0 auto;padding:clamp(2.5rem,6vw,5.5rem) clamp(1.25rem,4vw,3.5rem);
+  background:
+    radial-gradient(55% 50% at 18% 10%, oklch(99% 0.012 75 / .9), transparent 70%),
+    radial-gradient(45% 42% at 88% 26%, color-mix(in oklch, var(--shu) 5%, transparent), transparent 65%),
+    var(--canvas);}
+.hub::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.4;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");background-size:150px;}
+.hub > *{position:relative;z-index:1;}
+.kanji-wm{position:absolute;right:-1.5rem;top:-2.5rem;z-index:0;font-family:var(--jp);font-weight:700;font-size:clamp(13rem,40vw,38rem);line-height:.8;color:color-mix(in oklch,var(--ink) 4%,transparent);writing-mode:vertical-rl;letter-spacing:-.08em;pointer-events:none;user-select:none;}
+.hero__meta{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);}
+.hero__title{font-size:clamp(2.6rem,1rem+7vw,6.8rem);font-weight:600;letter-spacing:-.035em;line-height:.92;margin:1rem 0 1.2rem;max-width:15ch;text-wrap:balance;}
+.hero__title em{font-style:normal;color:var(--shu);}
+.hero__title .ln{display:block;overflow:hidden;}
+.hero__title .ln > span{display:block;}
+.hero__sub{color:var(--ink-soft);font-size:clamp(1.05rem,1rem+.45vw,1.32rem);max-width:50ch;text-wrap:pretty;}
+.index{margin-top:clamp(2.2rem,5vw,3.6rem);border-top:1px solid var(--rule-2);}
+.ix{display:grid;grid-template-columns:auto 1fr minmax(0,30ch) auto auto;align-items:center;gap:1.3rem;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--rule);padding:1.25rem .4rem;position:relative;transition:background var(--dur-fast) ease,padding-left var(--dur) var(--ease);}
+.ix::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--shu);transform:scaleY(0);transform-origin:bottom;transition:transform var(--dur) var(--ease);}
+.ix:hover{background:color-mix(in oklch,var(--shu) 4%,transparent);padding-left:1rem;}
+.ix:hover::before{transform:scaleY(1);}
+.ix__n{font-family:var(--mono);font-size:12px;color:var(--shu);}
+.ix__t{font-size:clamp(1.2rem,1rem+1vw,1.7rem);font-weight:600;letter-spacing:-.02em;}
+.ix__d{color:var(--ink-soft);font-size:13px;}
+.ix__tag{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);white-space:nowrap;}
+.ix__go{font-family:var(--mono);color:var(--shu);font-size:17px;transition:transform var(--dur) var(--ease);}
+.ix:hover .ix__go{transform:translateX(5px);}
+.hub__foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:1.5rem;margin-top:clamp(3rem,7vw,5rem);padding-top:1.4rem;border-top:1.5px solid var(--ink);font-size:12px;}
+.hub__foot .ff__l{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);margin-bottom:.55rem;}
+.hub__foot .col p{margin:.18rem 0;color:var(--ink-soft);}
+.hub__foot .col p b{color:var(--ink);font-weight:600;}
+.hub__foot .trace{display:inline-block;width:22px;height:2px;background:var(--shu);vertical-align:middle;margin-left:6px;}
+@media (prefers-reduced-motion: no-preference){
+  .hero__title .ln > span{transform:translateY(110%);animation:rise .9s var(--ease) both;}
+  .hero__title .ln:nth-child(2) > span{animation-delay:.09s;}
+  .hero__meta{opacity:0;animation:fadeup .8s var(--ease) .05s both;}
+  .hero__sub{opacity:0;animation:fadeup .8s var(--ease) .3s both;}
+  .kanji-wm{opacity:0;animation:fadewm 1.6s var(--ease) .15s both;}
+  .ix{opacity:0;animation:fadeup .7s var(--ease) both;}
+  .ix:nth-child(1){animation-delay:.4s;} .ix:nth-child(2){animation-delay:.5s;} .ix:nth-child(3){animation-delay:.6s;} .ix:nth-child(4){animation-delay:.7s;} .ix:nth-child(5){animation-delay:.8s;}
+  .hub__foot{opacity:0;animation:fadeup .8s var(--ease) .8s both;}
+}
+@keyframes rise{to{transform:none;}}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+@keyframes fadewm{to{opacity:1;}}
+@media (max-width:680px){.ix{grid-template-columns:auto 1fr auto;}.ix__d,.ix__tag{display:none;}.hub__foot{grid-template-columns:1fr;}}
+
+/* Perfil / Marca */
+.pad{max-width:760px;margin:0 auto;padding:clamp(1.5rem,4vw,3rem);}
+.pad h1{font-size:1.9rem;font-weight:600;letter-spacing:-.025em;margin:0 0 .3rem;}
+.pad .sub{color:var(--ink-soft);margin-bottom:2rem;}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:1.5rem 0;}
+.sw{border:1px solid var(--rule);border-radius:6px;overflow:hidden;} .sw .chip{height:90px;} .sw .m{padding:.7rem .8rem;}
+.sw .nm{font-weight:600;font-size:13px;} .sw .v{font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin-top:.3rem;}
+.krow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin:1.5rem 0;}
+.kc{border-top:1.5px solid var(--ink);padding-top:.8rem;} .kc .big{font-family:var(--jp);font-size:48px;line-height:1;} .kc .rom{font-family:var(--mono);font-size:11px;color:var(--shu);margin-top:.4rem;} .kc .df{font-size:13px;color:var(--ink-soft);}
+/* Calculadora de tarifa base */
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-top:1.4rem;}
+.tc{background:var(--surface);padding:1.2rem 1.1rem;}
+.tc .l{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);}
+.tc .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:1.5rem;font-weight:500;margin-top:.3rem;letter-spacing:-.02em;}
+.tc .v small{font-size:.78rem;color:var(--ink-soft);font-weight:400;}
+.tc.hot .v{color:var(--shu);}
+.tc .s{font-size:11px;color:var(--ink-soft);margin-top:.25rem;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--paper);padding:10px 18px;font-size:13px;border-radius:7px;box-shadow:var(--elev-3);opacity:0;transition:opacity var(--dur) ease,transform var(--dur) var(--ease);pointer-events:none;z-index:40;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.saved{position:fixed;top:13px;right:18px;z-index:40;display:flex;align-items:center;gap:6px;font-size:12px;font-family:var(--mono);color:var(--ink-soft);background:var(--surface);border:1px solid var(--rule);padding:5px 11px;border-radius:7px;box-shadow:var(--elev-1);opacity:0;transform:translateY(-6px);transition:opacity var(--dur) ease,transform var(--dur) var(--ease);pointer-events:none;}
+.saved.show{opacity:1;transform:none;} .saved b{color:var(--shu);}
+
+@media (max-width:880px){
+  .app{flex-direction:column;}
+  .nav{width:100%;height:auto;position:sticky;top:0;z-index:6;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.3rem;padding:.6rem;}
+  .nav__brand{border:0;padding:0 .6rem 0 0;} .nav__list{flex-direction:row;flex-wrap:wrap;margin:0;gap:.2rem;} .nav__sec,.nav__foot{display:none;}
+  .nav__btn{width:auto;} .nav__btn.is-active::before{display:none;}
+  .cot{grid-template-columns:1fr;} .cot-editor{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule);}
+  .parties,.signatures,.krow{grid-template-columns:1fr;}
+}
+
+@media print{
+  .nav,.no-print,.doc-toolbar,.saved,.toast{display:none !important;}
+  .view:not(.is-active){display:none !important;} .view.is-active{display:block !important;}
+  .paper-wrap{padding:0;display:block;} .sheet{max-width:none;width:100%;border:0;border-radius:0;box-shadow:none;padding:0;}
+  .ed{border-bottom:0;background:transparent;padding:0;} .edblock{box-shadow:none !important;}
+  .row-empty{display:none !important;} body{background:#fff;}
+  @page{size:A4;margin:16mm;}
+  .clause,.signatures,.sheet table,.note,.totline,.parties{break-inside:avoid;}
+  .kanji-wm,.hub::before{display:none !important;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="nav">
+    <div class="nav__brand">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" style="color:var(--chrome-tx)">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+        <g stroke="currentColor" stroke-width="1.5" opacity="0.5" stroke-linecap="square"><line x1="32" y1="3" x2="32" y2="9"/><line x1="61" y1="32" x2="55" y2="32"/><line x1="32" y1="61" x2="32" y2="55"/><line x1="3" y1="32" x2="9" y2="32"/></g>
+        <path class="mk-north" d="M32 8 L26 32 L38 32 Z"/><path d="M32 56 L26 32 L38 32 Z" fill="currentColor"/><circle cx="32" cy="32" r="2.4" fill="currentColor"/>
+      </svg>
+      <div class="wm">DORAGON<small>CONSULTORÍA</small></div>
+    </div>
+    <div class="nav__list" id="navlist">
+      <button class="nav__btn is-active" data-view="inicio"><span class="ic">◇</span> Inicio</button>
+      <div class="nav__sec">Pre-venta</div>
+      <button class="nav__btn" data-view="propuesta"><span class="ic">📄</span> Propuesta</button>
+      <button class="nav__btn" data-view="tarifario"><span class="ic">🏷️</span> Tarifario</button>
+      <button class="nav__btn" data-view="tarifas"><span class="ic">📐</span> Tarifa base</button>
+      <div class="nav__sec">Cierre · cobro</div>
+      <button class="nav__btn" data-view="contrato"><span class="ic">✒️</span> Contrato</button>
+      <button class="nav__btn" data-view="cotizador"><span class="ic">🧮</span> Cotizador</button>
+      <button class="nav__btn" data-view="historial"><span class="ic">🗂️</span> Historial</button>
+      <div class="nav__sec">Sistema</div>
+      <button class="nav__btn" data-view="marca"><span class="ic">🎨</span> Marca</button>
+      <button class="nav__btn" data-view="perfil"><span class="ic">⚙️</span> Perfil</button>
+    </div>
+    <div class="nav__foot">· v5 · 2026<br><span id="bridge-dot">○ registro: solo navegador</span></div>
+  </aside>
+
+  <main class="main">
+
+    <section class="view is-active" data-view="inicio">
+      <div class="hub">
+        <span class="kanji-wm" aria-hidden="true"></span>
+        <header class="hero">
+          <div class="hero__meta">Índice · Consultoría de Gestión · Lima 2026</div>
+          <h1 class="hero__title"><span class="ln"><span>La pieza clave de</span></span><span class="ln"><span>tus <em>decisiones</em>.</span></span></h1>
+          <p class="hero__sub">Tu suite Doragon: propuestas, tarifario, contrato y cotizaciones — con tu marca, editables en vivo y listas para PDF.</p>
+        </header>
+        <nav class="index" id="hubcards" aria-label="Herramientas">
+          <button class="ix" data-goto="propuesta"><span class="ix__n">001</span><span class="ix__t">Propuesta</span><span class="ix__d">Contexto, objetivos, enfoque, entregables e inversión (sin IGV).</span><span class="ix__tag">pre-venta</span><span class="ix__go">→</span></button>
+          <button class="ix" data-goto="tarifario"><span class="ix__n">002</span><span class="ix__t">Tarifario</span><span class="ix__d">Líneas de servicio y modalidades de cobro · notas 4ta categoría.</span><span class="ix__tag">pre-venta</span><span class="ix__go">→</span></button>
+          <button class="ix" data-goto="contrato"><span class="ix__n">003</span><span class="ix__t">Contrato</span><span class="ix__d">Locación de servicios (Cód. Civil 1764°+): 17 cláusulas + anexo.</span><span class="ix__tag">cierre</span><span class="ix__go">→</span></button>
+          <button class="ix" data-goto="cotizador"><span class="ix__n">004</span><span class="ix__t">Cotizador</span><span class="ix__d">Cotizaciones y recibos con retención 8% y exportación a PDF.</span><span class="ix__tag">cobro</span><span class="ix__go">→</span></button>
+          <button class="ix" data-goto="historial"><span class="ix__n">005</span><span class="ix__t">Historial</span><span class="ix__d">Registro de cotizaciones y recibos: estados, reabrir, duplicar.</span><span class="ix__tag">registro</span><span class="ix__go">→</span></button>
+        </nav>
+        <footer class="hub__foot">
+          <div class="col"><div class="ff__l">Doragon</div><p><b>Consultoría de Gestión</b></p><p>La pieza que sostiene la decisión.</p></div>
+          <div class="col"><div class="ff__l">Flujo</div><p>Propuesta → Contrato</p><p>Servicio → Cotizador / RHE → Cobro</p></div>
+          <div class="col"><div class="ff__l">Colofón</div><p>© 2026 · Lima, Perú</p><p>Suite v5 <span class="trace"></span></p></div>
+        </footer>
+      </div>
+    </section>
+
+    <section class="view" data-view="perfil">
+      <div class="pad">
+        <h1>Perfil del emisor</h1>
+        <p class="sub">Tus datos se usan en todos los documentos. Se guardan solo en este navegador.</p>
+        <div class="field"><label>Marca / Nombre</label><input id="p-marca" placeholder="Doragon" /></div>
+        <div class="g2"><div class="field"><label>RUC</label><input id="p-ruc" inputmode="numeric" placeholder="10········" /></div>
+          <div class="field"><label>Régimen</label><input id="p-regimen" placeholder="Persona Natural · 4ta categoría" /></div></div>
+        <div class="field"><label>Dirección</label><input id="p-direccion" placeholder="Distrito, ciudad" /></div>
+        <div class="g2"><div class="field"><label>Teléfono</label><input id="p-telefono" placeholder="+51 9XX XXX XXX" /></div>
+          <div class="field"><label>Correo</label><input id="p-email" placeholder="hola@doragon.pe" /></div></div>
+        <div class="g2"><div class="field"><label>Web</label><input id="p-web" placeholder="doragon.pe" /></div>
+          <div class="field"><label>Color de marca</label><input id="p-accent" type="color" value="#C0362E" /></div></div>
+        <button class="btn btn--accent" id="p-save">Guardar perfil</button>
+        <div style="margin-top:2.2rem;padding-top:1.3rem;border-top:1px solid var(--rule)">
+          <div style="font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);margin-bottom:.4rem">Respaldo</div>
+          <p class="hint">Todo se guarda solo en este navegador: si limpias los datos del navegador, lo pierdes. Exporta un respaldo de vez en cuando.</p>
+          <div style="display:flex;gap:.6rem;margin-top:.7rem">
+            <button class="btn" id="bk-export">Exportar respaldo</button>
+            <button class="btn btn--ghost" id="bk-import">Importar respaldo</button>
+            <input type="file" id="bk-file" accept="application/json" hidden>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-view="cotizador">
+      <div class="doc-toolbar no-print">
+        <div class="tt">Cotizador <small id="cot-mode-lbl">/ Cotización</small></div>
+        <div class="tb-actions">
+          <div class="seg" id="cot-tabs"><button data-dt="cotizacion" class="is-active">Cotización</button><button data-dt="recibo">Recibo</button></div>
+          <button class="btn" id="cot-archive">Guardar</button>
+          <button class="btn btn--ghost" id="cot-new">Nuevo N°</button>
+          <button class="btn btn--accent" data-print>Descargar PDF</button>
+        </div>
+      </div>
+      <div class="cot">
+        <div class="cot-editor no-print">
+          <details class="panel" open><summary class="panel__h"><span class="panel__n">01</span> Cliente</summary><div class="panel__b">
+            <div class="field"><label>Nombre / Razón social</label><input id="c-nombre" /></div>
+            <div class="g2"><div class="field"><label>Documento</label><select id="c-doctipo"><option>RUC</option><option>DNI</option><option>CE</option></select></div>
+            <div class="field"><label>Número</label><input id="c-docnum" inputmode="numeric" /></div></div>
+            <div class="field"><label>Atención a</label><input id="c-atencion" placeholder="Opcional" /></div>
+            <div class="field"><label>Dirección / contacto</label><input id="c-direccion" placeholder="Opcional" /></div>
+          </div></details>
+          <details class="panel" open><summary class="panel__h"><span class="panel__n">02</span> Documento</summary><div class="panel__b">
+            <div class="g2"><div class="field"><label>Número</label><input id="c-numero" /></div>
+            <div class="field"><label>Moneda</label><select id="c-moneda"><option value="PEN">Soles (S/)</option><option value="USD">Dólares (US$)</option></select></div></div>
+            <div class="g2"><div class="field"><label id="c-fecha-lbl">Fecha de emisión</label><input id="c-fecha" type="date" /></div>
+            <div class="field" id="c-validez-wrap"><label>Validez (días)</label><input id="c-validez" type="number" min="1" value="15" /></div></div>
+          </div></details>
+          <details class="panel" open><summary class="panel__h"><span class="panel__n">03</span> Servicios / ítems</summary><div class="panel__b">
+            <div id="c-items" class="items"></div>
+            <button class="btn btn--ghost" id="c-additem">+ Agregar ítem</button>
+            <div class="g2" style="margin-top:.8rem">
+              <div class="field"><label>Descuento (monto)</label><input id="c-desc" type="number" min="0" step="0.01" placeholder="0.00" /></div>
+              <div class="field"><label>Adelanto / a cuenta</label><input id="c-adelanto" type="number" min="0" step="0.01" placeholder="0.00" /></div>
+            </div>
+            <div class="taxes">
+              <label class="check"><input type="checkbox" id="c-igv" /> <span>Afecto a IGV (18%)</span></label>
+              <p class="hint" id="c-igv-hint">Persona natural 4ta categoría: <strong>no cobras IGV</strong>.</p>
+              <label class="check" id="c-ret-wrap"><input type="checkbox" id="c-ret" /> <span>Retención IR 4ta (8%)</span></label>
+              <p class="hint" id="c-ret-hint">Aplica si el cliente es agente de retención y el recibo supera S/ 1,500.</p>
+            </div>
+          </div></details>
+          <details class="panel"><summary class="panel__h"><span class="panel__n">04</span> Condiciones</summary><div class="panel__b">
+            <div class="field"><label>Forma de pago</label><input id="c-pago" placeholder="50% adelanto, 50% contra entrega" /></div>
+            <div class="field"><label>Plazo de entrega</label><input id="c-entrega" /></div>
+            <div class="field"><label>Notas</label><textarea id="c-notas" rows="3"></textarea></div>
+          </div></details>
+        </div>
+        <div class="paper-wrap"><article class="sheet" id="cot-doc"></article></div>
+      </div>
+    </section>
+
+    <section class="view" data-view="historial">
+      <div class="doc-toolbar no-print">
+        <div class="tt">Historial <small class="muted">/ cotizaciones y recibos</small></div>
+        <div class="tb-actions"><button class="btn" id="hist-sync">Sincronizar a Excel</button><button class="btn btn--accent" id="hist-gocot">Ir al cotizador</button></div>
+      </div>
+      <div class="pad" style="max-width:920px">
+        <div id="hist-list"></div>
+      </div>
+    </section>
+
+    <section class="view" data-view="propuesta">
+      <div class="doc-toolbar no-print">
+        <div class="tt">Propuesta <small class="editnote">· editable: haz clic y escribe</small></div>
+        <div class="tb-actions"><button class="btn btn--ghost" data-reset="propuesta">Reiniciar</button><button class="btn btn--accent" data-print>Descargar PDF</button></div>
+      </div>
+      <div class="paper-wrap"><article class="sheet" data-doc="propuesta">
+        <header class="dh"><div><div class="lockup" data-lockup></div></div>
+          <div class="dmeta"><span class="badge">Propuesta</span><dl>
+            <div class="r"><dt>N°</dt><dd class="ed" contenteditable data-k="num">KAN-P-2026-001</dd></div>
+            <div class="r"><dt>Fecha</dt><dd class="ed" contenteditable data-k="fecha">[DD/MM/AAAA]</dd></div>
+            <div class="r"><dt>Validez</dt><dd><span class="ed" contenteditable data-k="validez">15</span> días</dd></div>
+          </dl></div></header>
+        <span class="eyebrow">/ Propuesta de servicios profesionales</span>
+        <h1 class="title">Propuesta para <span class="ed" contenteditable data-k="cliente">[Cliente / Empresa]</span></h1>
+        <table><tbody><tr><th>Para</th><td><span class="ed" contenteditable data-k="paraEmp">[Empresa]</span> — At.: <span class="ed" contenteditable data-k="paraCont">[Contacto, cargo]</span></td></tr></tbody></table>
+        <h2>1 · Contexto y problema</h2>
+        <p class="edblock" contenteditable data-k="contexto">[Cliente] enfrenta actualmente [describe el reto en 2–3 líneas: tiempos elevados, retrabajos, falta de indicadores…]. Esto impacta en [costos / plazos / margen] y representa una oportunidad concreta de mejora.</p>
+        <h2>2 · Objetivos</h2>
+        <ul class="edblock" contenteditable data-k="objetivos"><li>[Objetivo medible 1: ej. reducir el tiempo del proceso X en __%]</li><li>[Objetivo 2: estandarizar procesos del área Y]</li><li>[Objetivo 3: tablero de KPIs]</li></ul>
+        <h2>3 · Enfoque y metodología</h2>
+        <p class="edblock" contenteditable data-k="enfoque">Aplicaré un enfoque estructurado de mejora basado en [diagnóstico / Lean / ciclo DMAIC], combinando análisis de datos, levantamiento de procesos en campo y trabajo con tu equipo. Foco en resultados aplicables y sostenibles.</p>
+        <h2>4 · Entregables</h2>
+        <table class="lined"><thead><tr><th>#</th><th>Entregable</th><th>Descripción</th></tr></thead><tbody data-rows>
+          <tr data-optional><td>1</td><td class="ed" contenteditable data-k="e1">[Informe de diagnóstico]</td><td class="ed" contenteditable data-k="e1d">[hallazgos y oportunidades priorizadas]</td></tr>
+          <tr data-optional><td>2</td><td class="ed" contenteditable data-k="e2">[Plan de mejora]</td><td class="ed" contenteditable data-k="e2d">[procesos optimizados, hoja de ruta]</td></tr>
+          <tr data-optional><td>3</td><td class="ed" contenteditable data-k="e3">[Tablero de KPIs]</td><td class="ed" contenteditable data-k="e3d">[indicadores y seguimiento]</td></tr>
+        </tbody></table>
+        <h2>5 · Inversión</h2>
+        <div class="totline totline--grand"><span class="k">Total honorarios</span><span class="v">S/ <span class="ed" contenteditable data-k="monto">[monto]</span></span></div>
+        <p class="muted" style="font-size:12px;margin-top:.6rem">Rentas de 4ta categoría — <strong>no afecto a IGV</strong>. Se emite Recibo por Honorarios Electrónico. Forma de pago: <span class="ed" contenteditable data-k="formapago">[40% inicio / 30% mitad / 30% entrega]</span>.</p>
+        <h2>6 · Sobre Doragon</h2>
+        <p class="edblock" contenteditable data-k="sobre">Doragon · Consultoría de Gestión es la práctica independiente de [tu nombre], [profesión], con [N] años de experiencia en [sector]. He acompañado a [organizaciones] en [logros]. «Doragon» () alude a la pieza clave que mantiene todo unido.</p>
+        <h2>7 · Siguiente paso</h2>
+        <p class="edblock" contenteditable data-k="siguiente">Si esta propuesta se alinea con tus objetivos, agendemos una reunión de 30 minutos para afinar el alcance. Escríbeme a [correo] / [WhatsApp], o responde con tu conformidad.</p>
+        <div class="stamp" data-seal></div>
+        <div class="sheet-foot"><span data-footbrand>DORAGON</span><span data-footcontact></span></div>
+      </article></div>
+    </section>
+
+    <section class="view" data-view="tarifario">
+      <div class="doc-toolbar no-print">
+        <div class="tt">Tarifario <small class="editnote">· editable: haz clic y escribe</small></div>
+        <div class="tb-actions"><button class="btn btn--ghost" data-reset="tarifario">Reiniciar</button><button class="btn btn--accent" data-print>Descargar PDF</button></div>
+      </div>
+      <div class="paper-wrap"><article class="sheet" data-doc="tarifario">
+        <header class="dh"><div><div class="lockup" data-lockup></div></div>
+          <div class="dmeta"><span class="badge">Tarifario</span><dl>
+            <div class="r"><dt>Año</dt><dd class="ed" contenteditable data-k="anio">2026</dd></div>
+            <div class="r"><dt>Vigente</dt><dd class="ed" contenteditable data-k="vigente">[DD/MM/AAAA]</dd></div>
+          </dl></div></header>
+        <span class="eyebrow">/ Tarifario de servicios</span>
+        <h1 class="title">Servicios y tarifas referenciales</h1>
+        <div class="note">Precios <strong>referenciales</strong>: reemplázalos por tus valores antes de enviar.</div>
+        <table class="lined"><thead><tr><th>Servicio</th><th>Descripción</th><th>Modalidad</th><th class="num">Tarifa ref. (S/)</th></tr></thead><tbody data-rows>
+          <tr data-optional><td class="ed" contenteditable data-k="s1">Diagnóstico operativo</td><td class="ed" contenteditable data-k="s1d">Evaluación de procesos, brechas y oportunidades.</td><td class="ed" contenteditable data-k="s1m">Por proyecto</td><td class="num ed" contenteditable data-k="s1t">[rango]</td></tr>
+          <tr data-optional><td class="ed" contenteditable data-k="s2">Optimización de procesos</td><td class="ed" contenteditable data-k="s2d">Rediseño y estandarización (Lean).</td><td class="ed" contenteditable data-k="s2m">Por proyecto</td><td class="num ed" contenteditable data-k="s2t">[rango]</td></tr>
+          <tr data-optional><td class="ed" contenteditable data-k="s3">Acompañamiento</td><td class="ed" contenteditable data-k="s3d">Soporte continuo y seguimiento de KPIs.</td><td class="ed" contenteditable data-k="s3m">Retainer mensual</td><td class="num ed" contenteditable data-k="s3t">[rango/mes]</td></tr>
+          <tr data-optional><td class="ed" contenteditable data-k="s4">Capacitación in-company</td><td class="ed" contenteditable data-k="s4d">Talleres a medida.</td><td class="ed" contenteditable data-k="s4m">Por sesión / hora</td><td class="num ed" contenteditable data-k="s4t">[rango]</td></tr>
+          <tr data-optional><td class="ed" contenteditable data-k="s5">Asesoría puntual</td><td class="ed" contenteditable data-k="s5d">Consultas y revisiones específicas.</td><td class="ed" contenteditable data-k="s5m">Por hora</td><td class="num ed" contenteditable data-k="s5t">[rango/hora]</td></tr>
+        </tbody></table>
+        <h2>Condiciones</h2>
+        <ul>
+          <li><strong>IGV:</strong> rentas de 4ta categoría — no afectas a IGV. Se emite RHE. Si el cliente es agente de retención, aplica retención 8% (salvo suspensión vigente).</li>
+          <li class="edblock" contenteditable data-k="cond">Forma de pago: [50% inicio, 50% entrega] para proyectos. Gastos fuera de [ciudad] se cotizan aparte. Tarifas válidas hasta [fecha].</li>
+        </ul>
+        <div class="stamp" data-seal></div>
+        <div class="sheet-foot"><span data-footbrand>DORAGON</span><span data-footcontact></span></div>
+      </article></div>
+    </section>
+
+    <section class="view" data-view="tarifas">
+      <div class="doc-toolbar no-print">
+        <div class="tt">Tarifa base <small class="muted">/ calculadora de tarifa mínima</small></div>
+        <div class="tb-actions"><button class="btn btn--accent" id="t-gotarifario">Ir al tarifario</button></div>
+      </div>
+      <div class="pad" style="max-width:880px">
+        <h1>¿Cuánto cobrar como mínimo?</h1>
+        <p class="sub">Tu tarifa piso sale de tus números, no de la intuición: meta de ingreso + costos + impuestos, dividido entre el tiempo realmente facturable.</p>
+        <div class="g2">
+          <div class="field"><label>Meta de ingreso neto mensual (S/)</label><input id="t-meta" type="number" min="0" step="100" /></div>
+          <div class="field"><label>Costos fijos mensuales (S/)</label><input id="t-costos" type="number" min="0" step="50" /></div>
+        </div>
+        <div class="g2">
+          <div class="field"><label>Días facturables al mes</label><input id="t-dias" type="number" min="1" max="26" /></div>
+          <div class="field"><label>Horas facturables por día</label><input id="t-horas" type="number" min="1" max="12" step="0.5" /></div>
+        </div>
+        <div class="g2">
+          <div class="field"><label>Provisión para impuestos (%)</label><input id="t-imp" type="number" min="0" max="40" /></div>
+          <div class="field"><label>Margen de negociación (%)</label><input id="t-margen" type="number" min="0" max="100" /></div>
+        </div>
+        <p class="hint">Días facturables: de ~22 hábiles, un independiente factura 10–14 (el resto se va en venta, administración y huecos de agenda). Provisión 8% cubre la retención / pagos a cuenta del IR de 4ta; súbela si proyectas superar el tramo exento anual (~S/ 48 mil). Costos: software, movilidad, seguro, coworking…</p>
+        <div id="t-out" class="tcards"></div>
+        <div id="t-market" style="margin-top:2.2rem;padding-top:1.4rem;border-top:1.5px solid var(--ink)">
+          <span class="eyebrow">/ Referencia de mercado · Perú jun-2026</span>
+          <h2 style="font-size:1.15rem;font-weight:600;margin:.4rem 0 .2rem">Dónde está el mercado</h2>
+          <p class="hint" style="margin-bottom:.8rem">Investigación con fuentes públicas (T.C. S/ 3.50/US$). No existe encuesta oficial de honorarios en Perú: los rangos con ◌ son derivados — hipótesis, no benchmark duro. Reporte completo: <span class="mono">research\tarifas-consultoria-peru-20260610.md</span></p>
+          <table class="hist">
+            <thead><tr><th>Modalidad</th><th class="num">Junior (0–3 a)</th><th class="num">Mid (3–7 a)</th><th class="num">Senior (7+ a)</th></tr></thead>
+            <tbody>
+              <tr><td>Por hora</td><td class="num">S/ 35–60</td><td class="num">S/ 60–120</td><td class="num">S/ 100–250</td></tr>
+              <tr><td>Por día (8 h) ◌</td><td class="num">S/ 280–480</td><td class="num">S/ 500–950</td><td class="num">S/ 800–2,000</td></tr>
+              <tr><td>Retainer mensual (parcial)</td><td class="num">S/ 1,500–2,500</td><td class="num">S/ 2,500–5,250</td><td class="num">S/ 5,250–10,000+</td></tr>
+              <tr><td>Diagnóstico (3–6 sem) ◌</td><td class="num">S/ 4,000–8,000</td><td class="num">S/ 8,750–17,500</td><td class="num">S/ 15,000–30,000</td></tr>
+              <tr><td>Día de capacitación in-company ◌</td><td class="num">S/ 800–1,500</td><td class="num">S/ 1,500–3,000</td><td class="num">S/ 3,000–6,000+</td></tr>
+            </tbody>
+          </table>
+          <ul style="font-size:12.5px;color:var(--ink-soft);margin-top:.9rem;line-height:1.6">
+            <li><strong style="color:var(--ink)">Son tres mercados, no uno:</strong> pyme local (S/ 35–80/h) · corporativo/Estado (S/ 9,000–15,600/mes por dedicación) · clientes extranjeros remoto (mediana US$55/h ≈ S/ 193). La palanca más grande no es subir la tarifa: es cambiar de mercado.</li>
+            <li><strong style="color:var(--ink)">Cobra más quien se especializa con nombre:</strong> Lean/Six Sigma certificado, transformación, gestión del cambio (US$60–200/h global) vs. generalista (US$30/h).</li>
+            <li><strong style="color:var(--ink)">Piso de cordura senior:</strong> menos de S/ 60/h es trabajar por debajo del costo de oportunidad de un empleo en planilla (S/ 8–10 mil/mes).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-view="contrato">
+      <div class="doc-toolbar no-print">
+        <div class="tt">Contrato <small class="editnote">· editable: haz clic y escribe</small></div>
+        <div class="tb-actions"><button class="btn btn--ghost" data-reset="contrato">Reiniciar</button><button class="btn btn--accent" data-print>Descargar PDF</button></div>
+      </div>
+      <div class="paper-wrap"><article class="sheet" data-doc="contrato">
+        <header class="dh"><div><div class="lockup" data-lockup></div></div>
+          <div class="dmeta"><span class="badge">Contrato</span><dl>
+            <div class="r"><dt>N°</dt><dd class="ed" contenteditable data-k="num">[KAN-C-2026-001]</dd></div>
+            <div class="r"><dt>Fecha</dt><dd class="ed" contenteditable data-k="fecha">[DD/MM/AAAA]</dd></div>
+          </dl></div></header>
+        <span class="eyebrow">/ Código Civil — arts. 1764° y ss.</span>
+        <h1 class="title">Contrato de Locación de Servicios de Consultoría</h1>
+        <div class="edblock" contenteditable data-k="intro">
+          <p>Conste por el presente documento el Contrato de Locación de Servicios que celebran, al amparo de los artículos 1764° y ss. del Código Civil, de una parte <strong>EL LOCADOR</strong>: [nombres y apellidos], DNI [N°], RUC [10········], bajo la marca «Doragon · Consultoría de Gestión», domicilio en [dirección]; y de la otra <strong>EL COMITENTE</strong>: [razón social], RUC [N°], representado por [nombre], DNI [N°], domicilio en [dirección]. Ambas, «LAS PARTES», acuerdan:</p>
+        </div>
+        <div data-clauses></div>
+        <p style="margin-top:1.3rem">En señal de conformidad, LAS PARTES suscriben este contrato en dos (2) ejemplares, en <span class="ed" contenteditable data-k="ciudad">[ciudad]</span>, a los <span class="ed" contenteditable data-k="dia">[__]</span> días de <span class="ed" contenteditable data-k="mes">[mes]</span> de <span class="ed" contenteditable data-k="anio">[año]</span>.</p>
+        <div class="signatures">
+          <div class="sign"><div class="role">EL LOCADOR</div><div class="edblock muted" contenteditable data-k="firmaL">[Nombre]<br>DNI [ ] · RUC [ ]<br>Doragon · Consultoría de Gestión</div></div>
+          <div class="sign"><div class="role">EL COMITENTE</div><div class="edblock muted" contenteditable data-k="firmaC">[Nombre / Razón social]<br>RUC [ ]<br>Rep.: [Nombre] · DNI [ ]</div></div>
+        </div>
+        <div class="stamp" data-seal></div>
+        <div class="sheet-foot"><span>DORAGON · CONSULTORÍA DE GESTIÓN</span><span>Modelo referencial — no sustituye asesoría legal</span></div>
+      </article></div>
+    </section>
+
+    <section class="view" data-view="marca">
+      <div class="pad">
+        <h1>Manual de marca</h1>
+        <p class="sub">Doragon — consultoría de gestión. Relato y significado de marca por definir.</p>
+        <div style="display:flex;align-items:center;gap:16px;padding:1.5rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)">
+          <div class="lockup" data-lockup></div>
+        </div>
+        <h2 style="margin-top:1.5rem">Significado</h2>
+        <p class="sub">Pendiente: el significado y la metáfora eran de la marca anterior. Definir los de Doragon antes de usar este manual.</p>
+        <h2>Paleta</h2>
+        <div class="swatches">
+          <div class="sw"><div class="chip" style="background:#1A1714"></div><div class="m"><div class="nm">Sumi 墨</div><div class="v">#1A1714</div></div></div>
+          <div class="sw"><div class="chip" style="background:#FAF7F1;border-bottom:1px solid var(--rule)"></div><div class="m"><div class="nm">Washi 紙</div><div class="v">#FAF7F1</div></div></div>
+          <div class="sw"><div class="chip" style="background:var(--shu)"></div><div class="m"><div class="nm">Shu 朱</div><div class="v">oklch(55% .175 31)</div></div></div>
+        </div>
+        <p class="muted" style="font-size:13px">Tagline: «La dirección correcta, desplegada.» · Tipografía: Inter + JetBrains Mono + Noto Serif JP (sello).</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="saved" id="saved"><b>✓</b> Guardado</div>
+
+<script>
+(function(){
+  'use strict';
+  /* Migración única: datos guardados bajo la marca anterior pasan al prefijo doragon.* */
+  try{
+    var _old='hos'+'hin.';
+    for(var _i=0;_i<localStorage.length;_i++){
+      var _k=localStorage.key(_i);
+      if(_k&&_k.indexOf(_old)===0){
+        var _nk='doragon.'+_k.slice(_old.length);
+        if(localStorage.getItem(_nk)==null)localStorage.setItem(_nk,localStorage.getItem(_k));
+      }
+    }
+  }catch(e){}
+  var $=function(s,r){return (r||document).querySelector(s);};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+  function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function load(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  var nf=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
+  var savedT;
+  function flashSaved(){var s=$('#saved');if(!s)return;s.classList.add('show');clearTimeout(savedT);savedT=setTimeout(function(){s.classList.remove('show');},1300);}
+  function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function fmtDate(iso){if(!iso)return '—';var p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso;}
+  var reduce=function(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+
+  function markSVG(size){size=size||46;return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" aria-hidden="true">'+
+    '<circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.18"/>'+
+    '<g stroke="currentColor" stroke-width="1.5" opacity="0.34" stroke-linecap="square"><line x1="32" y1="3" x2="32" y2="9"/><line x1="61" y1="32" x2="55" y2="32"/><line x1="32" y1="61" x2="32" y2="55"/><line x1="3" y1="32" x2="9" y2="32"/></g>'+
+    '<path class="mk-north" d="M32 8 L26 32 L38 32 Z"/><path d="M32 56 L26 32 L38 32 Z" fill="currentColor"/><circle cx="32" cy="32" r="2.4" fill="currentColor"/></svg>';}
+  function sealSVG(size){size=size||52;return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" aria-hidden="true">'+
+    '<rect class="seal-bg" x="3" y="3" width="58" height="58" rx="7"/>'+
+    '<rect x="7.5" y="7.5" width="49" height="49" rx="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity="0.85"/>'+
+    '<g fill="#fff" font-family="\'Noto Serif JP\',\'Yu Mincho\',serif" text-anchor="middle"><text x="32" y="43" font-size="31"></text></g></svg>';}
+  function lockupHTML(){return markSVG(46)+'<div class="wm">'+esc((profile.marca||'DORAGON').toUpperCase())+'<small>'+esc(profile.regimen||'CONSULTORÍA DE GESTIÓN')+'</small></div>';}
+
+  var PK='doragon.profile';
+  var profile=load(PK)||{marca:'Doragon',ruc:'',regimen:'Persona Natural · Rentas de 4ta categoría',direccion:'',telefono:'',email:'',web:'doragon.pe',accent:'#C0362E'};
+  function applyAccent(){document.documentElement.style.setProperty('--accent',profile.accent||'#C0362E');document.documentElement.style.setProperty('--shu',profile.accent||'#C0362E');}
+  function fillProfileForm(){['marca','ruc','regimen','direccion','telefono','email','web','accent'].forEach(function(k){var el=$('#p-'+k);if(el)el.value=profile[k]||'';});}
+  function refreshBranding(){
+    $$('[data-lockup]').forEach(function(el){el.innerHTML=lockupHTML();});
+    $$('[data-seal]').forEach(function(el){el.innerHTML=sealSVG(52);});
+    var contacto=[profile.telefono,profile.email,profile.web].filter(Boolean).join(' · ');
+    $$('[data-footcontact]').forEach(function(el){el.textContent=contacto;});
+    renderCot();
+  }
+  function bindProfile(){
+    ['marca','ruc','regimen','direccion','telefono','email','web','accent'].forEach(function(k){
+      var el=$('#p-'+k); if(!el)return;
+      el.addEventListener(el.type==='color'?'input':'input',function(){profile[k]=el.value;applyAccent();});
+    });
+    $('#p-save').addEventListener('click',function(){store(PK,profile);applyAccent();refreshBranding();toast('✓ Perfil guardado');});
+  }
+
+  function docKeyOf(n){return 'doragon.doc.'+n;}
+  function saveDoc(n){var root=$('[data-doc="'+n+'"]');if(!root)return;var m={};$$('[data-k]',root).forEach(function(el){m[el.getAttribute('data-k')]=el.innerHTML;});store(docKeyOf(n),m);flashSaved();}
+  function restoreDoc(n){var m=load(docKeyOf(n));if(!m)return;var root=$('[data-doc="'+n+'"]');if(!root)return;$$('[data-k]',root).forEach(function(el){var k=el.getAttribute('data-k');if(m[k]!=null)el.innerHTML=m[k];});}
+  function bindEditable(n){var root=$('[data-doc="'+n+'"]');if(!root)return;var t;root.addEventListener('input',function(e){if(!e.target.closest('[data-k]'))return;clearTimeout(t);t=setTimeout(function(){saveDoc(n);},350);});}
+
+  var CLAUSES=[
+    ['1. Antecedentes','EL LOCADOR es profesional independiente de consultoría en gestión, optimización de procesos y mejora operativa, con experiencia y medios propios. EL COMITENTE desea contratar dichos servicios y EL LOCADOR acepta prestarlos de forma autónoma e independiente.'],
+    ['2. Objeto y alcance','EL LOCADOR prestará los servicios de [descripción del servicio], sin estar subordinado a EL COMITENTE (art. 1764° C.C.). El detalle de alcance, entregables y plazos consta en el Anexo 1, parte integrante del contrato. Todo requerimiento adicional se tramita por adenda (cláusula 13).'],
+    ['3. Obligaciones de EL LOCADOR','Prestar el servicio con diligencia y calidad profesional; entregar lo del Anexo 1 en plazo; prestación personal pudiendo usar colaboradores bajo su responsabilidad (art. 1766° C.C.); aportar sus propios medios; informar el avance; guardar confidencialidad; emitir el Recibo por Honorarios Electrónico.'],
+    ['4. Obligaciones de EL COMITENTE','Pagar la retribución pactada; entregar información, accesos y recursos oportunamente; designar interlocutor; revisar/observar o aprobar los entregables dentro de [5] días hábiles (vencido el plazo sin observación, se entienden aceptados); respetar la autonomía técnica del LOCADOR (sin órdenes sobre forma, horario o medios).'],
+    ['5. Retribución, forma y pago','Honorarios totales: S/ [monto] ([monto en letras]). Cronograma: [40% a la firma / 30% a la entrega de hito / 30% a la aceptación final]. Pago por [transferencia] a la cuenta [N°/CCI] del banco [—], dentro de [7] días de presentado el RHE. Los honorarios son rentas de 4ta categoría y NO están afectos a IGV. La mora genera el interés legal del BCRP.'],
+    ['6. Comprobante y retención 4ta','EL LOCADOR emite el Recibo por Honorarios Electrónico por cada pago. Si EL COMITENTE es agente de retención, retiene el 8% a cuenta del IR de 4ta y abona el neto (no aplica si el recibo no supera el monto exceptuado por SUNAT, referencialmente S/ 1,500). No habrá retención si EL LOCADOR exhibe su Constancia de Suspensión de Retenciones vigente.'],
+    ['7. Plazo','Vigencia desde [fecha inicio] hasta [fecha término]. Conforme al art. 1768° C.C., el plazo máximo para servicios profesionales es de seis (6) años. La prórroga procede solo por adenda escrita.'],
+    ['8. Naturaleza civil — sin vínculo laboral','Contrato de naturaleza civil (arts. 1764° y ss. C.C.); NO genera relación laboral. EL LOCADOR presta servicios sin subordinación, sin sujeción a horario, sin exclusividad y con sus propios medios; no tiene derecho a beneficios sociales del régimen laboral, siendo de su cuenta sus obligaciones tributarias y de seguridad social. ⚠ Cuidar en la práctica la primacía de la realidad: evitar horario impuesto, marcación, exclusividad y subordinación, para no desnaturalizar a contrato de trabajo.'],
+    ['9. Independencia y medios propios','EL LOCADOR ejecuta con sus propios recursos, herramientas y metodología, asumiendo sus costos salvo los pactados a cargo de EL COMITENTE en el Anexo 1, y asume la responsabilidad técnica de los servicios.'],
+    ['10. Confidencialidad','EL LOCADOR guardará reserva sobre la información y know-how de EL COMITENTE, sin usarlos para otros fines, por [2] años tras la terminación. Se exceptúa información pública, exigida por autoridad o ya poseída lícitamente. EL COMITENTE reserva las metodologías propias del LOCADOR.'],
+    ['11. Propiedad intelectual','Los entregables finales (Anexo 1) serán de EL COMITENTE una vez pagada la totalidad. EL LOCADOR conserva sus metodologías, plantillas y know-how previos («background»), incluidos los de la marca Doragon, otorgando una licencia de uso interno no exclusiva en lo necesario. EL LOCADOR conserva sus derechos morales de autor (D. Leg. 822).'],
+    ['12. Caso fortuito y fuerza mayor','Ninguna parte responde por incumplimiento debido a caso fortuito o fuerza mayor (art. 1315° C.C.). La parte afectada avisa dentro de [5] días; si el evento supera [30] días, cualquiera puede resolver, liquidándose lo efectivamente prestado.'],
+    ['13. Modificaciones','Toda modificación (alcance, plazos, retribución) será por escrito mediante adenda firmada por ambas partes. No se reconoce modificación verbal.'],
+    ['14. Resolución y penalidad','Termina por vencimiento o culminación y aceptación final. Resolución por incumplimiento esencial no subsanado en [10] días de requerido (art. 1429° C.C.). EL LOCADOR puede concluir por justo motivo (art. 1769° C.C.). Se liquida lo efectivamente prestado. Penalidad por incumplimiento: [S/ monto / % ], sin exceder el [10%] del valor total, sin impedir la indemnización del exceso (arts. 1341° y ss. C.C.).'],
+    ['15. Solución de controversias','Trato directo ([15] días). Luego conciliación extrajudicial previa y obligatoria ante centro autorizado del MINJUSDH (Ley 26872) en [Lima]. Sin acuerdo, competencia de los jueces de Lima (Cercado). [Opcional: arbitraje de derecho, árbitro único, Centro de Arbitraje de la Cámara de Comercio de Lima; laudo definitivo.]'],
+    ['16. Domicilios y notificaciones','Valen los domicilios indicados al inicio y los correos: LOCADOR [correo]; COMITENTE [correo]. Toda variación se comunica por escrito con [5] días de anticipación.'],
+    ['17. Disposiciones finales','Este contrato es el acuerdo íntegro y deja sin efecto acuerdos previos. La nulidad de una cláusula no afecta a las demás. En lo no previsto rige el Código Civil y normas aplicables.'],
+    ['Anexo 1 — Alcance y entregables','Entregable 1: [—] · plazo [—] · aceptación [—]. Entregable 2: [—] · plazo [—] · aceptación [—]. Entregable final: [—] · plazo [—] · aceptación [—]. Recursos a cargo del COMITENTE: [accesos, data, contraparte]. Gastos reembolsables (si aplica): [viáticos], previa autorización escrita.']
+  ];
+  function buildClauses(){
+    var host=$('[data-clauses]'); if(!host)return;
+    host.innerHTML=CLAUSES.map(function(c,i){
+      return '<div style="padding:.85rem 0;border-bottom:1px solid var(--rule)">'+
+        '<div style="font-weight:600;font-size:.92rem;text-transform:uppercase;letter-spacing:.02em"><span style="font-family:var(--mono);color:var(--shu);font-size:.8rem">'+esc(c[0].split('.')[0])+'.</span> '+esc(c[0].replace(/^\d+\.\s*/,''))+'</div>'+
+        '<div class="edblock" contenteditable data-k="cl'+i+'" style="margin-top:.4rem;color:#2c2620">'+esc(c[1])+'</div></div>';
+    }).join('');
+  }
+  function resetDoc(n){
+    if(!confirm('¿Reiniciar '+n+' a la plantilla base? Se perderá lo escrito en este documento.'))return;
+    try{localStorage.removeItem(docKeyOf(n));}catch(e){}
+    if(n==='contrato')buildClauses();
+    location.reload();
+  }
+
+  var CK='doragon.cotizador', CNT='doragon.counters', AK='doragon.archive';
+  var MON={PEN:{s:'S/',l:'Soles'},USD:{s:'US$',l:'Dólares'}};
+  var RET_UMBRAL=1500; /* S/ — recibos sobre este monto: cliente agente de retención retiene 8% */
+  var nfc=new Intl.NumberFormat('es-PE',{maximumFractionDigits:2});
+  function nextNum(dt){var y=new Date().getFullYear();var c=load(CNT)||{};var n=(c[dt+'-'+y]||0)+1;return (dt==='recibo'?'REC':'COT')+'-'+y+'-'+String(n).padStart(4,'0');}
+  function bumpNum(dt){var y=new Date().getFullYear();var c=load(CNT)||{};c[dt+'-'+y]=(c[dt+'-'+y]||0)+1;store(CNT,c);}
+  function normCot(c){
+    c=c||{};
+    c.docType=c.docType||'cotizacion';
+    c.cliente=c.cliente||{nombre:'',docTipo:'RUC',docNum:'',atencion:'',direccion:''};
+    c.meta=c.meta||{numero:nextNum(c.docType),fecha:todayISO(),validez:15,moneda:'PEN'};
+    c.items=(c.items&&c.items.length?c.items:[{desc:'',cant:1,unidad:'',precio:0}]).map(function(it){if(it.unidad==null)it.unidad='';return it;});
+    c.igv=!!c.igv;c.ret=!!c.ret;
+    c.desc=Number(c.desc)||0;c.adelanto=Number(c.adelanto)||0;
+    c.cond=c.cond||{pago:'',entrega:'',notas:''};
+    c.recId=c.recId||null;c.ref=c.ref||'';
+    return c;
+  }
+  var cot=normCot(load(CK));
+  function cotSave(){store(CK,cot);}
+  function money(n,m){return MON[m].s+' '+nf.format(isFinite(n)?n:0);}
+  function cotCompute(){
+    var sub=cot.items.reduce(function(a,it){return a+(Number(it.cant)||0)*(Number(it.precio)||0);},0);
+    var desc=Math.min(Math.max(Number(cot.desc)||0,0),sub);
+    var base=sub-desc;
+    var igv=cot.igv?base*0.18:0;
+    var total=base+igv;
+    var ret=(cot.docType==='recibo'&&cot.ret)?base*0.08:0;
+    var neto=total-ret;
+    var ade=Math.min(Math.max(Number(cot.adelanto)||0,0),neto);
+    return{sub:sub,desc:desc,base:base,igv:igv,total:total,ret:ret,neto:neto,ade:ade,saldo:neto-ade};
+  }
+  function venceStr(){
+    var p=String(cot.meta.fecha||'').split('-');var v=Number(cot.meta.validez)||0;
+    if(p.length!==3||v<=0)return '';
+    var d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+v);
+    return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  }
+  function validRUC(r){
+    if(!/^\d{11}$/.test(r))return false;
+    var f=[5,4,3,2,7,6,5,4,3,2],s=0;
+    for(var i=0;i<10;i++)s+=f[i]*(+r[i]);
+    return ((11-(s%11))%10)===(+r[10]);
+  }
+  function validDocNum(t,n){if(!n)return true;if(t==='RUC')return validRUC(n);if(t==='DNI')return /^\d{8}$/.test(n);return true;}
+  function renderCotItems(){
+    var w=$('#c-items'); if(!w)return;
+    w.innerHTML='<div class="ihead"><span>Descripción</span><span>Cant.</span><span>Und.</span><span>P.unit</span><span></span></div>'+
+      cot.items.map(function(it,i){return '<div class="irow" data-i="'+i+'">'+
+        '<textarea data-f="desc" rows="1" placeholder="Servicio…">'+esc(it.desc)+'</textarea>'+
+        '<input data-f="cant" type="number" min="0" value="'+esc(it.cant)+'">'+
+        '<input data-f="unidad" type="text" placeholder="h" style="text-align:center" value="'+esc(it.unidad)+'">'+
+        '<input data-f="precio" type="number" min="0" step="0.01" value="'+esc(it.precio)+'">'+
+        '<button class="idel" data-del="'+i+'" aria-label="Eliminar">×</button></div>';}).join('');
+  }
+  function renderCot(){
+    var doc=$('#cot-doc'); if(!doc)return;
+    var m=cot.meta.moneda, isR=cot.docType==='recibo', c=cotCompute();
+    var rows=cot.items.map(function(it,i){var s=(Number(it.cant)||0)*(Number(it.precio)||0);return '<tr><td class="mono" style="color:var(--ink-soft);width:26px">'+String(i+1).padStart(2,'0')+'</td><td>'+esc(it.desc||'—')+'</td><td class="num">'+nfc.format(Number(it.cant)||0)+'</td><td style="color:var(--ink-soft);font-size:12px">'+esc(it.unidad||'')+'</td><td class="num">'+money(Number(it.precio)||0,m)+'</td><td class="num">'+money(s,m)+'</td></tr>';}).join('');
+    var tot='<div class="totline"><span class="k">Subtotal</span><span>'+money(c.sub,m)+'</span></div>';
+    if(c.desc>0)tot+='<div class="totline"><span class="k">Descuento</span><span>– '+money(c.desc,m)+'</span></div>';
+    if(cot.igv)tot+='<div class="totline"><span class="k">IGV (18%)</span><span>'+money(c.igv,m)+'</span></div>';
+    tot+='<div class="totline totline--grand"><span class="k">'+(isR?'Honorarios':'Total')+'</span><span class="v">'+money(c.total,m)+'</span></div>';
+    if(c.ret>0){tot+='<div class="totline"><span class="k">Retención IR 4ta (8%)</span><span>– '+money(c.ret,m)+'</span></div>';tot+='<div class="totline"><span class="k"><strong>Neto a recibir</strong></span><span><strong>'+money(c.neto,m)+'</strong></span></div>';}
+    if(c.ade>0){tot+='<div class="totline"><span class="k">'+(isR?'Adelanto recibido':'A cuenta')+'</span><span>– '+money(c.ade,m)+'</span></div>';tot+='<div class="totline"><span class="k"><strong>Saldo</strong></span><span><strong>'+money(c.saldo,m)+'</strong></span></div>';}
+    var meta='<div class="r"><dt>N°</dt><dd>'+esc(cot.meta.numero)+'</dd></div><div class="r"><dt>Fecha</dt><dd>'+fmtDate(cot.meta.fecha)+'</dd></div>';
+    if(!isR){meta+='<div class="r"><dt>Validez</dt><dd>'+(Number(cot.meta.validez)||0)+' días</dd></div>';var vc=venceStr();if(vc)meta+='<div class="r"><dt>Vence</dt><dd>'+vc+'</dd></div>';}
+    if(isR&&cot.ref)meta+='<div class="r"><dt>Ref.</dt><dd>'+esc(cot.ref)+'</dd></div>';
+    meta+='<div class="r"><dt>Moneda</dt><dd>'+MON[m].l+'</dd></div>';
+    var rh=$('#c-ret-hint');
+    if(rh){
+      if(isR&&!cot.ret&&m==='PEN'&&c.total>RET_UMBRAL){rh.innerHTML='⚠ El monto supera S/ 1,500: si el cliente es agente de retención (empresa), corresponde retener el 8%.';rh.classList.add('hint--warn');}
+      else{rh.textContent='Aplica si el cliente es agente de retención y el recibo supera S/ 1,500.';rh.classList.remove('hint--warn');}
+    }
+    var cond='';
+    function cb(l,v){return '<div style="margin-bottom:.6rem"><div class="plabel">'+esc(l)+'</div><div style="font-size:12px">'+esc(v)+'</div></div>';}
+    if(cot.cond.pago)cond+=cb('Condiciones de pago',cot.cond.pago);
+    if(!isR&&cot.cond.entrega)cond+=cb('Plazo de entrega',cot.cond.entrega);
+    if(cot.cond.notas)cond+=cb('Notas',cot.cond.notas);
+    if(!cot.igv)cond+=cb('Tributario','No afecto a IGV. Se emitirá Recibo por Honorarios Electrónico (4ta categoría).');
+    var contacto=[profile.telefono,profile.email,profile.web].filter(Boolean).join(' · ');
+    var disc=isR?'Documento de resumen. <strong>El comprobante oficial es el Recibo por Honorarios Electrónico</strong> emitido en SUNAT (SEE-SOL); este documento no lo reemplaza.':'Cotización: documento comercial, no es comprobante de pago. Precios en '+MON[m].l.toLowerCase()+'. Validez según el plazo indicado.';
+    doc.innerHTML=
+      '<header class="dh"><div><div class="lockup">'+lockupHTML()+'</div>'+(profile.ruc?'<div class="dh__sub">RUC '+esc(profile.ruc)+'</div>':'')+'</div>'+
+      '<div class="dmeta"><span class="badge">'+(isR?'Recibo de servicio':'Cotización')+'</span><dl>'+meta+'</dl></div></header>'+
+      '<section class="parties"><div><div class="plabel">'+(isR?'Recibí de':'Para')+'</div><div class="pname">'+esc(cot.cliente.nombre||'—')+'</div>'+
+        (cot.cliente.docNum?'<div class="pline">'+esc(cot.cliente.docTipo)+' <span class="mono">'+esc(cot.cliente.docNum)+'</span></div>':'')+
+        (cot.cliente.atencion?'<div class="pline">At.: '+esc(cot.cliente.atencion)+'</div>':'')+
+        (cot.cliente.direccion?'<div class="pline">'+esc(cot.cliente.direccion)+'</div>':'')+'</div>'+
+        '<div><div class="plabel">Emisor</div><div class="pname">'+esc(profile.marca||'—')+'</div>'+
+        (profile.direccion?'<div class="pline">'+esc(profile.direccion)+'</div>':'')+(contacto?'<div class="pline">'+esc(contacto)+'</div>':'')+'</div></section>'+
+      '<table class="lined"><thead><tr><th style="width:26px">#</th><th>Descripción</th><th class="num">Cant.</th><th>Und.</th><th class="num">P.unit</th><th class="num">Importe</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<div style="display:grid;grid-template-columns:1fr auto;margin-top:1.2rem"><div style="grid-column:2;min-width:280px">'+tot+'</div></div>'+
+      (cond?'<section style="margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--rule)">'+cond+'</section>':'')+
+      '<div class="stamp">'+sealSVG(52)+(isR?'<span class="cap">Recibí conforme</span>':'')+'</div>'+
+      '<div class="sheet-foot"><span>'+esc(profile.marca||'')+(contacto?' — '+esc(contacto):'')+'</span><span class="mono">'+esc(cot.meta.numero)+'</span></div>'+
+      '<p class="disclaimer">'+disc+'</p>';
+  }
+  function cotApplyVis(){
+    var isR=cot.docType==='recibo';
+    $('#c-validez-wrap').style.display=isR?'none':'';
+    $('#c-ret-wrap').style.display=isR?'':'none';
+    $('#c-fecha-lbl').textContent=isR?'Fecha del servicio':'Fecha de emisión';
+    $('#c-igv-hint').style.display=cot.igv?'none':'';
+    $('#cot-mode-lbl').textContent='/ '+(isR?'Recibo':'Cotización');
+    $$('#cot-tabs button').forEach(function(b){b.classList.toggle('is-active',b.getAttribute('data-dt')===cot.docType);});
+  }
+  function cotFill(){
+    $('#c-nombre').value=cot.cliente.nombre;$('#c-doctipo').value=cot.cliente.docTipo;$('#c-docnum').value=cot.cliente.docNum;
+    $('#c-atencion').value=cot.cliente.atencion;$('#c-direccion').value=cot.cliente.direccion;
+    $('#c-numero').value=cot.meta.numero;$('#c-moneda').value=cot.meta.moneda;$('#c-fecha').value=cot.meta.fecha;$('#c-validez').value=cot.meta.validez;
+    $('#c-igv').checked=cot.igv;$('#c-ret').checked=cot.ret;
+    $('#c-desc').value=cot.desc||'';$('#c-adelanto').value=cot.adelanto||'';
+    $('#c-pago').value=cot.cond.pago;$('#c-entrega').value=cot.cond.entrega;$('#c-notas').value=cot.cond.notas;
+    checkDocNum();
+  }
+  function checkDocNum(){
+    var el=$('#c-docnum');if(!el)return;
+    el.classList.toggle('invalid',!validDocNum($('#c-doctipo').value,el.value.trim()));
+  }
+  function bindCot(){
+    var map={'c-nombre':['cliente','nombre'],'c-doctipo':['cliente','docTipo'],'c-docnum':['cliente','docNum'],'c-atencion':['cliente','atencion'],'c-direccion':['cliente','direccion'],
+      'c-numero':['meta','numero'],'c-moneda':['meta','moneda'],'c-fecha':['meta','fecha'],'c-validez':['meta','validez'],'c-pago':['cond','pago'],'c-entrega':['cond','entrega'],'c-notas':['cond','notas']};
+    Object.keys(map).forEach(function(id){var el=$('#'+id);if(!el)return;var ev=(el.tagName==='SELECT'||el.type==='date')?'change':'input';el.addEventListener(ev,function(){cot[map[id][0]][map[id][1]]=el.value;cotSave();renderCot();});});
+    $('#c-igv').addEventListener('change',function(){cot.igv=this.checked;cotSave();cotApplyVis();renderCot();});
+    $('#c-ret').addEventListener('change',function(){cot.ret=this.checked;cotSave();renderCot();});
+    var items=$('#c-items');
+    items.addEventListener('input',function(e){var t=e.target;if(!t.hasAttribute('data-f'))return;var i=+t.closest('.irow').getAttribute('data-i');cot.items[i][t.getAttribute('data-f')]=t.value;cotSave();renderCot();});
+    items.addEventListener('click',function(e){if(!e.target.hasAttribute('data-del'))return;var i=+e.target.getAttribute('data-del');cot.items.splice(i,1);if(!cot.items.length)cot.items.push({desc:'',cant:1,precio:0});cotSave();renderCotItems();renderCot();});
+    $('#c-additem').addEventListener('click',function(){cot.items.push({desc:'',cant:1,precio:0});cotSave();renderCotItems();renderCot();});
+    ['c-desc','c-adelanto'].forEach(function(id){
+      var el=$('#'+id);if(!el)return;
+      el.addEventListener('input',function(){cot[id==='c-desc'?'desc':'adelanto']=Number(el.value)||0;cotSave();renderCot();});
+    });
+    $('#c-docnum').addEventListener('input',checkDocNum);
+    $('#c-doctipo').addEventListener('change',checkDocNum);
+    $$('#cot-tabs button').forEach(function(b){b.addEventListener('click',function(){
+      var dt=b.getAttribute('data-dt');if(dt===cot.docType)return;
+      if(dt==='recibo'&&/^COT-/.test(cot.meta.numero))cot.ref=cot.meta.numero;
+      cot.docType=dt;cot.meta.numero=nextNum(dt);$('#c-numero').value=cot.meta.numero;cotSave();cotApplyVis();renderCot();
+    });});
+    $('#cot-archive').addEventListener('click',function(){archiveCurrent(false);});
+    $('#cot-new').addEventListener('click',function(){
+      archiveCurrent(true);
+      cot=normCot({docType:cot.docType,meta:{numero:nextNum(cot.docType),fecha:todayISO(),validez:15,moneda:cot.meta.moneda}});
+      cotSave();cotFill();renderCotItems();cotApplyVis();renderCot();
+      toast('Nuevo documento N° '+cot.meta.numero);
+    });
+  }
+
+  /* ── Historial / archivo de documentos ── */
+  var EST=['borrador','enviada','aceptada','rechazada','cobrada'];
+  function cotHasContent(){
+    return !!((cot.cliente.nombre||'').trim()||cot.items.some(function(it){return (it.desc||'').trim()||Number(it.precio)>0;}));
+  }
+  function archiveCurrent(silent){
+    if(!cotHasContent()){if(!silent)toast('Nada que guardar aún');return false;}
+    var arc=load(AK)||[];var c=cotCompute();
+    var id=cot.recId||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+    cot.recId=id;
+    var prev=null;
+    arc=arc.filter(function(r){if(r.id===id){prev=r;return false;}return true;});
+    if(cot.meta.numero===nextNum(cot.docType))bumpNum(cot.docType);
+    var rec={id:id,type:cot.docType,numero:cot.meta.numero,fecha:cot.meta.fecha,cliente:(cot.cliente.nombre||'—'),total:c.total,moneda:cot.meta.moneda,estado:prev?prev.estado:'borrador',savedAt:Date.now(),data:JSON.parse(JSON.stringify(cot))};
+    arc.unshift(rec);
+    store(AK,arc);cotSave();renderHist();flashSaved();
+    bridgeSend(rec);
+    if(!silent)toast('✓ Guardado en historial · '+cot.meta.numero);
+    return true;
+  }
+  function renderHist(){
+    var host=$('#hist-list');if(!host)return;
+    var arc=load(AK)||[];
+    if(!arc.length){host.innerHTML='<p class="muted" style="padding:1rem 0">Aún no hay documentos guardados. Usa «Guardar» en el cotizador — también se archivan automáticamente al imprimir o al crear un «Nuevo N°».</p>';return;}
+    host.innerHTML='<table class="hist"><thead><tr><th>N°</th><th>Cliente</th><th>Fecha</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead><tbody>'+
+      arc.map(function(r){
+        return '<tr data-id="'+esc(r.id)+'">'+
+          '<td class="mono">'+esc(r.numero)+'</td>'+
+          '<td>'+esc(r.cliente)+'</td>'+
+          '<td class="mono">'+fmtDate(r.fecha)+'</td>'+
+          '<td class="num">'+money(r.total||0,r.moneda||'PEN')+'</td>'+
+          '<td><select data-est>'+EST.map(function(e){return '<option'+(e===r.estado?' selected':'')+'>'+e+'</option>';}).join('')+'</select></td>'+
+          '<td class="hacts"><button data-open>Abrir</button><button data-dup>Duplicar</button><button data-rm title="Eliminar">×</button></td></tr>';
+      }).join('')+'</tbody></table>';
+  }
+  function loadIntoCot(c){
+    cot=normCot(JSON.parse(JSON.stringify(c)));
+    cotSave();cotFill();renderCotItems();cotApplyVis();renderCot();show('cotizador');
+  }
+  function bindHist(){
+    var host=$('#hist-list');if(!host)return;
+    host.addEventListener('change',function(e){
+      if(!e.target.hasAttribute('data-est'))return;
+      var id=e.target.closest('tr').getAttribute('data-id');
+      var arc=load(AK)||[];
+      arc.forEach(function(r){if(r.id===id)r.estado=e.target.value;});
+      store(AK,arc);flashSaved();
+      bridgeEstado(id,e.target.value);
+    });
+    host.addEventListener('click',function(e){
+      var tr=e.target.closest('tr');if(!tr)return;
+      var id=tr.getAttribute('data-id');
+      var arc=load(AK)||[];var rec=null;
+      arc.forEach(function(r){if(r.id===id)rec=r;});
+      if(!rec)return;
+      if(e.target.hasAttribute('data-open')){var d=JSON.parse(JSON.stringify(rec.data));d.recId=id;loadIntoCot(d);}
+      else if(e.target.hasAttribute('data-dup')){
+        var copy=JSON.parse(JSON.stringify(rec.data));
+        copy.recId=null;copy.meta.numero=nextNum(rec.data.docType||'cotizacion');copy.meta.fecha=todayISO();
+        loadIntoCot(copy);toast('Duplicado como '+cot.meta.numero);
+      }
+      else if(e.target.hasAttribute('data-rm')){
+        if(!confirm('¿Eliminar '+rec.numero+' del historial?'))return;
+        arc=arc.filter(function(r){return r.id!==id;});store(AK,arc);
+        if(cot.recId===id){cot.recId=null;cotSave();}
+        renderHist();
+      }
+    });
+    var go=$('#hist-gocot');if(go)go.addEventListener('click',function(){show('cotizador');});
+  }
+
+  /* ── Respaldo (export/import JSON) ── */
+  function bindBackup(){
+    var ex=$('#bk-export');if(!ex)return;
+    ex.addEventListener('click',function(){
+      var data={};
+      for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('doragon.')===0)data[k]=localStorage.getItem(k);}
+      var blob=new Blob([JSON.stringify({app:'doragon',v:1,exportedAt:new Date().toISOString(),data:data},null,2)],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='doragon-respaldo-'+todayISO()+'.json';a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+      toast('✓ Respaldo exportado');
+    });
+    $('#bk-import').addEventListener('click',function(){$('#bk-file').click();});
+    $('#bk-file').addEventListener('change',function(){
+      var f=this.files[0];if(!f)return;
+      var rd=new FileReader();
+      rd.onload=function(){
+        var j=null;try{j=JSON.parse(rd.result);}catch(e){}
+        if(!j||(j.app!=='hoshin'&&j.app!=='doragon')||!j.data){toast('Archivo de respaldo no válido');return;}
+        if(!confirm('Esto reemplazará los datos actuales de Doragon en este navegador. ¿Continuar?'))return;
+        Object.keys(j.data).forEach(function(k){
+          var nk=k.indexOf('hos'+'hin.')===0?'doragon.'+k.slice(7):k; /* respaldos antiguos se normalizan */
+          if(nk.indexOf('doragon.')===0){try{localStorage.setItem(nk,j.data[k]);}catch(e){}}
+        });
+        location.reload();
+      };
+      rd.readAsText(f);
+    });
+  }
+
+  /* ── Calculadora de tarifa base ── */
+  var TK='doragon.tarifa';
+  var tarifa=Object.assign({meta:6000,costos:600,dias:12,horas:6,imp:8,margen:20},load(TK)||{});
+  function tarifaFill(){['meta','costos','dias','horas','imp','margen'].forEach(function(k){var el=$('#t-'+k);if(el)el.value=tarifa[k];});}
+  function rUp(n,step){return Math.ceil(n/step)*step;}
+  function renderTarifa(){
+    var out=$('#t-out');if(!out)return;
+    var imp=Math.min(Math.max(Number(tarifa.imp)||0,0),60)/100;
+    var F=((Number(tarifa.meta)||0)+(Number(tarifa.costos)||0))/(1-imp);
+    var dias=Math.max(Number(tarifa.dias)||1,1), horas=Math.max(Number(tarifa.horas)||0.5,0.5);
+    var dia=F/dias, hora=dia/horas, mg=1+(Number(tarifa.margen)||0)/100;
+    out.innerHTML=
+      '<div class="tc"><div class="l">Facturación requerida</div><div class="v">'+money(F,'PEN')+'<small> /mes</small></div><div class="s">cubre meta + costos + impuestos</div></div>'+
+      '<div class="tc"><div class="l">Hora · piso</div><div class="v">'+money(hora,'PEN')+'</div><div class="s">nunca cobres debajo de esto</div></div>'+
+      '<div class="tc"><div class="l">Día · piso</div><div class="v">'+money(dia,'PEN')+'</div><div class="s">jornada completa facturable</div></div>'+
+      '<div class="tc hot"><div class="l">Hora · tarifa lista</div><div class="v">'+money(rUp(hora*mg,10),'PEN')+'</div><div class="s">piso + margen de negociación</div></div>'+
+      '<div class="tc hot"><div class="l">Día · tarifa lista</div><div class="v">'+money(rUp(dia*mg,50),'PEN')+'</div><div class="s">la que publicas en el tarifario</div></div>'+
+      '<div class="tc hot"><div class="l">Diagnóstico · 10 jornadas</div><div class="v">'+money(rUp(dia*mg*10,100),'PEN')+'</div><div class="s">proyecto ejemplo, ajusta los días</div></div>';
+  }
+  function bindTarifa(){
+    ['meta','costos','dias','horas','imp','margen'].forEach(function(k){
+      var el=$('#t-'+k);if(!el)return;
+      el.addEventListener('input',function(){tarifa[k]=Number(el.value)||0;store(TK,tarifa);renderTarifa();});
+    });
+    var go=$('#t-gotarifario');if(go)go.addEventListener('click',function(){show('tarifario');});
+  }
+
+  /* ── Puente local: Excel/Drive vía Python (opcional) ── */
+  var BRIDGE='http://127.0.0.1:8127', bridgeOK=false;
+  function bridgeDot(){
+    var d=$('#bridge-dot');if(!d)return;
+    d.textContent=bridgeOK?'● registro conectado (Excel)':'○ registro: solo navegador';
+    d.style.color=bridgeOK?'oklch(72% 0.14 150)':'';
+  }
+  function checkBridge(first){
+    var ctl=(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?{signal:AbortSignal.timeout(1500)}:{};
+    fetch(BRIDGE+'/api/health',ctl)
+      .then(function(r){return r.json();})
+      .then(function(){var was=bridgeOK;bridgeOK=true;bridgeDot();if(!was&&!first)toast('● Registro Excel conectado');if(!was)syncAllToBridge(true);})
+      .catch(function(){bridgeOK=false;bridgeDot();});
+  }
+  function bridgeSend(rec){
+    if(!bridgeOK)return;
+    fetch(BRIDGE+'/api/registro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})
+      .then(function(r){return r.json();})
+      .then(function(j){if(j&&j.warn)toast(j.warn);})
+      .catch(function(){});
+  }
+  function bridgeEstado(id,estado){
+    if(!bridgeOK)return;
+    fetch(BRIDGE+'/api/estado',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,estado:estado})}).catch(function(){});
+  }
+  function syncAllToBridge(silent){
+    if(!bridgeOK){if(!silent)toast('Inicia primero «Registro Doragon» (carpeta hoshin-bridge).');return;}
+    var arc=load(AK)||[];
+    if(!arc.length){if(!silent)toast('No hay documentos en el historial.');return;}
+    fetch(BRIDGE+'/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(arc)})
+      .then(function(r){return r.json();})
+      .then(function(j){if(!silent)toast('✓ '+(j.docs!=null?j.docs:arc.length)+' documentos en el Excel'+(j.warn?' · '+j.warn:''));})
+      .catch(function(){if(!silent)toast('No se pudo sincronizar.');});
+  }
+
+  /* ── Título del PDF al imprimir ── */
+  var prevTitle=null;
+  function setPrintTitle(){
+    prevTitle=document.title;
+    var act=document.querySelector('.view.is-active');
+    var v=act?act.getAttribute('data-view'):'';
+    if(v==='cotizador'){
+      document.title=cot.meta.numero+((cot.cliente.nombre||'').trim()?' — '+cot.cliente.nombre.trim():'');
+    }else if(v==='propuesta'||v==='tarifario'||v==='contrato'){
+      var num=document.querySelector('[data-doc="'+v+'"] [data-k="num"]');
+      var n=num?num.textContent.trim():'';
+      var label=v.charAt(0).toUpperCase()+v.slice(1);
+      document.title=(n&&!/^\[/.test(n)?n+' — ':'')+label+' — '+(profile.marca||'Doragon');
+    }
+  }
+  function restorePrintTitle(){if(prevTitle!=null){document.title=prevTitle;prevTitle=null;}}
+
+  function show(view){
+    function upd(){
+      $$('.view').forEach(function(v){v.classList.toggle('is-active',v.getAttribute('data-view')===view);});
+      $$('.nav__btn').forEach(function(b){b.classList.toggle('is-active',b.getAttribute('data-view')===view);});
+      store('doragon.view',view);window.scrollTo(0,0);
+    }
+    if(document.startViewTransition && !reduce()){document.startViewTransition(upd);}else{upd();}
+  }
+  function markEmpty(){$$('[data-optional]').forEach(function(tr){var cells=$$('[data-k]',tr);var empty=cells.length>0&&cells.every(function(c){var t=c.textContent.trim();return t===''||/^\[.*\]$/.test(t);});tr.classList.toggle('row-empty',empty);});}
+  function unmarkEmpty(){$$('.row-empty').forEach(function(tr){tr.classList.remove('row-empty');});}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    applyAccent();fillProfileForm();bindProfile();
+    buildClauses();
+    ['propuesta','tarifario','contrato'].forEach(function(n){restoreDoc(n);bindEditable(n);});
+    renderCotItems();bindCot();cotFill();cotApplyVis();
+    refreshBranding();
+    $('#navlist').addEventListener('click',function(e){var b=e.target.closest('.nav__btn');if(b)show(b.getAttribute('data-view'));});
+    $('#hubcards').addEventListener('click',function(e){var c=e.target.closest('[data-goto]');if(c)show(c.getAttribute('data-goto'));});
+    $$('[data-print]').forEach(function(b){b.addEventListener('click',function(){window.print();});});
+    window.addEventListener('beforeprint',function(){
+      markEmpty();setPrintTitle();
+      if(document.querySelector('.view.is-active[data-view="cotizador"]'))archiveCurrent(true);
+    });
+    window.addEventListener('afterprint',function(){unmarkEmpty();restorePrintTitle();});
+    /* Pegar siempre como texto plano en los documentos editables */
+    document.addEventListener('paste',function(e){
+      if(!(e.target.closest&&e.target.closest('[contenteditable]')))return;
+      e.preventDefault();
+      var txt=(e.clipboardData||window.clipboardData).getData('text/plain');
+      document.execCommand('insertText',false,txt);
+    });
+    /* Enter no debe romper los campos inline */
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Enter'&&e.target.closest&&e.target.closest('.ed'))e.preventDefault();
+    });
+    /* Validación RUC del perfil */
+    var pruc=$('#p-ruc');
+    if(pruc)pruc.addEventListener('input',function(){pruc.classList.toggle('invalid',!!pruc.value.trim()&&!validRUC(pruc.value.trim()));});
+    renderHist();bindHist();bindBackup();
+    var hs=$('#hist-sync');if(hs)hs.addEventListener('click',function(){syncAllToBridge(false);});
+    checkBridge(true);setInterval(checkBridge,30000);
+    tarifaFill();bindTarifa();renderTarifa();
+    $$('[data-reset]').forEach(function(b){b.addEventListener('click',function(){resetDoc(b.getAttribute('data-reset'));});});
+    window.addEventListener('scroll',function(){document.body.classList.toggle('scrolled',window.scrollY>4);},{passive:true});
+    var last=load('doragon.view');if(last&&$('.view[data-view="'+last+'"]'))show(last);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Claudio Sebastián López · Data & Process Consultant — Portfolio</title>
+<meta name="description" content="Independent consultant: data cleanup and consolidation, spreadsheet automation, process analysis. Real cases with real numbers." />
+<style>
+/* Self-contained — works offline and as a single published page · charts: neutral + one accent, identity via direct labels */
+:root{
+  --bg:#FAF7F1; --surface:#FFFFFF; --text:#1A1714; --muted:#6B635B;
+  --rule:#E4DED5; --rule-strong:#CFC7BB; --accent:#C0362E; --accent-ink:#FDF6F5;
+  --ok:#2E7D4F; --warn:#B26A00;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","Segoe UI Mono",Consolas,monospace;
+  --step-1:1.15rem; --step-2:1.5rem; --step-3:2.1rem;
+  --step-5:clamp(2.2rem, 1.1rem + 4.5vw, 4.6rem);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171411; --surface:#1F1B17; --text:#F2EDE5; --muted:#A79D91;
+         --rule:#332E28; --rule-strong:#4A443C; --accent:#D9564D; --accent-ink:#1A0F0E;
+         --ok:#5BBF8A; --warn:#E0A44C; }
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:clamp(.75rem,1vw,1.5rem);
+  padding-inline:clamp(1.1rem,4vw,4rem);max-width:1300px;margin-inline:auto;}
+.mono{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.display{font-weight:640;letter-spacing:-.03em;line-height:1.05;}
+a{color:inherit;}
+.rule-link{display:inline-block;text-decoration:none;border-bottom:1px solid var(--rule-strong);padding-bottom:.3rem;transition:color .2s,border-color .2s;}
+.rule-link:hover{color:var(--accent);border-color:var(--accent);}
+.cta{display:inline-block;text-decoration:none;font-weight:600;background:var(--accent);color:var(--accent-ink);padding:.8rem 1.5rem;border:1px solid var(--accent);transition:filter .2s;}
+.cta:hover{filter:brightness(1.08);}
+nav{display:flex;justify-content:space-between;align-items:center;padding:1rem clamp(1.1rem,4vw,4rem);border-bottom:1px solid var(--rule);}
+nav .wm{font-weight:600;letter-spacing:.14em;font-size:.9rem;}
+nav .wm .yo{color:var(--accent);font-size:1.1rem;}
+.hero{padding-block:clamp(2.6rem,6vw,4.5rem) clamp(1.4rem,3.5vw,2.6rem);row-gap:1.5rem;}
+.hero__meta{grid-column:1/span 12;display:flex;gap:1.8rem;flex-wrap:wrap;}
+.hero h1{grid-column:1/span 10;margin:0;font-size:var(--step-5);}
+.hero h1 em{font-style:normal;color:var(--accent);}
+.hero__sub{grid-column:1/span 7;color:var(--muted);font-size:var(--step-1);margin:0;}
+.stats{grid-column:1/span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:.8rem;}
+.stat{background:var(--surface);padding:1rem 1.1rem;}
+.stat .v{font-family:var(--mono);font-size:1.5rem;font-weight:600;letter-spacing:-.02em;}
+.stat .v em{font-style:normal;color:var(--accent);}
+.stat .l{font-size:.73rem;color:var(--muted);margin-top:.15rem;}
+section{padding-block:clamp(1.8rem,4.5vw,3.4rem);}
+.sec-head{grid-column:1/span 12;border-top:1px solid var(--rule-strong);padding-top:1rem;margin-bottom:.5rem;}
+.svc{grid-column:1/span 12;display:grid;grid-template-columns:subgrid;padding-block:1.1rem;border-bottom:1px solid var(--rule);align-items:baseline;}
+.svc .n{grid-column:1/span 1;font-family:var(--mono);color:var(--accent);font-size:.78rem;}
+.svc h3{grid-column:2/span 4;margin:0;font-size:1.1rem;font-weight:640;}
+.svc p{grid-column:6/span 7;margin:0;color:var(--muted);font-size:.92rem;}
+.caso{grid-column:1/span 12;display:grid;grid-template-columns:subgrid;padding-block:1.8rem;border-bottom:1px solid var(--rule);}
+.caso .n{grid-column:1/span 1;font-family:var(--mono);color:var(--accent);font-size:.8rem;padding-top:.5rem;}
+.caso .body{grid-column:2/span 6;}
+.caso h3{margin:0 0 .3rem;font-size:var(--step-2);font-weight:640;letter-spacing:-.02em;line-height:1.15;}
+.caso .sector{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.caso p{color:var(--muted);margin:.7rem 0 0;}
+.caso .fig{grid-column:9/span 4;}
+.fig .cap{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;}
+.panel{background:var(--surface);border:1px solid var(--rule);padding:.9rem 1rem;}
+.hbar{margin-bottom:.65rem;}
+.hbar:last-child{margin-bottom:0;}
+.hbar .lab{display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:3px;}
+.hbar .lab b{font-weight:500;color:var(--text);}
+.hbar .lab span{font-family:var(--mono);color:var(--muted);}
+.hbar .lab span.hi{color:var(--accent);}
+.hbar .track{height:10px;}
+.hbar .track i{display:block;height:100%;background:var(--text);opacity:.55;border-radius:0 3px 3px 0;}
+.hbar.hi .track i{background:var(--accent);opacity:1;}
+.tot{border-top:1px solid var(--rule);margin-top:.7rem;padding-top:.5rem;display:flex;justify-content:space-between;font-size:.75rem;}
+.tot b{font-family:var(--mono);color:var(--accent);font-weight:600;}
+.tabsmock{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:.8rem;}
+.tabsmock span{font-family:var(--mono);font-size:.56rem;letter-spacing:.04em;padding:3px 7px;
+  background:var(--bg);border:1px solid var(--rule);border-bottom:2px solid var(--rule-strong);color:var(--muted);white-space:nowrap;}
+.tabsmock span.on{border-bottom-color:var(--accent);color:var(--text);}
+.mpareto{display:flex;align-items:flex-end;gap:4px;height:58px;}
+.mpareto i{flex:1;background:var(--text);opacity:.55;border-radius:3px 3px 0 0;}
+.mpareto i.hi{background:var(--accent);opacity:1;}
+.mlead .row2{display:flex;justify-content:space-between;font-size:.66rem;margin-bottom:3px;font-family:var(--mono);color:var(--muted);}
+.mlead .track{height:9px;margin-bottom:8px;}
+.mlead .track i{display:block;height:100%;border-radius:0 3px 3px 0;}
+.mlead .delta{font-family:var(--mono);font-size:.72rem;color:var(--ok);font-weight:600;}
+.aside{grid-column:1/span 8;color:var(--muted);font-size:.88rem;border-left:2px solid var(--accent);padding-left:1rem;margin-top:1.4rem;}
+.close{padding-block:clamp(2.4rem,6vw,4rem);}
+.close h2{grid-column:1/span 9;margin:0 0 1.3rem;font-size:var(--step-3);letter-spacing:-.02em;line-height:1.1;}
+.close .act{grid-column:1/span 9;display:flex;gap:1.3rem;flex-wrap:wrap;align-items:center;}
+.close .note{grid-column:1/span 9;font-size:.8rem;color:var(--muted);margin-top:.8rem;}
+footer{border-top:1px solid var(--rule);padding:1.2rem clamp(1.1rem,4vw,4rem) 2rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-family:var(--mono);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.fade-up{opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s cubic-bezier(.16,1,.3,1);}
+.fade-up.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion: reduce){.fade-up{opacity:1;transform:none;transition:none;}}
+@media (max-width:860px){
+  .hero h1,.hero__sub{grid-column:1/span 12;}
+  .svc,.caso{display:block;}
+  .svc p{margin-top:.4rem;}
+  .caso .fig{margin-top:1.2rem;}
+  .aside,.close h2,.close .act,.close .note{grid-column:1/span 12;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="wm"> DORAGON</span>
+  <span class="mono">Remote-friendly · GMT−5 (Lima)</span>
+</nav>
+
+<header class="grid hero">
+  <div class="hero__meta mono">
+    <span>Portfolio</span><span>Claudio Sebastián López</span><span>Peru</span>
+  </div>
+  <h1 class="display fade-up">Messy data in.<br /><em>Decisions out.</em></h1>
+  <p class="hero__sub fade-up">Independent consultant in process improvement and operational data. I clean up,
+  consolidate and audit the spreadsheets your operation runs on — then automate the reporting so it stays clean.
+  Company names omitted for confidentiality; the numbers are real.</p>
+  <div class="stats fade-up">
+    <div class="stat"><div class="v">176</div><div class="l">Excel files consolidated into one base</div></div>
+    <div class="stat"><div class="v"><em>239,649</em></div><div class="l">hidden rows found distorting totals</div></div>
+    <div class="stat"><div class="v">US$ 180k+</div><div class="l">in valuations verified against source</div></div>
+    <div class="stat"><div class="v">281</div><div class="l">automated tests in my own tooling</div></div>
+  </div>
+</header>
+
+<section class="grid">
+  <div class="sec-head mono">/ What I do</div>
+  <div class="svc fade-up"><span class="n">S1</span><h3>Data cleanup & consolidation</h3><p>Multi-source Excel/CSV consolidation with documented business rules, quality audits and zero-loss verification.</p></div>
+  <div class="svc fade-up"><span class="n">S2</span><h3>Spreadsheet & reporting automation</h3><p>Google Sheets / Apps Script / Python pipelines: recurring reports that build themselves, with validation built in.</p></div>
+  <div class="svc fade-up"><span class="n">S3</span><h3>Process analysis (Lean / DMAIC)</h3><p>Value-stream mapping, bottleneck and rework detection from event logs, prioritized kaizen plans with ROI.</p></div>
+</section>
+
+<section class="grid">
+  <div class="sec-head mono">/ Selected work · 2026</div>
+
+  <article class="caso fade-up">
+    <span class="n">01</span>
+    <div class="body">
+      <h3>Multi-client billing consolidation & audit</h3>
+      <div class="sector">National logistics operator · retail & consumer brands</div>
+      <p>Three months of billing scattered across <strong>176 Excel files</strong> from 15+ client accounts, each with
+      its own format and rules. Built the single consolidated base with per-client business rules, then audited it
+      against sources with <strong>zero data loss</strong>.</p>
+      <p>The quality audit surfaced what nobody could see: <strong>239,649 filter-hidden rows</strong> across the
+      consolidated sheets that silently distorted billable totals.</p>
+    </div>
+    <div class="fig">
+      <div class="cap">Hidden rows by file — the finding</div>
+      <div class="panel">
+        <div class="hbar hi" title="June billing, 1st half: 116,628 hidden rows — nearly half the total finding">
+          <div class="lab"><b>June billing · 1H</b><span class="hi">116,628</span></div>
+          <div class="track"><i style="width:100%"></i></div>
+        </div>
+        <div class="hbar" title="April billing, 1st half: 44,305 hidden rows">
+          <div class="lab"><b>April billing · 1H</b><span>44,305</span></div>
+          <div class="track"><i style="width:38%"></i></div>
+        </div>
+        <div class="hbar" title="June billing, 2nd half: 33,664 hidden rows">
+          <div class="lab"><b>June billing · 2H</b><span>33,664</span></div>
+          <div class="track"><i style="width:28.9%"></i></div>
+        </div>
+        <div class="hbar" title="19 additional sheets: 45,052 hidden rows combined">
+          <div class="lab"><b>19 other sheets</b><span>45,052</span></div>
+          <div class="track"><i style="width:38.6%"></i></div>
+        </div>
+        <div class="tot"><span>Total detected & handled</span><b>239,649 rows</b></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="caso fade-up">
+    <span class="n">02</span>
+    <div class="body">
+      <h3>Valuation & acceptance-certificate audit</h3>
+      <div class="sector">Infrastructure maintenance · regional airports</div>
+      <p>Technical files of runway maintenance works (168–223 page reports, scattered PDFs and spreadsheets):
+      extracted and cross-checked quotations, valuations and acceptance certificates across <strong>three regions</strong> —
+      amounts, dates and attachments verified against source documents.</p>
+      <p>Findings were structured into an <strong>8-sheet control workbook</strong>, including duplicated photo
+      evidence across reports caught via EXIF metadata analysis.</p>
+    </div>
+    <div class="fig">
+      <div class="cap">The control workbook · verified valuations</div>
+      <div class="panel">
+        <div class="tabsmock" aria-hidden="true">
+          <span class="on">Detail</span><span>Summary</span><span>Tech report</span><span>Acceptance</span>
+          <span>Quotation</span><span>Region A</span><span>Region B</span><span>Region C</span>
+        </div>
+        <div class="hbar" title="Valuation 01 — main works: US$ 89,035 pre-VAT">
+          <div class="lab"><b>Val. 01 · Main works</b><span>US$ 89,035</span></div>
+          <div class="track"><i style="width:96.9%"></i></div>
+        </div>
+        <div class="hbar" title="Valuation 01 — additional works: US$ 91,868 pre-VAT">
+          <div class="lab"><b>Val. 01 · Additional</b><span>US$ 91,868</span></div>
+          <div class="track"><i style="width:100%"></i></div>
+        </div>
+        <div class="tot"><span>Verified against source (pre-VAT)</span><b>US$ 180,903</b></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="caso fade-up">
+    <span class="n">03</span>
+    <div class="body">
+      <h3>Own tooling: continuous-improvement suite</h3>
+      <div class="sector">Doragon · in-house products</div>
+      <p>Cost-weighted Pareto, VSM, forecasting and ROI business cases on Google Sheets; a Python DMAIC reporting
+      engine with <strong>281 automated tests</strong>; and a process-mining prototype. Built, tested and used in
+      the field — the sample below is computed by the real engine on a 32-case event log.</p>
+    </div>
+    <div class="fig">
+      <div class="cap">Sample output · lead time, current vs. simulated</div>
+      <div class="panel mlead">
+        <div class="row2"><span>current state</span><span>236 min</span></div>
+        <div class="track" title="Current average lead time: 236 minutes, 63% of it waiting"><i style="width:100%;background:var(--text);opacity:.55"></i></div>
+        <div class="row2"><span>future state (kaizen plan)</span><span>101 min</span></div>
+        <div class="track" title="Simulated future state after the prioritized kaizen plan: 101 minutes"><i style="width:42.8%;background:var(--accent)"></i></div>
+        <div class="delta">−57% lead time · +19 pts flow efficiency</div>
+        <div class="mpareto" style="margin-top:.9rem" title="Cost-weighted Pareto: few causes carry most of the cost" aria-hidden="true">
+          <i class="hi" style="height:100%"></i><i style="height:62%"></i><i style="height:38%"></i><i style="height:22%"></i><i style="height:12%"></i><i style="height:7%"></i>
+        </div>
+        <div class="mono" style="font-size:.55rem;margin-top:4px">cost-weighted pareto · google sheets</div>
+      </div>
+    </div>
+  </article>
+
+  <p class="aside fade-up">Engagements are project-based with a fixed scope and price agreed up front. Typical starting
+  point: a paid data-quality assessment of your current spreadsheets — you get findings and a prioritized fix list
+  whether or not we continue.</p>
+</section>
+
+<section class="grid close">
+  <h2 class="display fade-up">Have a spreadsheet mess<br />or a slow process?</h2>
+  <div class="act fade-up">
+    <a class="cta" href="https://wa.me/51980443485?text=Hi%2C%20I%20saw%20your%20portfolio">Message me on WhatsApp</a>
+    <a class="rule-link" href="https://wa.me/51980443485?text=Hi,%20I%20saw%20your%20portfolio">WhatsApp →</a>
+  </div>
+  <p class="note fade-up">Spanish native · working English · remote across time zones, based in Peru (GMT−5).</p>
+</section>
+
+<footer>
+  <span>DORAGON · Claudio Sebastián López · Management Consulting</span>
+  <span>Huancayo · Peru — 2026</span>
+</footer>
+
+<script>
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>

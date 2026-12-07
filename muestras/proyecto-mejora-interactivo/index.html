@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra · Proyecto de mejora del ciclo de cobranza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --papel:#FAF7F1; --superficie:#FFFFFF; --tinta:#1A1714; --suave:#5E5750; --linea:#E4DED5; --linea-fuerte:#CFC7BB;
+  --rojo:#C0362E; --rojo-suave:#F8E6E3; --ambar:#8A5200; --ambar-suave:#F6ECD9; --ok:#2A7349; --ok-suave:#E3F1E8; --azul:#2F5D8A;
+  --sans:"Inter","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace; color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;}
+p,h1,h2,h3{margin:0;}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px;}
+.envoltura{max-width:1180px;margin:0 auto;padding:clamp(1rem,3vw,2rem);display:grid;gap:clamp(1.5rem,3vw,2.25rem);}
+.muestra{padding:.55rem .9rem;border:1px dashed var(--ambar);background:var(--ambar-suave);color:var(--ambar);font-weight:600;font-size:.95rem;}
+.ceja{font:600 .875rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--suave);}
+.cabecera{display:grid;gap:.5rem;}
+.cabecera h1{font-size:clamp(1.9rem,1rem + 3vw,3.2rem);font-weight:680;letter-spacing:-.035em;line-height:1.02;max-width:20ch;}
+.cabecera h1 em{font-style:normal;color:var(--ok);}
+.cabecera p.sub{color:var(--suave);font-size:1.05rem;max-width:62ch;}
+
+/* Barra de modo, fija arriba */
+.modo{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;padding:.7rem 0;background:var(--papel);border-bottom:1px solid var(--linea);}
+.segmento{display:inline-flex;border:1px solid var(--tinta);}
+.segmento button{min-height:48px;padding:0 1.1rem;border:0;background:var(--superficie);font-weight:650;}
+.segmento button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);}
+.modo .ayuda{color:var(--suave);font-size:.95rem;}
+
+/* Cifras */
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);}
+.cifra{background:var(--superficie);padding:1rem 1.1rem;display:grid;gap:.25rem;align-content:start;}
+.cifra span{color:var(--suave);font-size:.95rem;}
+.cifra b{font-size:clamp(1.6rem,1rem + 2vw,2.4rem);font-weight:700;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums;}
+.cifra b.bien{color:var(--ok);}
+.cifra small{color:var(--suave);font-size:.9rem;}
+.cifra s{color:var(--suave);font-weight:500;font-size:.6em;text-decoration-thickness:2px;}
+
+.seccion{display:grid;gap:1rem;}
+.seccion h2{font-size:clamp(1.25rem,1rem + .8vw,1.6rem);font-weight:650;letter-spacing:-.02em;}
+.seccion > p.lead{color:var(--suave);max-width:70ch;}
+
+/* Mapa del proceso */
+.pasos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2rem;}
+.paso{position:relative;text-align:left;min-height:150px;padding:.9rem;border:1px solid var(--linea-fuerte);background:var(--superficie);display:grid;gap:.35rem;align-content:start;}
+.paso:not(:last-child)::after{content:"→";position:absolute;right:-1.05rem;top:50%;transform:translateY(-50%);color:var(--suave);font-size:1.1rem;}
+.paso .num{font:600 .875rem/1 var(--mono);color:var(--suave);}
+.paso b{font-size:1.02rem;line-height:1.2;}
+.paso .dias{font:700 1.5rem/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.paso .antes{font:600 .9rem/1.2 var(--mono);color:var(--suave);text-decoration:line-through;}
+.paso .mini{height:8px;background:var(--linea);margin-top:auto;}
+.paso .mini i{display:block;height:100%;background:var(--rojo);transition:width .35s ease;}
+.paso.mejorado{border-color:var(--ok);}
+.paso.mejorado .mini i{background:var(--ok);}
+.paso.critico{border-color:var(--rojo);background:var(--rojo-suave);}
+.paso[aria-pressed="true"]{outline:4px solid var(--tinta);outline-offset:3px;}
+
+.linea{display:grid;gap:.5rem;}
+.barra-ciclo{display:flex;height:46px;background:var(--linea);border:1px solid var(--linea-fuerte);overflow:hidden;}
+.barra-ciclo i{display:flex;align-items:center;justify-content:center;height:100%;min-width:0;overflow:hidden;color:#fff;font:600 .8rem/1 var(--mono);white-space:nowrap;transition:width .35s ease;border-right:2px solid var(--superficie);}
+.escala{display:flex;justify-content:space-between;color:var(--suave);font:500 .85rem/1 var(--mono);}
+.claves{display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;color:var(--suave);font-size:.9rem;}
+.claves i{display:inline-block;width:.9rem;height:.9rem;margin-right:.35rem;vertical-align:-.12rem;}
+
+.detalle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);}
+.detalle > div{background:var(--superficie);padding:1rem;display:grid;gap:.35rem;align-content:start;}
+.detalle h3{font-size:.875rem;font-weight:650;color:var(--suave);text-transform:uppercase;letter-spacing:.05em;}
+.detalle .hoy h3{color:var(--rojo);} .detalle .plan h3{color:var(--ok);}
+
+/* Causas */
+.causas{display:grid;gap:.5rem;background:var(--superficie);border:1px solid var(--linea);padding:1rem 1.1rem;}
+.causa{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 7rem;gap:.9rem;align-items:center;}
+.causa .pista{height:20px;background:var(--linea);position:relative;}
+.causa .pista i{display:block;height:100%;background:var(--rojo);}
+.causa .v{font:600 .92rem/1.3 var(--mono);text-align:right;font-variant-numeric:tabular-nums;}
+.causa .v small{display:block;font-weight:500;color:var(--suave);}
+
+/* Plan */
+.plan-tabla{background:var(--superficie);border:1px solid var(--linea);overflow-x:auto;}
+.gantt{display:grid;grid-template-columns:3.2rem minmax(14rem,1.6fr) repeat(6,minmax(2.6rem,1fr)) 6.5rem 6rem;min-width:860px;}
+.gantt > div:not(.fila),.gantt .fila > div{padding:.6rem .5rem;border-bottom:1px solid var(--linea);display:flex;align-items:center;}
+.gantt .fila{display:contents;}
+.gantt .cab{font-size:.85rem;font-weight:650;color:var(--suave);border-bottom:1px solid var(--tinta);}
+.gantt .cab.sem{justify-content:center;}
+.gantt .fila > .nombre{display:grid;gap:.1rem;align-content:center;}
+.gantt .nombre small{color:var(--suave);font-size:.85rem;}
+.gantt .fila > .celda{position:relative;padding:0;align-self:stretch;min-height:3.4rem;}
+.gantt .celda i{position:absolute;inset:30% 2px;background:var(--linea-fuerte);}
+.gantt .fila.activa .celda i{background:var(--ok);}
+.gantt .num{justify-content:flex-end;font:600 .9rem/1.2 var(--mono);font-variant-numeric:tabular-nums;}
+.interruptor{width:2.6rem;height:2.6rem;border:2px solid var(--tinta);background:var(--superficie);display:grid;place-items:center;font-weight:700;}
+.interruptor[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff;}
+.fila:not(.activa) .nombre b{color:var(--suave);}
+
+/* Retorno */
+.dos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.25rem;align-items:start;}
+.tarjeta{background:var(--superficie);border:1px solid var(--linea);padding:1rem 1.1rem;display:grid;gap:.6rem;}
+.tarjeta h3{font-size:1rem;font-weight:650;}
+.grafico svg{display:block;width:100%;height:auto;}
+.grafico text{font:500 12px var(--sans);fill:var(--suave);}
+.cuentas{display:grid;}
+.cuentas div{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-top:1px solid var(--linea);}
+.cuentas div span:last-child{font:600 .95rem/1.4 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.cuentas div.total{border-top:2px solid var(--tinta);font-weight:650;}
+.nota{color:var(--suave);font-size:.92rem;}
+
+/* Indicadores */
+.indicadores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;}
+.ind{background:var(--superficie);border:1px solid var(--linea);padding:1rem;display:grid;gap:.45rem;}
+.ind b{font-size:1rem;line-height:1.25;}
+.ind .par{display:flex;justify-content:space-between;font:600 .95rem/1.3 var(--mono);}
+.ind .par .meta{color:var(--ok);}
+.ind .pista{height:10px;background:var(--linea);position:relative;}
+.ind .pista i{display:block;height:100%;background:var(--rojo);}
+.ind .pista u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ok);}
+.ind small{color:var(--suave);font-size:.875rem;}
+
+.pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;color:var(--suave);font-size:.92rem;border-top:1px solid var(--linea);padding-top:1rem;}
+
+@media (max-width:980px){
+  .pasos{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .paso:not(:last-child)::after{content:none;}
+  .cifras,.indicadores{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dos,.detalle{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:560px){
+  .pasos,.cifras,.indicadores{grid-template-columns:minmax(0,1fr);}
+  .causa{grid-template-columns:minmax(0,1fr) 6rem;} .causa .pista{grid-column:1/-1;grid-row:2;}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <p class="muestra">Muestra con datos ficticios. Así se ve el entregable del servicio de Proyectos de mejora.</p>
+
+  <header class="cabecera">
+    <p class="ceja">Proyecto de mejora · Ciclo de facturación y cobranza</p>
+    <h1>De 32 a <em id="h1-dias">19</em> días entre la entrega y el cobro</h1>
+    <p class="sub">Carga Andina del Centro S.A.C. (empresa ficticia) · Transporte de carga regional, Huancayo · 80 fletes al mes, factura promedio de S/ 1,500 · Medición de septiembre a noviembre de 2026.</p>
+  </header>
+
+  <div class="modo" role="group" aria-label="Qué escenario ver">
+    <div class="segmento">
+      <button type="button" id="ver-hoy" aria-pressed="false">Hoy</button>
+      <button type="button" id="ver-plan" aria-pressed="true">Con el plan completo</button>
+    </div>
+    <p class="ayuda">O active y desactive cada medida en el plan de acción: todo se recalcula.</p>
+  </div>
+
+  <section class="cifras" id="cifras" aria-label="Resultado del escenario elegido"></section>
+
+  <section class="seccion" aria-labelledby="t-mapa">
+    <h2 id="t-mapa">Mapa del proceso · toque un paso</h2>
+    <p class="lead">Los pasos son los mismos; cambia lo que pasa entre ellos. De 32 días, el trabajo real suma poco más de una hora: el resto es espera.</p>
+    <div class="pasos" id="pasos"></div>
+    <div class="linea">
+      <div class="barra-ciclo" id="barra" role="img" aria-label="Duración del ciclo por paso"></div>
+      <div class="escala"><span>Entrega de la carga</span><span id="escala-fin">32 días</span></div>
+      <div class="claves" id="claves"></div>
+    </div>
+    <div class="detalle" id="detalle" aria-live="polite"></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-causas">
+    <h2 id="t-causas">Dos causas explican 9 de los 13 días que se pueden recortar</h2>
+    <div class="causas" id="causas"></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-plan">
+    <h2 id="t-plan">Plan de acción · seis semanas</h2>
+    <p class="lead">Tres medidas son cambios de procedimiento sin costo; dos usan herramientas pequeñas sobre el Excel y el WhatsApp que la empresa ya tiene. Precios con el 20 % de descuento para clientes nuevos.</p>
+    <div class="plan-tabla"><div class="gantt" id="gantt"></div></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-retorno">
+    <h2 id="t-retorno">Retorno de la inversión</h2>
+    <div class="dos">
+      <div class="tarjeta">
+        <h3 id="t-grafico">Beneficio acumulado frente a la inversión, primeros 12 meses</h3>
+        <div class="grafico" id="grafico"></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Cuentas del escenario</h3>
+        <div class="cuentas" id="cuentas"></div>
+        <p class="nota">Liberar caja no es ganancia: es dinero ya ganado que llega antes. El beneficio está en no financiarse mientras se espera (tasa referencial de 18 % anual) y en las horas de reproceso que se dejan de pagar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-control">
+    <h2 id="t-control">Indicadores para que la mejora no se pierda</h2>
+    <p class="lead">Se revisan cada semana en 15 minutos. La marca verde es la meta a tres meses.</p>
+    <div class="indicadores" id="indicadores"></div>
+  </section>
+
+  <footer class="pie">
+    <span>Siguiente paso propuesto: empezar por la foto del cargo de entrega, la medida más barata, que se nota en dos semanas.</span>
+    <span>Claudio López · Consultor en procesos y mejora continua · WhatsApp 980 443 485</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const crear = (etiqueta, texto, clase) => { const n = document.createElement(etiqueta); if (texto !== undefined) n.textContent = String(texto); if (clase) n.className = clase; return n; };
+  const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', maximumFractionDigits: 0 });
+  const n1 = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
+  const dias = (d) => `${n1.format(d)} ${d === 1 ? 'día' : 'días'}`;
+
+  /* Datos de la muestra (ficticios) */
+  const FACTURADO_MES = 80 * 1500;
+  const TASA_ANUAL = 0.18;
+  const PROYECTO = 4800;
+  const COLORES = ['#8A5200', '#2F5D8A', '#6B4E9B', '#C0362E', '#2A7349'];
+  const PASOS = [
+    { nombre: 'Cargo de entrega', hoy: 4.5, quien: 'Conductor y oficina',
+      problema: 'El conductor entrega el cargo firmado en oficina días después del viaje. 18 de cada 100 llegan ilegibles o incompletos.' },
+    { nombre: 'Tarifa y factura', hoy: 1.5, quien: 'Asistente de facturación',
+      problema: 'La tarifa se valida a mano contra un Excel desactualizado. 9 de cada 100 facturas se rehacen.' },
+    { nombre: 'Envío y conformidad', hoy: 3, quien: 'Asistente de facturación',
+      problema: 'La factura sale sin la orden de compra y el cliente la rechaza o la deja en espera.' },
+    { nombre: 'Cobranza y detracción', hoy: 21, quien: 'Cobranzas',
+      problema: 'Nadie sigue la cobranza con fechas. Se cobra 6 días después del crédito pactado de 15.' },
+    { nombre: 'Conciliar el pago', hoy: 2, quien: 'Contabilidad',
+      problema: 'La conciliación bancaria se hace a fin de mes, con el extracto impreso.' },
+  ];
+  const MEDIDAS = [
+    { id: 'cargo', paso: 0, dias: 4, nombre: 'Foto del cargo firmado desde el celular al entregar', responsable: 'Jefe de operaciones', semanas: [1, 2], costo: 720, ahorroMes: 150 },
+    { id: 'tarifa', paso: 1, dias: 1, nombre: 'Tarifario único, validado antes de emitir', responsable: 'Asistente de facturación', semanas: [2, 3], costo: 0, ahorroMes: 120 },
+    { id: 'envio', paso: 2, dias: 2, nombre: 'Enviar la factura el mismo día, con la orden de compra', responsable: 'Asistente de facturación', semanas: [3, 3], costo: 0, ahorroMes: 80 },
+    { id: 'cobro', paso: 3, dias: 5, nombre: 'Recordatorios de cobro el día −3, 0 y +7, con tablero de cartera', responsable: 'Gerencia y cobranzas', semanas: [3, 5], costo: 1920, ahorroMes: 0 },
+    { id: 'concilia', paso: 4, dias: 1, nombre: 'Conciliación bancaria semanal, desde el extracto', responsable: 'Contabilidad', semanas: [5, 6], costo: 720, ahorroMes: 40 },
+  ];
+  const CAUSAS = [
+    ['La cobranza no tiene recordatorios ni responsable por fecha', 5],
+    ['El conductor entrega el cargo firmado días después del viaje', 4],
+    ['La factura sale sin orden de compra y el cliente la rechaza', 2],
+    ['La tarifa se valida a mano, contra un Excel desactualizado', 1],
+    ['La conciliación bancaria se hace a fin de mes', 1],
+  ];
+  const INDICADORES = [
+    { nombre: 'Días de la entrega al cobro', hoy: 32, meta: 19, max: 40, unidad: ' días', menor: true },
+    { nombre: 'Cargos de entrega recibidos en 24 h', hoy: 22, meta: 90, max: 100, unidad: ' %' },
+    { nombre: 'Facturas rechazadas por el cliente', hoy: 9, meta: 2, max: 12, unidad: ' %', menor: true },
+    { nombre: 'Facturas vencidas más de 7 días', hoy: 41, meta: 10, max: 50, unidad: ' %', menor: true },
+  ];
+
+  const activas = new Set(MEDIDAS.map((m) => m.id));
+  let elegido = 3;
+
+  function calcular() {
+    const pasos = PASOS.map((p, i) => ({ ...p, ahora: p.hoy - MEDIDAS.filter((m) => m.paso === i && activas.has(m.id)).reduce((t, m) => t + m.dias, 0) }));
+    const hoy = PASOS.reduce((t, p) => t + p.hoy, 0);
+    const ahora = pasos.reduce((t, p) => t + p.ahora, 0);
+    const detenidoHoy = FACTURADO_MES * hoy / 30;
+    const detenido = FACTURADO_MES * ahora / 30;
+    const caja = detenidoHoy - detenido;
+    const intereses = caja * TASA_ANUAL / 12;
+    const horas = MEDIDAS.filter((m) => activas.has(m.id)).reduce((t, m) => t + m.ahorroMes, 0);
+    const herramientas = MEDIDAS.filter((m) => activas.has(m.id)).reduce((t, m) => t + m.costo, 0);
+    const inversion = activas.size ? PROYECTO + herramientas : 0;
+    const beneficio = intereses + horas;
+    return { pasos, hoy, ahora, detenidoHoy, detenido, caja, intereses, horas, herramientas, inversion, beneficio, meses: beneficio > 0 ? inversion / beneficio : null };
+  }
+
+  function pintarCifras(r) {
+    const cambio = r.ahora < r.hoy;
+    const tarjetas = [
+      ['Días de la entrega al cobro', cambio ? [`${n1.format(r.ahora)}`, ` de ${r.hoy}`] : [`${r.hoy}`], cambio ? `−${n1.format(r.hoy - r.ahora)} días` : 'Situación actual'],
+      ['Dinero detenido en promedio', [soles.format(r.detenido)], cambio ? `Hoy: ${soles.format(r.detenidoHoy)}` : 'Facturado y todavía sin cobrar'],
+      ['Caja liberada, una sola vez', [cambio ? soles.format(r.caja) : '—'], cambio ? 'Llega antes, sin vender más' : 'Active alguna medida'],
+      ['Recupera la inversión en', [r.meses ? `${n1.format(Math.round(r.meses * 10) / 10)} meses` : '—'], r.meses ? `Inversión: ${soles.format(r.inversion)}` : 'Active alguna medida'],
+    ];
+    $('cifras').replaceChildren(...tarjetas.map(([titulo, [valor, extra], nota], i) => {
+      const caja = crear('div', undefined, 'cifra');
+      const b = crear('b', valor, cambio && i !== 1 ? 'bien' : '');
+      if (extra) b.append(crear('s', extra));
+      caja.append(crear('span', titulo), b, crear('small', nota));
+      return caja;
+    }));
+    $('h1-dias').textContent = n1.format(r.ahora);
+  }
+
+  function pintarMapa(r) {
+    $('pasos').replaceChildren(...r.pasos.map((p, i) => {
+      const boton = crear('button', undefined, 'paso' + (p.ahora < p.hoy ? ' mejorado' : (i === 3 ? ' critico' : '')));
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(i === elegido));
+      const mini = crear('span', undefined, 'mini');
+      const relleno = crear('i');
+      relleno.style.width = `${(p.ahora / 21) * 100}%`;
+      mini.append(relleno);
+      boton.append(crear('span', `Paso ${i + 1}`, 'num'), crear('b', p.nombre), crear('span', dias(p.ahora), 'dias'));
+      if (p.ahora < p.hoy) boton.append(crear('span', `antes ${dias(p.hoy)}`, 'antes'));
+      boton.append(mini);
+      boton.addEventListener('click', () => { elegido = i; pintarTodo(); });
+      return boton;
+    }));
+    $('barra').replaceChildren(...r.pasos.map((p, i) => {
+      const seg = crear('i', p.ahora >= 2 ? dias(p.ahora) : '');
+      seg.style.width = `${(p.ahora / r.hoy) * 100}%`;
+      seg.style.background = COLORES[i];
+      seg.title = `${p.nombre}: ${dias(p.ahora)}`;
+      return seg;
+    }));
+    $('barra').setAttribute('aria-label', `El ciclo dura ${dias(r.ahora)}: ` + r.pasos.map((p) => `${p.nombre}, ${dias(p.ahora)}`).join('; '));
+    $('escala-fin').textContent = r.ahora < r.hoy ? `${dias(r.ahora)} (hoy ${r.hoy})` : `${r.hoy} días`;
+    $('claves').replaceChildren(...r.pasos.map((p, i) => { const s = crear('span'); const c = crear('i'); c.style.background = COLORES[i]; s.append(c, document.createTextNode(p.nombre)); return s; }));
+
+    const p = r.pasos[elegido];
+    const medida = MEDIDAS.find((m) => m.paso === elegido);
+    const activa = activas.has(medida.id);
+    const col = (clase, titulo, ...lineas) => { const d = crear('div', undefined, clase); d.append(crear('h3', titulo), ...lineas.map((l) => crear('p', l))); return d; };
+    $('detalle').replaceChildren(
+      col('hoy', `Hoy · ${dias(p.hoy)}`, p.problema, `Responsable: ${p.quien}.`),
+      col('plan', activa ? `Con el plan · ${dias(p.ahora)}` : 'Medida propuesta (desactivada)', medida.nombre + '.', `Recorta ${dias(medida.dias)} · semanas ${medida.semanas[0] === medida.semanas[1] ? medida.semanas[0] : medida.semanas.join(' a ')}.`),
+      col('', 'Costo', medida.costo ? `${soles.format(medida.costo)} en herramienta, precio de cliente nuevo.` : 'Sin costo: es un cambio de procedimiento.', `Responsable: ${medida.responsable}.`),
+    );
+  }
+
+  function pintarCausas() {
+    const total = CAUSAS.reduce((t, c) => t + c[1], 0);
+    let acumulado = 0;
+    $('causas').replaceChildren(...CAUSAS.map(([texto, d]) => {
+      acumulado += d;
+      const fila = crear('div', undefined, 'causa');
+      const pista = crear('span', undefined, 'pista');
+      const relleno = crear('i');
+      relleno.style.width = `${(d / CAUSAS[0][1]) * 100}%`;
+      pista.append(relleno);
+      const v = crear('span', dias(d), 'v');
+      v.append(crear('small', `acumulado ${Math.round((acumulado / total) * 100)} %`));
+      fila.append(crear('span', texto), pista, v);
+      return fila;
+    }));
+  }
+
+  function pintarPlan() {
+    const cab = ['', 'Medida', '1', '2', '3', '4', '5', '6', 'Recorta', 'Costo'];
+    const celdas = cab.map((t, i) => crear('div', i >= 2 && i <= 7 ? `Sem ${t}` : t, 'cab' + (i >= 2 && i <= 7 ? ' sem' : '') + (i >= 8 ? ' num' : '')));
+    MEDIDAS.forEach((m) => {
+      const fila = crear('div', undefined, 'fila' + (activas.has(m.id) ? ' activa' : ''));
+      const caja = crear('div');
+      const boton = crear('button', activas.has(m.id) ? '✓' : '', 'interruptor');
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(activas.has(m.id)));
+      boton.setAttribute('aria-label', `${activas.has(m.id) ? 'Quitar' : 'Activar'}: ${m.nombre}`);
+      boton.addEventListener('click', () => { if (activas.has(m.id)) activas.delete(m.id); else activas.add(m.id); elegido = m.paso; pintarTodo(); });
+      caja.append(boton);
+      const nombre = crear('div', undefined, 'nombre');
+      nombre.append(crear('b', m.nombre), crear('small', m.responsable));
+      fila.append(caja, nombre);
+      for (let s = 1; s <= 6; s += 1) {
+        const c = crear('div', undefined, 'celda');
+        if (s >= m.semanas[0] && s <= m.semanas[1]) c.append(crear('i'));
+        fila.append(c);
+      }
+      fila.append(crear('div', dias(m.dias), 'num'), crear('div', m.costo ? soles.format(m.costo) : 'Sin costo', 'num'));
+      celdas.push(fila);
+    });
+    $('gantt').replaceChildren(...celdas);
+  }
+
+  function pintarRetorno(r) {
+    const W = 640, H = 300, m = { l: 64, r: 24, t: 20, b: 40 };
+    const maxY = Math.max(r.inversion, r.beneficio * 12, 1000) * 1.12;
+    const X = (mes) => m.l + (mes / 12) * (W - m.l - m.r);
+    const Y = (v) => H - m.b - (v / maxY) * (H - m.t - m.b);
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs, texto) => { const n = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); if (texto !== undefined) n.textContent = texto; return n; };
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-labelledby': 't-grafico' });
+    const paso = maxY > 20000 ? 5000 : 2000;
+    for (let v = 0; v <= maxY; v += paso) {
+      svg.append(el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: '#E4DED5' }), el('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, `S/ ${(v / 1000).toLocaleString('es-PE')} mil`));
+    }
+    [0, 3, 6, 9, 12].forEach((mes) => svg.append(el('text', { x: X(mes), y: H - m.b + 20, 'text-anchor': 'middle' }, mes === 0 ? 'Inicio' : `Mes ${mes}`)));
+    if (!activas.size) {
+      svg.append(el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', style: 'font-size:15px;fill:#1A1714' }, 'Active alguna medida para ver el retorno'));
+    } else {
+      svg.append(el('line', { x1: X(0), x2: X(12), y1: Y(r.inversion), y2: Y(r.inversion), stroke: '#C0362E', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+      svg.append(el('text', { x: X(0) + 6, y: Y(r.inversion) - 8, style: 'fill:#C0362E;font-weight:600' }, `Inversión ${soles.format(r.inversion)}`));
+      svg.append(el('polyline', { points: Array.from({ length: 13 }, (_, mes) => `${X(mes)},${Y(r.beneficio * mes)}`).join(' '), fill: 'none', stroke: '#2A7349', 'stroke-width': 3 }));
+      svg.append(el('text', { x: X(12) - 4, y: Y(r.beneficio * 12) - 10, 'text-anchor': 'end', style: 'fill:#2A7349;font-weight:600' }, `${soles.format(r.beneficio * 12)} al año`));
+      if (r.meses && r.meses <= 12) {
+        svg.append(el('circle', { cx: X(r.meses), cy: Y(r.inversion), r: 7, fill: '#2A7349', stroke: '#fff', 'stroke-width': 2 }));
+        svg.append(el('text', { x: X(r.meses), y: Y(r.inversion) + 26, 'text-anchor': 'middle', style: 'fill:#1A1714;font-weight:650;font-size:13px' }, `Se recupera en el mes ${n1.format(Math.round(r.meses * 10) / 10)}`));
+      }
+    }
+    $('grafico').replaceChildren(svg);
+    const filas = [
+      ['Proyecto de mejora', activas.size ? soles.format(PROYECTO) : '—'],
+      ['Herramientas', soles.format(r.herramientas)],
+      ['Inversión total', soles.format(r.inversion), 'total'],
+      ['Caja liberada, una sola vez', soles.format(r.caja)],
+      ['Intereses que deja de pagar', `${soles.format(r.intereses)} al mes`],
+      ['Horas de reproceso que no se pagan', `${soles.format(r.horas)} al mes`],
+      ['Beneficio mensual', `${soles.format(r.beneficio)} al mes`, 'total'],
+    ];
+    $('cuentas').replaceChildren(...filas.map(([a, b, c]) => { const d = crear('div', undefined, c || ''); d.append(crear('span', a), crear('span', b)); return d; }));
+  }
+
+  function pintarIndicadores() {
+    $('indicadores').replaceChildren(...INDICADORES.map((ind) => {
+      const caja = crear('div', undefined, 'ind');
+      const par = crear('div', undefined, 'par');
+      par.append(crear('span', `Hoy ${ind.hoy}${ind.unidad}`), crear('span', `Meta ${ind.menor ? '≤' : '≥'} ${ind.meta}${ind.unidad}`, 'meta'));
+      const pista = crear('div', undefined, 'pista');
+      const relleno = crear('i');
+      relleno.style.width = `${(ind.hoy / ind.max) * 100}%`;
+      const marca = crear('u');
+      marca.style.left = `calc(${(ind.meta / ind.max) * 100}% - 1px)`;
+      pista.append(relleno, marca);
+      caja.append(crear('b', ind.nombre), par, pista, crear('small', ind.menor ? 'Menos es mejor' : 'Más es mejor'));
+      return caja;
+    }));
+  }
+
+  function pintarTodo() {
+    const r = calcular();
+    pintarCifras(r);
+    pintarMapa(r);
+    pintarPlan();
+    pintarRetorno(r);
+    const todas = activas.size === MEDIDAS.length, ninguna = activas.size === 0;
+    $('ver-plan').setAttribute('aria-pressed', String(todas));
+    $('ver-hoy').setAttribute('aria-pressed', String(ninguna));
+  }
+  $('ver-hoy').addEventListener('click', () => { activas.clear(); pintarTodo(); });
+  $('ver-plan').addEventListener('click', () => { MEDIDAS.forEach((m) => activas.add(m.id)); pintarTodo(); });
+
+  pintarCausas();
+  pintarIndicadores();
+  pintarTodo();
+})();
+</script>
+</body>
+</html>

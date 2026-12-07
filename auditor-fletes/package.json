@@ -1,0 +1,11 @@
+{
+  "name": "auditor-fletes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Auditor de facturas de flete contra tarifario, despachos y detracciones. Demo con datos ficticios.",
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=js/lectura.js --test-coverage-include=js/auditoria.js",
+    "ejemplo": "node scripts/generar-ejemplo.js"
+  }
+}

@@ -1,0 +1,25 @@
+area,indicador,unidad,sentido,meta,resultado
+Operaciones,Entregas a tiempo,%,mayor,95,92.4
+Operaciones,Tiempo de carga por unidad,min,menor,45,41
+Operaciones,Viajes con carga de retorno,%,mayor,40,31
+Operaciones,Guías emitidas sin error,%,mayor,98,98.6
+Flota,Rendimiento de combustible,km/gal,mayor,14,13.6
+Flota,Disponibilidad de unidades,%,mayor,92,94
+Flota,Mantenimientos preventivos a tiempo,%,mayor,100,88
+Flota,Unidades con documentos vigentes,%,mayor,100,100
+Facturación y cobranza,Días de la entrega al cobro,días,menor,20,32
+Facturación y cobranza,Facturas rechazadas por el cliente,%,menor,2,9
+Facturación y cobranza,Cargos de entrega recibidos en 24 h,%,mayor,90,22
+Facturación y cobranza,Cartera vencida más de 7 días,%,menor,10,41
+Seguridad,Incidentes en ruta,incidentes,menor,1,0
+Seguridad,Conductores con capacitación vigente,%,mayor,100,96
+Seguridad,Inspecciones de preuso registradas,%,mayor,100,100
+Seguridad,Excesos de velocidad por 10 000 km,eventos,menor,2,1.4
+Clientes,Reclamos por cada 100 viajes,reclamos,menor,1.5,1.2
+Clientes,Reclamos atendidos en 48 h,%,mayor,95,97
+Clientes,Satisfacción del cliente,puntos de 5,mayor,4.5,4.4
+Clientes,Cotizaciones respondidas en el día,%,mayor,90,93
+Personas,Ausentismo,%,menor,3,2.6
+Personas,Rotación mensual,%,menor,2,1.5
+Personas,Horas de capacitación por persona,h,mayor,2,2.5
+Personas,Mejoras propuestas por el personal,propuestas,mayor,4,5

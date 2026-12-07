@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auditor de fletes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <script>if (window.self !== window.top) document.documentElement.classList.add('incrustado');</script>
+  <nav class="barra-marca" aria-label="Doragon">
+    <a href="../inicio.html">DORAGON</a>
+    <a href="../micro-apps.html">← Micro apps</a>
+  </nav>
+  <header class="cabecera">
+    <div>
+      <p class="sobretitulo">Micro app · una sola función</p>
+      <h1>Auditor de fletes</h1>
+    </div>
+    <p class="promesa">Cruza las facturas de sus transportistas contra el tarifario pactado, sus despachos y la detracción. Los archivos se procesan en este equipo y no se envían a ningún servidor.</p>
+  </header>
+
+  <main>
+    <section class="panel carga" aria-labelledby="titulo-carga">
+      <h2 id="titulo-carga"><span class="paso">1</span> Cargue sus archivos</h2>
+      <p class="ayuda">Formato CSV<span id="soporte-excel"></span>. La primera fila debe tener los nombres de columna.</p>
+
+      <div class="archivo">
+        <label for="archivo-tarifario">Tarifario pactado</label>
+        <input type="file" id="archivo-tarifario" data-tipo="tarifario" accept=".csv,.txt,.xlsx,.xls">
+        <p class="columnas">origen, destino, tipo_unidad, modalidad (VIAJE o TONELADA), tarifa</p>
+        <p class="estado" id="estado-tarifario" aria-live="polite">Sin cargar</p>
+      </div>
+      <div class="archivo">
+        <label for="archivo-facturas">Facturas de flete</label>
+        <input type="file" id="archivo-facturas" data-tipo="facturas" accept=".csv,.txt,.xlsx,.xls">
+        <p class="columnas">n_factura, fecha, ruc, transportista, n_guia, origen, destino, tipo_unidad, peso_tn, importe, igv, total, detraccion (opcional)</p>
+        <p class="estado" id="estado-facturas" aria-live="polite">Sin cargar</p>
+      </div>
+      <div class="archivo">
+        <label for="archivo-despachos">Despachos <span class="opcional">opcional</span></label>
+        <input type="file" id="archivo-despachos" data-tipo="despachos" accept=".csv,.txt,.xlsx,.xls">
+        <p class="columnas">n_guia, fecha, origen, destino, peso_tn</p>
+        <p class="estado" id="estado-despachos" aria-live="polite">Sin cargar</p>
+      </div>
+
+      <h2><span class="paso">2</span> Tolerancias</h2>
+      <div class="tolerancias">
+        <label for="tolerancia-soles">Diferencia de importe que se ignora (S/)</label>
+        <input type="number" id="tolerancia-soles" min="0" step="0.5" value="1">
+        <label for="tolerancia-peso">Diferencia de peso que se ignora (%)</label>
+        <input type="number" id="tolerancia-peso" min="0" step="0.5" value="2">
+      </div>
+
+      <div class="acciones">
+        <button type="button" id="boton-auditar" class="principal" disabled>Auditar</button>
+        <button type="button" id="boton-ejemplo">Probar con datos de ejemplo</button>
+      </div>
+      <div id="mensajes" role="alert"></div>
+    </section>
+
+    <section class="resultados" id="resultados" aria-labelledby="titulo-resultados" hidden>
+      <p class="aviso-demo" id="aviso-demo" hidden>Datos de ejemplo ficticios: ninguna empresa, RUC, guía o factura es real.</p>
+      <h2 id="titulo-resultados"><span class="paso">3</span> Resultado</h2>
+
+      <div class="cifra-principal">
+        <p class="cifra" id="cifra-reclamable"></p>
+        <p class="cifra-leyenda">por reclamar, sin IGV</p>
+        <dl class="cifras-secundarias" id="cifras-secundarias"></dl>
+      </div>
+      <ul class="notas" id="notas" aria-label="Avisos sobre los archivos"></ul>
+
+      <div class="tablas-resumen">
+        <div>
+          <h3>Por tipo de hallazgo</h3>
+          <table id="tabla-tipos"><thead><tr><th>Tipo</th><th class="num">Casos</th><th class="num">Reclamable</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div>
+          <h3>Por transportista</h3>
+          <table id="tabla-transportistas"><thead><tr><th>Transportista</th><th class="num">Líneas</th><th class="num">Facturado</th><th class="num">Hallazgos</th><th class="num">Reclamable</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+
+      <div class="detalle-cabecera">
+        <h3>Detalle de hallazgos <span id="conteo-detalle" class="conteo"></span></h3>
+        <div class="filtros">
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo"></select>
+          <label for="filtro-transportista">Transportista</label>
+          <select id="filtro-transportista"></select>
+          <button type="button" id="boton-csv">Descargar CSV</button>
+          <button type="button" id="boton-imprimir">Imprimir o guardar PDF</button>
+        </div>
+      </div>
+      <div class="tabla-desplazable">
+        <table id="tabla-hallazgos">
+          <thead><tr><th>Tipo</th><th>Factura</th><th>Fecha</th><th>Transportista</th><th>Guía</th><th>Ruta</th><th>Detalle</th><th class="num">Reclamable</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Herramienta de apoyo. No reemplaza la revisión de su contador. La detracción se calcula como 4% del total de la factura; no aplica las tablas de valor referencial del MTC.</p>
+  </footer>
+
+  <script src="vendor/xlsx.full.min.js" onerror="this.remove()"></script>
+  <script src="js/lectura.js"></script>
+  <script src="js/auditoria.js"></script>
+  <script src="js/datos-ejemplo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

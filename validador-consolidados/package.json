@@ -1,0 +1,11 @@
+{
+  "name": "validador-consolidados",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Valida consolidados logísticos en Excel: filas ocultas, autofiltros, duplicados entre quincenas y cuadre de totales. Corre en el navegador, sin red.",
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=js/lectura.js --test-coverage-include=js/validaciones.js --test-coverage-include=js/exportar.js",
+    "ejemplo": "node scripts/generar-ejemplo.js"
+  }
+}

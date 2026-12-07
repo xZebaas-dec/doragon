@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doragon Mejora Continua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Estimación en tableta: el cliente pone sus números, ve su flujo y lo que le cuesta.
+   Pensado para dueños de 45+ años, a veces con luz fuerte: letra mínima de 14 px, objetivos táctiles de 48 px,
+   sin gestos de deslizar entre pantallas y tema claro fijo. */
+:root{
+  --papel:#FAF7F1; --superficie:#FFFFFF; --tinta:#1A1714; --suave:#5E5750; --linea:#E4DED5; --linea-fuerte:#CFC7BB;
+  --bermellon:#C0362E; --bermellon-tinta:#FFFFFF; --bermellon-suave:#F8E6E3;
+  --ok:#2A7349; --ok-suave:#E3F1E8; --aviso:#8A5200; --aviso-fondo:#F6ECD9;
+  --sans:"Inter","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --titulo:clamp(1.6rem,1rem + 2.2vw,2.5rem);
+  --margen:clamp(1.25rem,4vw,3.5rem);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;background:var(--papel);color:var(--tinta);font:18px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;}
+p,h1,h2,h3,dl,dd,ul,ol{margin:0;}
+ul,ol{padding:0;list-style:none;}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;}
+:focus-visible{outline:3px solid var(--bermellon);outline-offset:3px;}
+[hidden]{display:none !important;}
+.mono{font:600 .875rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--suave);}
+.titulo{font-size:var(--titulo);font-weight:640;letter-spacing:-.03em;line-height:1.08;text-wrap:balance;}
+.titulo em{font-style:normal;color:var(--bermellon);}
+.sub{font-size:1.1rem;color:var(--suave);max-width:60ch;line-height:1.45;}
+.nota{font-size:.95rem;color:var(--suave);line-height:1.45;}
+.rotulo{font-weight:600;font-size:1rem;color:var(--suave);}
+
+/* Cabecera */
+.cabecera{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem var(--margen);border-bottom:1px solid var(--linea);}
+.marca{display:flex;align-items:baseline;gap:1rem;min-width:0;}
+.marca b{font-weight:700;letter-spacing:.14em;}
+.marca .mono{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nuevo{min-height:48px;padding:0 1rem;border:1px solid var(--linea-fuerte);background:var(--superficie);font-weight:600;font-size:.95rem;white-space:nowrap;}
+.cab-acciones{display:flex;gap:.5rem;flex:none;}
+.nuevo.armado{border-color:var(--bermellon);background:var(--bermellon);color:var(--bermellon-tinta);}
+
+/* Pie: avance y botones con destino */
+.pie{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;padding:.6rem var(--margen);border-top:1px solid var(--linea);background:var(--superficie);}
+.anterior{min-height:56px;min-width:56px;padding:0 1rem;border:1px solid var(--tinta);background:transparent;font-weight:600;font-size:1rem;}
+.anterior:disabled,.siguiente:disabled{opacity:.35;cursor:default;}
+.siguiente{min-height:56px;padding:0 1.3rem;border:1px solid var(--bermellon);background:var(--bermellon);color:var(--bermellon-tinta);font-weight:650;font-size:1.05rem;white-space:nowrap;}
+.siguiente .pre{font-weight:500;}
+.siguiente:not(:disabled):active,.anterior:not(:disabled):active{filter:brightness(.88);}
+.avance{display:grid;gap:.15rem;min-width:0;}
+.avance-texto{font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.segmentos{display:flex;gap:4px;}
+.segmentos button{flex:1;min-width:0;height:44px;border:0;padding:0;background:transparent;position:relative;}
+.segmentos button::before{content:"";position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);background:var(--linea);}
+.segmentos button[data-estado="hecho"]::before{background:var(--tinta);}
+.segmentos button[data-estado="actual"]::before{background:var(--bermellon);height:12px;}
+
+/* Pantallas: una a la vez, con desplazamiento vertical propio */
+.deck{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.pantalla{min-height:100%;padding:clamp(1rem,3vh,2.25rem) var(--margen) clamp(1.5rem,4vh,3rem);display:grid;align-content:start;gap:clamp(1rem,2.4vh,1.6rem);}
+.pantalla.centrada{align-content:center;}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.25rem,3vw,3rem);align-items:start;}
+.dos>*{min-width:0;}
+.pila{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr);align-content:start;}
+.btn{min-height:52px;padding:0 1.1rem;border:1px solid var(--tinta);background:transparent;font-weight:600;font-size:1rem;}
+.btn:active{background:var(--tinta);color:var(--papel);}
+.btn.chico{min-height:48px;font-size:.95rem;padding:0 .9rem;}
+.btn[aria-pressed="true"]{background:var(--tinta);color:var(--papel);}
+
+/* Inicio */
+.inicio .titulo{font-size:clamp(2rem,1rem + 3.6vw,3.6rem);line-height:1;letter-spacing:-.035em;max-width:16ch;}
+.procesos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem .9rem;}
+.procesos .grupo{grid-column:1/-1;margin-top:.3rem;color:var(--bermellon);}
+.modo{text-align:left;min-height:96px;padding:.9rem 1rem;border:1px solid var(--linea-fuerte);background:var(--superficie);display:grid;gap:.3rem;align-content:start;}
+.modo b{font-size:1.15rem;font-weight:640;letter-spacing:-.01em;line-height:1.2;}
+.modo span{color:var(--suave);font-size:.95rem;line-height:1.35;}
+.modo[aria-pressed="true"]{border-color:var(--bermellon);border-left-width:6px;padding-left:calc(1rem - 5px);}
+
+/* Controles */
+.controles{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;}
+.control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .8rem;align-items:baseline;padding:.5rem 0;border-top:1px solid var(--linea);}
+.control label{font-weight:600;font-size:1rem;line-height:1.25;}
+.control output{font:600 1.15rem/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--bermellon);white-space:nowrap;}
+.control input{grid-column:1/-1;width:100%;height:48px;margin:0;accent-color:var(--bermellon);}
+.control small{grid-column:1/-1;color:var(--suave);font-size:.9rem;line-height:1.35;margin-top:-.3rem;}
+.campo{display:grid;gap:.5rem;padding:.6rem 0;border-top:1px solid var(--linea);}
+.campo .cab{display:flex;justify-content:space-between;gap:.8rem;align-items:baseline;flex-wrap:wrap;}
+.campo .cab b{font-weight:600;font-size:1rem;line-height:1.25;}
+.campo .cab output{font:600 1.1rem/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--bermellon);white-space:nowrap;}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;}
+.chips button{min-height:48px;padding:0 .9rem;border:1px solid var(--linea-fuerte);background:var(--superficie);font-size:.98rem;font-weight:600;}
+.chips button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta);}
+
+/* Mapa del proceso */
+.flujo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1.6rem;counter-reset:paso;}
+.nodo{position:relative;text-align:left;min-height:112px;padding:.75rem .8rem;border:1px solid var(--linea-fuerte);background:var(--superficie);
+  display:grid;gap:.3rem;align-content:start;counter-increment:paso;}
+.nodo::before{content:counter(paso);font:600 .875rem/1 var(--mono);color:var(--suave);}
+.nodo:not(.ultimo)::after{content:"→";position:absolute;right:-1.3rem;top:50%;transform:translateY(-50%);font-size:1.15rem;color:var(--suave);}
+.nodo b{font-size:1.02rem;font-weight:640;line-height:1.2;letter-spacing:-.01em;}
+.nodo .dato{font-weight:600;font-size:.92rem;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--suave);}
+.nodo .ejemplo,.nodo .propio{font-size:.875rem;font-weight:600;}
+.nodo .ejemplo{color:var(--aviso);} .nodo .propio{color:var(--ok);}
+.nodo.fuga{border-color:var(--bermellon);background:var(--bermellon-suave);}
+.nodo.fuga .dato{color:var(--bermellon);}
+.nodo.bien{border-color:var(--ok);background:var(--ok-suave);}
+.nodo.bien .dato{color:var(--ok);}
+.nodo[aria-pressed="true"]{outline:4px solid var(--tinta);outline-offset:3px;}
+.pendientes{justify-self:start;padding:.5rem .8rem;font-weight:600;font-size:.95rem;border:1px dashed var(--aviso);color:var(--aviso);background:var(--aviso-fondo);}
+.pendientes.listo{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--ok-suave);}
+.panel-cab{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;}
+.panel-cab h3{font-size:1.35rem;font-weight:640;letter-spacing:-.02em;line-height:1.15;}
+.paso-nombre{width:100%;min-height:48px;padding:0 .8rem;border:1px solid var(--tinta);background:var(--superficie);color:var(--tinta);font:600 1.05rem/1 var(--sans);}
+.linea-tiempo{display:flex;height:40px;border:1px solid var(--linea-fuerte);background:var(--superficie);overflow:hidden;}
+.linea-tiempo i{display:block;min-width:3px;height:100%;}
+.linea-tiempo i.trabajo{background:var(--tinta);}
+.linea-tiempo i.espera{background:var(--bermellon);opacity:.55;}
+.linea-tiempo i.espera.mayor{opacity:1;}
+.claves{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;font-size:.95rem;color:var(--suave);}
+.claves i{display:inline-block;width:1rem;height:1rem;margin-right:.4rem;vertical-align:-.15rem;}
+.claves i.t{background:var(--tinta);} .claves i.e{background:var(--bermellon);opacity:.55;} .claves i.m{background:var(--bermellon);}
+.detalle{padding:.8rem 1rem;border-left:4px solid var(--bermellon);background:var(--superficie);font-size:1.08rem;line-height:1.4;}
+.detalle b{color:var(--bermellon);}
+.detalle.bien{border-left-color:var(--ok);}
+.detalle.bien b{color:var(--ok);}
+
+/* Número protagonista */
+.heroe{display:grid;gap:.3rem;padding:1rem 1.1rem;background:var(--superficie);border:1px solid var(--linea-fuerte);}
+.cifra{font:700 clamp(2.5rem,.8rem + 5vw,4.4rem)/.98 var(--sans);letter-spacing:-.045em;color:var(--bermellon);font-variant-numeric:tabular-nums;}
+.cifra.ok{color:var(--ok);}
+.cifra.apagada{font-size:clamp(1.6rem,1rem + 2vw,2.2rem);color:var(--suave);letter-spacing:-.02em;}
+.heroe-nota{font-size:1.08rem;line-height:1.4;color:var(--tinta);}
+.resumen{display:grid;gap:0;}
+.resumen div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.55rem 0;border-top:1px solid var(--linea);}
+.resumen dt{color:var(--suave);font-size:1rem;}
+.resumen .nuevo-precio{color:var(--ok);font-size:.9rem;}
+.resumen dd{font:600 1.02rem/1.4 var(--mono);font-variant-numeric:tabular-nums;text-align:right;}
+
+/* Pareto */
+.barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .8rem;padding:.55rem 0;border-top:1px solid var(--linea);}
+.barra b{font-weight:600;font-size:1rem;line-height:1.25;} .barra .v{font:600 1rem/1.4 var(--mono);font-variant-numeric:tabular-nums;}
+.barra .pista{grid-column:1/-1;height:14px;background:var(--linea);}
+.barra .pista i{display:block;height:100%;background:var(--bermellon);}
+.barra small{grid-column:1/-1;color:var(--suave);font-size:.9rem;line-height:1.35;}
+
+/* Mejoras */
+.palanca{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.5rem;align-items:center;padding:.6rem 0;border-top:1px solid var(--linea);}
+.palanca b{font-weight:600;line-height:1.25;}
+.palanca .info span{display:block;color:var(--suave);font-size:.92rem;line-height:1.35;}
+.palanca .info .sugerida{color:var(--ok);font-weight:600;}
+.palanca .info .efecto{display:inline-block;margin-top:.3rem;padding:.2rem .55rem;background:var(--ok-suave);color:var(--ok);font:600 .92rem/1.4 var(--mono);}
+.palanca .sin-app{font-size:.875rem;font-weight:600;line-height:1.3;color:var(--suave);text-align:center;max-width:8.5rem;}
+.compara{display:grid;gap:.3rem;padding:.7rem 0;border-top:1px solid var(--linea);}
+.compara h3{font-size:1rem;font-weight:600;display:flex;justify-content:space-between;gap:1rem;}
+.compara h3 span{font:600 1rem/1.4 var(--mono);color:var(--ok);}
+.compara .linea{display:grid;grid-template-columns:5.5rem minmax(0,1fr) 7.5rem;gap:.7rem;align-items:center;font-size:.95rem;color:var(--suave);}
+.compara .pista{height:16px;background:var(--linea);}
+.compara .pista i{display:block;height:100%;background:var(--tinta);opacity:.55;}
+.compara .linea.futuro .pista i{background:var(--ok);opacity:1;}
+.compara .v{font:600 .98rem/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--tinta);text-align:right;}
+.supuestos{border-top:1px solid var(--linea);}
+.supuestos summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer;}
+
+/* Herramientas */
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;}
+.app{text-align:left;min-height:96px;padding:.75rem .8rem;border:1px solid var(--linea-fuerte);background:var(--superficie);display:grid;gap:.3rem;align-content:start;}
+.app b{font-size:1rem;font-weight:640;line-height:1.2;letter-spacing:-.01em;}
+.app span{font-size:.875rem;font-weight:600;color:var(--suave);}
+.app.sirve{border-color:var(--ok);background:var(--ok-suave);}
+.app.sirve span{color:var(--ok);}
+.app[aria-pressed="true"]{outline:4px solid var(--tinta);outline-offset:2px;}
+.app-detalle{display:grid;gap:0;}
+.app-detalle h3{font-size:1.5rem;font-weight:640;letter-spacing:-.02em;line-height:1.15;margin-bottom:.5rem;}
+.app-detalle div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:.8rem;padding:.55rem 0;border-top:1px solid var(--linea);}
+.app-detalle dt{font-weight:600;font-size:.95rem;color:var(--suave);}
+.app-detalle dd{line-height:1.4;}
+
+/* Consultoría */
+.servicios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;}
+.servicio{text-align:left;min-height:132px;padding:.9rem 1rem;border:1px solid var(--linea-fuerte);background:var(--superficie);display:grid;gap:.35rem;align-content:start;}
+.servicio b{font-size:1.15rem;font-weight:640;line-height:1.2;letter-spacing:-.01em;}
+.servicio span{color:var(--suave);font-size:.95rem;line-height:1.35;}
+.servicio .p{font:600 .95rem/1.3 var(--mono);color:var(--bermellon);}
+.servicio .nuevo-precio{color:var(--ok);font-weight:600;font-size:.92rem;}
+.descuento{justify-self:start;padding:.55rem .9rem;border:1px solid var(--ok);background:var(--ok-suave);color:var(--ok);font-weight:650;font-size:1rem;}
+.servicio .interes{color:var(--ok);font-weight:600;font-size:.92rem;}
+.servicio[aria-pressed="true"]{border-color:var(--bermellon);border-left-width:6px;padding-left:calc(1rem - 5px);}
+.servicio-titulo{font-size:1.5rem;font-weight:640;letter-spacing:-.02em;line-height:1.15;}
+.senales{display:grid;gap:.25rem;}
+.senales li{position:relative;padding-left:1.1rem;line-height:1.4;}
+.senales li::before{content:"•";position:absolute;left:0;color:var(--bermellon);font-weight:700;}
+
+/* Pruebas reales */
+.grafico{display:grid;gap:.15rem;}
+.columna{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) auto;gap:.8rem;align-items:center;min-height:52px;padding:0 .4rem;border:0;background:transparent;text-align:left;width:100%;}
+.columna .n{font-size:.95rem;line-height:1.2;}
+.columna .pista{height:22px;background:var(--linea);}
+.columna .pista i{display:block;height:100%;background:var(--tinta);opacity:.55;}
+.columna[aria-pressed="true"]{background:var(--superficie);}
+.columna[aria-pressed="true"] .pista i{background:var(--bermellon);opacity:1;}
+.columna .v{font:600 1rem/1 var(--mono);font-variant-numeric:tabular-nums;}
+.total{display:flex;justify-content:space-between;gap:1rem;padding:.6rem .4rem 0;border-top:2px solid var(--tinta);font-weight:600;}
+.total .v{font-family:var(--mono);color:var(--bermellon);white-space:nowrap;}
+
+/* Cierre */
+.qr{width:min(30vh,220px);aspect-ratio:1;max-width:100%;padding:12px;background:#fff;border:1px solid var(--linea-fuerte);}
+.qr svg{display:block;width:100%;height:100%;}
+.telefono{font:600 clamp(1.5rem,1rem + 2vw,2.2rem)/1 var(--mono);letter-spacing:-.02em;user-select:all;}
+.oferta{display:grid;gap:0;}
+.oferta div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;padding:.45rem 0;border-top:1px solid var(--linea);}
+.oferta b{font-weight:600;} .oferta .p{font:600 1rem/1.4 var(--mono);white-space:nowrap;} .oferta span:not(.p){grid-column:1/-1;color:var(--suave);font-size:.95rem;line-height:1.35;}
+
+/* Aviso de inactividad */
+.reposo{position:fixed;left:50%;top:1rem;transform:translateX(-50%);z-index:10;width:min(92vw,40rem);display:flex;align-items:center;gap:1rem;
+  padding:1rem 1.1rem;background:var(--tinta);color:var(--papel);box-shadow:0 10px 30px rgba(0,0,0,.25);}
+.reposo p{flex:1;font-size:1.05rem;line-height:1.4;}
+.reposo button{min-height:52px;padding:0 1.1rem;border:0;background:var(--papel);color:var(--tinta);font-weight:650;white-space:nowrap;}
+
+@media (max-width:900px){
+  .dos{grid-template-columns:minmax(0,1fr);}
+  .flujo{grid-auto-flow:row;gap:1.4rem;}
+  .nodo{min-height:0;}
+  .nodo:not(.ultimo)::after{content:"↓";right:auto;left:1rem;top:auto;bottom:-1.35rem;transform:none;}
+  .procesos,.apps{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .compara .linea{grid-template-columns:4.5rem minmax(0,1fr) 6.5rem;}
+}
+/* Tableta en vertical: el mapa sigue leyéndose de izquierda a derecha. */
+@media (min-width:701px) and (max-width:900px){
+  #pasos.flujo,#etapas.flujo{grid-auto-flow:column;gap:1.1rem;}
+  #pasos .nodo,#etapas .nodo{min-height:128px;padding:.6rem .55rem;}
+  #pasos .nodo b,#etapas .nodo b{font-size:.95rem;}
+  #pasos .nodo:not(.ultimo)::after,#etapas .nodo:not(.ultimo)::after{content:"→";right:-.95rem;left:auto;top:50%;bottom:auto;transform:translateY(-50%);}
+}
+@media (max-width:700px){
+  body{font-size:16px;}
+  .procesos,.apps,.servicios{grid-template-columns:minmax(0,1fr);}
+  .columna{grid-template-columns:minmax(0,1fr) auto;} .columna .pista{grid-column:1/-1;grid-row:2;}
+  .marca .mono{display:none;}
+  .nuevo{padding:0 .7rem;}
+  .siguiente .pre,.siguiente .nom,.anterior .txt{display:none;}
+  .pie{gap:.6rem;}
+}
+@media (max-width:560px){ .palanca{grid-template-columns:minmax(0,1fr) auto;} .palanca .info{grid-column:1/-1;} }
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="marca"><b>DORAGON</b><span class="mono">Mejora continua · automatización · micro apps</span></div>
+  <div class="cab-acciones">
+    <button type="button" class="nuevo" id="ir-servicios">Servicios</button>
+    <button type="button" class="nuevo" id="nuevo">Nuevo cliente</button>
+  </div>
+</header>
+
+<div class="reposo" id="reposo" role="status" aria-live="assertive" hidden>
+  <p id="reposo-texto"></p>
+  <button type="button" id="reposo-seguir">Sigo aquí</button>
+</div>
+
+<main class="deck" id="deck" tabindex="-1" aria-label="Estimación de un proceso">
+
+  <section class="pantalla inicio centrada" id="inicio" aria-labelledby="t-inicio">
+    <p class="mono">Estimación rápida de un proceso · 5 minutos</p>
+    <h1 class="titulo" id="t-inicio">Elija un proceso <em>suyo.</em> Lo estimamos juntos.</h1>
+    <p class="sub">Usted pone los tiempos de su empresa; los que vienen cargados son solo de ejemplo. Nada se guarda ni se envía, y si nadie toca la tableta durante 15 minutos, se borra sola.</p>
+    <div class="procesos" id="procesos"></div>
+  </section>
+
+  <section class="pantalla" id="mapa" aria-labelledby="t-mapa" hidden>
+    <div><p class="mono">1 · Su proceso, paso a paso</p>
+      <h2 class="titulo" id="t-mapa">Toque cada paso y ponga sus tiempos</h2></div>
+    <div class="flujo" id="pasos"></div>
+    <p class="pendientes" id="pendientes" aria-live="polite"></p>
+    <div class="dos">
+      <div class="pila" id="panel-paso"></div>
+      <div class="pila">
+        <p class="rotulo">Una vuelta completa del proceso, a escala</p>
+        <div class="linea-tiempo" id="linea-tiempo" role="img" aria-label="Proporción entre trabajo y espera"></div>
+        <p class="claves"><span><i class="t"></i>Alguien trabajando</span><span><i class="e"></i>Esperando</span><span><i class="m"></i>La espera más larga</span></p>
+        <p class="detalle" id="rotulo-espera"></p>
+        <p class="detalle" id="lectura-mapa" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="analisis" aria-labelledby="t-analisis" hidden>
+    <div><p class="mono">2 · Cuánto le cuesta</p>
+      <h2 class="titulo" id="t-analisis">Lo que dicen sus propios números</h2></div>
+    <div class="dos">
+      <div class="pila">
+        <div class="heroe" id="heroe-analisis"></div>
+        <dl class="resumen" id="kpis"></dl>
+        <p class="nota">«Se puede automatizar» cuenta solo los pasos que tienen herramienta. Manejar o ejecutar un servicio no entra.</p>
+        <div class="controles" id="globales"></div>
+      </div>
+      <div class="pila">
+        <p class="rotulo">Dónde se pierde el tiempo, de mayor a menor</p>
+        <div id="pareto"></div>
+        <p class="detalle" id="lectura-pareto"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="mejoras" aria-labelledby="t-mejoras" hidden>
+    <div><p class="mono">3 · Qué mejorar</p>
+      <h2 class="titulo" id="t-mejoras">Active una mejora y vea el efecto al instante</h2></div>
+    <div class="dos">
+      <div class="pila">
+        <p class="rotulo">Qué haría en cada paso</p>
+        <div id="palancas"></div>
+      </div>
+      <div class="pila">
+        <div class="heroe" id="heroe-mejoras" aria-live="polite"></div>
+        <div id="comparacion"></div>
+        <details class="supuestos">
+          <summary>Ajustar los supuestos de la simulación</summary>
+          <div class="controles" id="supuestos"></div>
+        </details>
+        <p class="nota">Es una simulación con sus tiempos y estos supuestos, no una promesa. El diagnóstico los reemplaza por mediciones en su operación.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="apps-clasicas" aria-labelledby="t-apps" hidden>
+    <div><p class="mono">4 · Herramientas</p>
+      <h2 class="titulo" id="t-apps">Nueve herramientas que sirven en casi cualquier empresa</h2></div>
+    <div class="dos">
+      <div class="apps" id="apps"></div>
+      <div class="pila">
+        <dl class="app-detalle" id="app-detalle"></dl>
+        <p class="nota">Cada una hace una sola cosa, trabaja sobre los Excel que usted ya tiene y se entrega en 2 semanas o menos. Un flujo simple va de S/ 400 a S/ 900; una herramienta de operación, de S/ 2,500 a S/ 5,000. Clientes nuevos: 20 % de descuento adicional.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="consultoria" aria-labelledby="t-consultoria" hidden>
+    <div><p class="mono">5 · Consultoría</p>
+      <h2 class="titulo" id="t-consultoria">Cuatro formas de trabajar juntos</h2></div>
+    <p class="descuento">Clientes nuevos: 20 % de descuento adicional sobre estos precios.</p>
+    <div class="dos">
+      <div class="pila">
+        <p class="rotulo">Toque un servicio para ver qué incluye</p>
+        <div class="servicios" id="servicios"></div>
+        <p class="nota">Precios referenciales según alcance. El alcance exacto se define después del diagnóstico. Recibo por Honorarios Electrónico, sin IGV.</p>
+      </div>
+      <div class="pila" id="servicio-detalle" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="metodo" aria-labelledby="t-metodo" hidden>
+    <div><p class="mono">6 · Cómo se hace de verdad</p>
+      <h2 class="titulo" id="t-metodo">Toque cada etapa para ver qué recibe</h2></div>
+    <div class="flujo" id="etapas"></div>
+    <p class="detalle bien" id="lectura-metodo" aria-live="polite"></p>
+  </section>
+
+  <section class="pantalla" id="casos" aria-labelledby="t-casos" hidden>
+    <div><p class="mono">7 · Pruebas reales</p>
+      <h2 class="titulo" id="t-casos">Esto sí pasó. Los nombres se omiten por confidencialidad.</h2></div>
+    <div class="dos">
+      <div class="pila">
+        <p class="rotulo">Caso 1 · Operador logístico nacional · toque cada barra</p>
+        <div class="grafico" id="g-filas"></div>
+        <div class="total"><span>Filas ocultas detectadas y tratadas</span><span class="v">239,649</span></div>
+        <p class="detalle" id="g-detalle" aria-live="polite">Tres meses de facturación en 176 archivos Excel de más de 15 clientes. Se consolidaron en una sola base con reglas documentadas por cliente, sin pérdida de datos.</p>
+      </div>
+      <div class="pila">
+        <p class="rotulo">Caso 2 · Mantenimiento de pistas en aeropuertos regionales</p>
+        <div class="grafico" id="g-valor"></div>
+        <div class="total"><span>Verificado contra documentos fuente, antes de IGV</span><span class="v">US$ 180,903</span></div>
+        <p class="nota">Expedientes de 168 a 223 páginas en tres regiones, convertidos en un libro de control de 8 hojas con observaciones documentadas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="cierre" aria-labelledby="t-cierre" hidden>
+    <div><p class="mono">8 · Siguiente paso</p>
+      <h2 class="titulo" id="t-cierre">Lo de hoy fue una simulación. El diagnóstico lo mide.</h2></div>
+    <div class="dos" style="align-items:center">
+      <div class="pila">
+        <dl class="resumen" id="r-resumen"></dl>
+        <div class="oferta">
+          <div><b>Primer paso: diagnóstico operativo</b><span class="p">S/ 2,000 – 4,000</span><span>3 a 4 semanas. Procesos medidos, brechas y oportunidades priorizadas. Cliente nuevo: S/ 1,600 – 3,200.</span></div>
+        </div>
+        <dl class="resumen" id="r-servicios" aria-label="Servicios de consultoría"></dl>
+        <p class="descuento">Clientes nuevos: 20 % de descuento adicional.</p>
+        <p class="nota">Precios referenciales según alcance. Recibo por Honorarios Electrónico, sin IGV.</p>
+      </div>
+      <div class="pila" style="justify-items:center;text-align:center">
+        <div class="qr" id="qr" role="img" aria-label="Código QR que abre WhatsApp con el número 980 443 485"></div>
+        <p class="sub" style="font-size:1rem">Escanee con su celular. El mensaje ya lleva el resultado de su proceso.</p>
+        <p class="telefono">980 443 485</p>
+        <p class="mono">Claudio Sebastián López · ingeniero industrial</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="pie" aria-label="Avance">
+  <button type="button" class="anterior" id="anterior" aria-label="Pantalla anterior">← <span class="txt">Anterior</span></button>
+  <div class="avance">
+    <p class="avance-texto" id="avance-texto"></p>
+    <div class="segmentos" id="segmentos"></div>
+  </div>
+  <button type="button" class="siguiente" id="siguiente"></button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', maximumFractionDigits: 0 });
+  const n1 = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
+  const miles = new Intl.NumberFormat('es-PE');
+  const crear = (etiqueta, texto, clase) => {
+    const nodo = document.createElement(etiqueta);
+    if (texto !== undefined) nodo.textContent = String(texto);
+    if (clase) nodo.className = clase;
+    return nodo;
+  };
+  /** Arma una frase con partes en negrita: frase('De ', ['3 días'], ' en total'). */
+  const frase = (...partes) => partes.map((p) => (Array.isArray(p) ? crear('b', p[0]) : document.createTextNode(p)));
+  const HORAS_POR_DIA = 24;
+  function duracion(horas) {
+    if (horas < 1) return `${Math.round(horas * 60)} min`;
+    if (horas < HORAS_POR_DIA) return `${n1.format(horas)} h`;
+    const dias = n1.format(horas / HORAS_POR_DIA);
+    return `${dias} ${dias === '1' ? 'día' : 'días'}`;
+  }
+  const minutos = (m) => (m >= 60 ? duracion(m / 60) : `${m} min`);
+  /** «99 de 100» como tope: redondear a 100 haría creer que nadie trabaja nunca. */
+  const deCien = (porcentaje) => Math.min(99, Math.round(porcentaje));
+
+  /* ── Procesos de partida: [paso, minutos de trabajo, horas de espera, veces de 100 que se rehace, micro app] ──
+     Todos los valores coinciden con una opción de los botones, para que siempre haya una marcada. */
+  const PROCESOS = Object.freeze({
+    despacho: { grupo: 'Transporte y logística', nombre: 'Despachar una carga', nota: 'De la orden de servicio al cargo de entrega.', veces: 120,
+      pasos: [['Recibir la orden de servicio', 5, 1, 5, 'formulario'], ['Asignar unidad y conductor', 15, 4, 10, 'vencimientos'], ['Cargar y emitir la guía', 30, 4, 10, null], ['Trasladar y entregar', 240, 4, 5, null], ['Recibir el cargo de entrega', 10, 60, 20, 'formulario']] },
+    liquidacion: { grupo: 'Transporte y logística', nombre: 'Liquidar un viaje', nota: 'De los vouchers al pago del conductor.', veces: 120,
+      pasos: [['Reunir vouchers de combustible y peajes', 15, 60, 20, 'formulario'], ['Calcular flete y viáticos', 30, 12, 10, 'liquidador'], ['Cruzar con la guía y el tarifario', 15, 12, 10, 'auditor'], ['Aprobar la liquidación', 5, 24, 5, 'aprobaciones'], ['Pagar al conductor', 10, 24, 5, null]] },
+    flete: { grupo: 'Transporte y logística', nombre: 'Facturar y cobrar un flete', nota: 'De la entrega al dinero en cuenta.', veces: 80, cobro: true, monto: 1500,
+      pasos: [['Reunir guías y cargos de entrega', 30, 60, 20, 'consolidado'], ['Emitir la factura', 10, 4, 10, null], ['Enviarla al cliente', 5, 12, 5, 'reporte'], ['Seguir el cobro y la detracción', 15, 336, 10, 'cobranzas'], ['Conciliar el pago', 10, 24, 10, 'consolidado']] },
+    orden: { grupo: 'Servicios generales', nombre: 'Atender una orden de servicio', nota: 'De la solicitud a la conformidad del cliente.', veces: 60,
+      pasos: [['Recibir la solicitud', 5, 4, 5, 'formulario'], ['Cotizar', 30, 24, 20, 'cotizador'], ['Programar al técnico', 10, 12, 10, 'aprobaciones'], ['Ejecutar el servicio', 120, 4, 10, null], ['Informe y conformidad', 30, 60, 20, 'formulario']] },
+    cobro: { grupo: 'Servicios generales', nombre: 'Facturar y cobrar un servicio', nota: 'De la conformidad al dinero en cuenta.', veces: 60, cobro: true, monto: 1200,
+      pasos: [['Reunir conformidades', 15, 60, 20, 'consolidado'], ['Emitir el comprobante', 10, 4, 10, null], ['Enviarlo al cliente', 5, 12, 5, 'reporte'], ['Seguir el cobro', 15, 336, 10, 'cobranzas'], ['Conciliar el pago', 10, 24, 10, 'consolidado']] },
+    compra: { grupo: 'Servicios generales', nombre: 'Comprar materiales e insumos', nota: 'De la necesidad al material recibido.', veces: 30,
+      pasos: [['Detectar la necesidad', 10, 24, 5, 'reporte'], ['Pedir cotizaciones', 30, 60, 10, null], ['Aprobar la compra', 5, 24, 5, 'aprobaciones'], ['Emitir la orden', 10, 4, 10, null], ['Recibir y verificar', 15, 12, 10, 'auditor']] },
+  });
+
+  /* ── Opciones en botones: el dueño piensa en «medio día» o «a veces», no en valores exactos ── */
+  const TRABAJOS = Object.freeze([['5 min', 5], ['10 min', 10], ['15 min', 15], ['30 min', 30], ['1 h', 60], ['2 h', 120], ['4 h', 240]]);
+  const ESPERAS = Object.freeze([['Casi nada', 1], ['Unas horas', 4], ['Medio día', 12], ['1 día', 24], ['2–3 días', 60], ['1 semana', 168], ['2 semanas', 336], ['1 mes o más', 720]]);
+  const REPROCESOS = Object.freeze([['Casi nunca', 2], ['A veces', 5], ['Seguido', 10], ['Muy seguido', 20], ['Casi siempre', 40]]);
+
+  /* ── Micro apps clásicas: sirven en casi cualquier empresa ── */
+  const APPS = Object.freeze({
+    cotizador: { nombre: 'Cotizador con RUC y PDF', estado: 'Ya construida', hace: 'Completa la razón social con el RUC y saca la cotización en PDF con su marca, en un minuto.', entra: 'Su lista de precios', sale: 'Cotización en PDF, numerada' },
+    auditor: { nombre: 'Auditor de facturas', estado: 'Ya construida', hace: 'Cruza cada factura contra el tarifario, las guías y la detracción, y lista las diferencias por proveedor.', entra: 'Tarifario, facturas y despachos en Excel', sale: 'Lista de diferencias para reclamar' },
+    consolidado: { nombre: 'Consolidador de Excel', estado: 'Aplicada en un caso real', hace: 'Une archivos de formatos distintos en una sola base y revisa que no se pierdan ni se dupliquen filas.', entra: 'Sus Excel tal como están', sale: 'Una base única con control de calidad' },
+    liquidador: { nombre: 'Liquidador de viajes', estado: 'Se construye a medida', hace: 'Calcula flete, combustible, peajes y viáticos de cada viaje y deja el saldo del conductor.', entra: 'Guía, vouchers y tarifa', sale: 'Liquidación por viaje y por conductor' },
+    cobranzas: { nombre: 'Tablero de cobranzas', estado: 'Se construye a medida', hace: 'Muestra quién debe, cuánto y desde cuándo, y deja listo el recordatorio por WhatsApp.', entra: 'Su registro de facturas', sale: 'Cartera vencida ordenada y mensajes listos' },
+    vencimientos: { nombre: 'Control de vencimientos', estado: 'Se construye a medida', hace: 'Avisa antes de que venzan SOAT, revisiones técnicas, licencias, contratos y obligaciones con SUNAT.', entra: 'Una lista de fechas', sale: 'Avisos con días de anticipación' },
+    formulario: { nombre: 'Formulario de campo', estado: 'Se construye a medida', hace: 'El conductor o el técnico registra desde el celular, con foto y hora, y el dato cae directo en su hoja.', entra: 'Lo que hoy se apunta en papel', sale: 'Registros ordenados, con evidencia' },
+    aprobaciones: { nombre: 'Aprobaciones por celular', estado: 'Se construye a medida', hace: 'El pedido de aprobación llega al celular de quien decide y queda registro de quién aprobó y cuándo.', entra: 'Una solicitud', sale: 'Aprobación registrada, sin esperar a que esté en oficina' },
+    reporte: { nombre: 'Reporte automático', estado: 'Se construye a medida', hace: 'Arma solo los indicadores de la semana y los envía, sin que nadie junte archivos.', entra: 'Sus hojas de operación', sale: 'Resumen semanal en su correo o WhatsApp' },
+  });
+
+  /* ── Servicios de consultoría ── */
+  const SERVICIOS = Object.freeze({
+    mejora: { nombre: 'Proyectos de mejora', corto: 'Rediseñar un proceso que hoy se demora o falla.', desde: 3000, hasta: 7000,
+      senales: ['El mismo trámite siempre se atrasa en el mismo punto.', 'Hay pasos que dependen de una sola persona.', 'Se rehace trabajo por errores o datos incompletos.'],
+      hace: 'Medimos el proceso actual, ordenamos las causas por impacto y rediseñamos el flujo con su equipo: responsables, reglas y tiempos.',
+      recibe: 'Mapa actual y propuesto, plan de acción con el costo y el retorno de cada medida, y el procedimiento escrito.', plazo: '4 a 8 semanas' },
+    automatizacion: { nombre: 'Automatizaciones', corto: 'Que una tarea repetitiva deje de hacerse a mano.', desde: 400, hasta: 5000,
+      senales: ['Alguien copia datos de un Excel a otro todos los días.', 'Los reportes se arman a mano cada semana.', 'Se apunta en papel y luego se vuelve a escribir.'],
+      hace: 'Construimos la herramienta sobre lo que ya usa (Excel, Google, correo, WhatsApp) y la dejamos funcionando con su equipo.',
+      recibe: 'La herramienta funcionando, un manual corto y la capacitación a quien la usa.', plazo: '1 a 4 semanas por flujo' },
+    continua: { nombre: 'Mejora continua', corto: 'Acompañamiento mensual para que lo mejorado no se pierda.', desde: 1500, hasta: 3000, sufijo: ' al mes',
+      senales: ['Ya se mejoró algo antes y con el tiempo volvió a lo de siempre.', 'No hay indicadores que se revisen cada semana.', 'Las reuniones terminan sin responsables ni fechas.'],
+      hace: 'Un tablero con pocos indicadores, una reunión mensual de revisión y un ciclo de mejora por mes: planificar, hacer, verificar y ajustar.',
+      recibe: 'Tablero actualizado, acta con acuerdos y responsables, y una mejora implementada cada mes.', plazo: 'Mensual, desde 3 meses' },
+    auditoria: { nombre: 'Auditoría interna', corto: 'Verificar que lo registrado, facturado y pagado cuadre con los documentos.', desde: 2500, hasta: 6000,
+      senales: ['La facturación se arma desde muchos archivos de Excel.', 'Hay diferencias con clientes o proveedores que nadie explica.', 'Se prepara una auditoría externa o una certificación.'],
+      hace: 'Cruzamos los registros contra los documentos fuente (guías, contratos, tarifas, expedientes) y documentamos cada observación con su monto. Así se trabajaron los dos casos de «Pruebas reales».',
+      recibe: 'Informe de hallazgos con evidencia, monto observado y recomendaciones priorizadas.', plazo: '2 a 4 semanas' },
+  });
+
+  const DESCUENTO_NUEVO = 0.2;
+  const precio = (servicio, factor = 1) => `S/ ${miles.format(Math.round(servicio.desde * factor))} – ${miles.format(Math.round(servicio.hasta * factor))}${servicio.sufijo || ''}`;
+  const precioNuevo = (servicio) => precio(servicio, 1 - DESCUENTO_NUEVO);
+
+  const crearPasos = (clave) => Object.freeze(PROCESOS[clave].pasos.map(([nombre, trabajo, espera, retrabajo, app]) =>
+    Object.freeze({ nombre, trabajo, espera, retrabajo, app, automatizar: false, sinEspera: false, revisado: false })));
+  const estadoInicial = () => Object.freeze({ proceso: 'despacho', pasos: crearPasos('despacho'), sel: 0, app: null,
+    veces: PROCESOS.despacho.veces, monto: PROCESOS.despacho.monto || 0, costoHora: 15, supAuto: 70, supEspera: 50, verServicio: 'mejora', servicio: null });
+  let estado = estadoInicial();
+  const actualizar = (cambios) => { estado = Object.freeze({ ...estado, ...cambios }); };
+  const cambiarPaso = (indice, cambios) => actualizar({ pasos: Object.freeze(estado.pasos.map((p, i) => (i === indice ? Object.freeze({ ...p, ...cambios }) : p))) });
+
+  /** Tiempos de una vuelta del proceso. Con `futuro` aplica las mejoras activadas y los supuestos. */
+  function calcular(futuro) {
+    const detalle = estado.pasos.map((paso) => {
+      // Solo se automatiza un paso que tiene herramienta: manejar o ejecutar un servicio no se automatiza.
+      const factorTrabajo = futuro && paso.automatizar && paso.app ? 1 - estado.supAuto / 100 : 1;
+      const factorEspera = futuro && paso.sinEspera ? 1 - estado.supEspera / 100 : 1;
+      const trabajoH = (paso.trabajo / 60) * factorTrabajo;
+      const reprocesoH = (trabajoH * paso.retrabajo) / 100;
+      const esperaH = paso.espera * factorEspera;
+      return { nombre: paso.nombre, trabajoH, reprocesoH, esperaH, manoH: trabajoH + reprocesoH, perdidoH: esperaH + reprocesoH, automatizable: Boolean(paso.app) };
+    });
+    const suma = (clave) => detalle.reduce((total, d) => total + d[clave], 0);
+    const manoDeObraH = suma('manoH');
+    const esperaH = suma('esperaH');
+    const total = manoDeObraH + esperaH;
+    const horasMes = manoDeObraH * estado.veces;
+    const atacableH = detalle.filter((d) => d.automatizable).reduce((acum, d) => acum + d.manoH, 0);
+    const cobro = Boolean(PROCESOS[estado.proceso].cobro);
+    // Dinero detenido en promedio = lo que se factura al mes × días que dura el ciclo / 30.
+    const detenido = cobro ? (estado.veces * estado.monto * (total / HORAS_POR_DIA)) / 30 : 0;
+    return { detalle, manoDeObraH, esperaH, total, parado: total > 0 ? (esperaH / total) * 100 : 0,
+      horasMes, costoMes: horasMes * estado.costoHora, costoAtacableMes: atacableH * estado.veces * estado.costoHora, cobro, detenido };
+  }
+
+  function deslizador({ id, texto, min, max, paso, valor, formato, nota, alCambiar }) {
+    const caja = crear('div', undefined, 'control');
+    const etiqueta = crear('label', texto);
+    etiqueta.htmlFor = id;
+    const salida = crear('output', formato(valor));
+    salida.htmlFor = id;
+    const entrada = document.createElement('input');
+    Object.assign(entrada, { type: 'range', id, min, max, step: paso });
+    entrada.value = valor;
+    entrada.addEventListener('input', () => { const v = Number(entrada.value); salida.textContent = formato(v); alCambiar(v); });
+    caja.append(etiqueta, salida, entrada);
+    if (nota) caja.append(crear('small', nota));
+    return caja;
+  }
+
+  function campoChips({ titulo, opciones, valor, formato, alElegir }) {
+    const campo = crear('div', undefined, 'campo');
+    const cabecera = crear('div', undefined, 'cab');
+    const salida = crear('output', formato(valor));
+    cabecera.append(crear('b', titulo), salida);
+    const grupo = crear('div', undefined, 'chips');
+    grupo.setAttribute('role', 'group');
+    grupo.setAttribute('aria-label', titulo);
+    const botones = opciones.map(([texto, v]) => {
+      const boton = crear('button', texto);
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(v === valor));
+      boton.addEventListener('click', () => {
+        botones.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === boton)));
+        salida.textContent = formato(v);
+        alElegir(v);
+      });
+      return boton;
+    });
+    grupo.append(...botones);
+    campo.append(cabecera, grupo);
+    return campo;
+  }
+
+  /* ── Navegación: una pantalla a la vez, solo con botones (deslizar choca con los controles) ── */
+  const deck = $('deck');
+  const pantallas = [...deck.querySelectorAll('.pantalla')];
+  const ROTULOS = { inicio: 'Inicio', mapa: 'Su proceso', analisis: 'Cuánto le cuesta', mejoras: 'Qué mejorar', 'apps-clasicas': 'Herramientas', consultoria: 'Consultoría', metodo: 'Método', casos: 'Pruebas reales', cierre: 'Siguiente paso' };
+  let actual = 0;
+  const segmentos = pantallas.map((pantalla, indice) => {
+    const boton = crear('button');
+    boton.type = 'button';
+    boton.setAttribute('aria-label', `Ir a ${ROTULOS[pantalla.id]}`);
+    boton.addEventListener('click', () => irA(indice));
+    $('segmentos').append(boton);
+    return boton;
+  });
+  function irA(indice) {
+    const destino = Math.max(0, Math.min(pantallas.length - 1, indice));
+    pantallas.forEach((pantalla, i) => { pantalla.hidden = i !== destino; });
+    actual = destino;
+    deck.scrollTop = 0;
+    segmentos.forEach((boton, i) => {
+      boton.dataset.estado = i < destino ? 'hecho' : i === destino ? 'actual' : 'pendiente';
+      boton.setAttribute('aria-current', String(i === destino));
+    });
+    $('avance-texto').textContent = `${destino + 1} de ${pantallas.length} · ${ROTULOS[pantallas[destino].id]}`;
+    $('anterior').disabled = destino === 0;
+    const siguiente = $('siguiente');
+    const ultimo = destino === pantallas.length - 1;
+    siguiente.disabled = ultimo;
+    if (ultimo) siguiente.replaceChildren(document.createTextNode('Fin'));
+    else siguiente.replaceChildren(crear('span', 'Siguiente: ', 'pre'), crear('span', ROTULOS[pantallas[destino + 1].id], 'nom'), document.createTextNode(' →'));
+    siguiente.setAttribute('aria-label', ultimo ? 'Última pantalla' : `Siguiente: ${ROTULOS[pantallas[destino + 1].id]}`);
+    try { history.replaceState(null, '', '#' + pantallas[destino].id); } catch (error) { /* el visor puede impedirlo; la página sigue igual */ }
+  }
+  $('anterior').addEventListener('click', () => irA(actual - 1));
+  $('ir-servicios').addEventListener('click', () => irA(pantallas.findIndex((p) => p.id === 'consultoria')));
+  $('siguiente').addEventListener('click', () => irA(actual + 1));
+  document.addEventListener('keydown', (evento) => {
+    if (evento.target.matches('input, summary')) return;
+    if (evento.key === 'ArrowRight') irA(actual + 1);
+    if (evento.key === 'ArrowLeft') irA(actual - 1);
+  });
+  function irAlHash() {
+    const indice = pantallas.findIndex((p) => '#' + p.id === location.hash);
+    irA(indice === -1 ? 0 : indice);
+  }
+  window.addEventListener('hashchange', irAlHash);
+
+  /* ── 0 · Elegir proceso ── */
+  function pintarProcesos() {
+    const grupos = [...new Set(Object.values(PROCESOS).map((p) => p.grupo))];
+    const nodos = grupos.flatMap((grupo) => [
+      crear('p', grupo, 'mono grupo'),
+      ...Object.entries(PROCESOS).filter(([, proceso]) => proceso.grupo === grupo).map(([clave, proceso]) => {
+        const boton = crear('button', undefined, 'modo');
+        boton.type = 'button';
+        boton.setAttribute('aria-pressed', String(clave === estado.proceso));
+        boton.append(crear('b', proceso.nombre), crear('span', proceso.nota));
+        boton.addEventListener('click', () => {
+          // Volver a tocar el mismo proceso no borra lo ingresado; para eso está «Nuevo cliente».
+          if (clave !== estado.proceso) {
+            actualizar({ proceso: clave, pasos: crearPasos(clave), sel: 0, app: null, veces: proceso.veces, monto: proceso.monto || 0 });
+            pintarPanel();
+            pintarGlobales();
+            pintarTodo();
+          }
+          pintarProcesos();
+          irA(1);
+        });
+        return boton;
+      }),
+    ]);
+    $('procesos').replaceChildren(...nodos);
+  }
+
+  /* ── 1 · Mapa ── */
+  function pintarPasos(hoy) {
+    const peor = hoy.detalle.reduce((mayor, d, i) => (d.perdidoH > hoy.detalle[mayor].perdidoH ? i : mayor), 0);
+    $('pasos').replaceChildren(...estado.pasos.map((paso, indice) => {
+      const clases = ['nodo', indice === peor ? 'fuga' : '', indice === estado.pasos.length - 1 ? 'ultimo' : ''].filter(Boolean).join(' ');
+      const boton = crear('button', undefined, clases);
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(indice === estado.sel));
+      boton.append(crear('b', paso.nombre), crear('span', `${minutos(paso.trabajo)} de trabajo`, 'dato'), crear('span', `${duracion(paso.espera)} de espera`, 'dato'),
+        paso.revisado ? crear('span', '✓ Dato suyo', 'propio') : crear('span', 'Valor de ejemplo', 'ejemplo'));
+      boton.addEventListener('click', () => {
+        actualizar({ sel: indice });
+        pintarPanel();
+        pintarTodo();
+        $('panel-paso').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+      return boton;
+    }));
+    const total = hoy.total || 1;
+    const mayorEspera = hoy.detalle.reduce((mayor, d, i) => (d.esperaH > hoy.detalle[mayor].esperaH ? i : mayor), 0);
+    const segmentosTiempo = hoy.detalle.flatMap((d, i) => {
+      const trabajo = crear('i', undefined, 'trabajo');
+      trabajo.style.width = `${(d.manoH / total) * 100}%`;
+      const espera = crear('i', undefined, 'espera' + (i === mayorEspera ? ' mayor' : ''));
+      espera.style.width = `${(d.esperaH / total) * 100}%`;
+      return [trabajo, espera];
+    });
+    $('linea-tiempo').replaceChildren(...segmentosTiempo);
+    const larga = hoy.detalle[mayorEspera];
+    $('rotulo-espera').replaceChildren(...frase('La espera más larga: ', [`«${larga.nombre}»`], ', con ', [duracion(larga.esperaH)], '.'));
+    $('lectura-mapa').replaceChildren(...frase('De ', [duracion(hoy.total)], ' que tarda una vuelta, alguien trabaja solo ', [duracion(hoy.manoDeObraH)], '. El resto es espera.'));
+    const pendientes = estado.pasos.filter((p) => !p.revisado).length;
+    const aviso = $('pendientes');
+    aviso.classList.toggle('listo', pendientes === 0);
+    aviso.textContent = pendientes
+      ? `Quedan ${pendientes} ${pendientes === 1 ? 'paso' : 'pasos'} con valores de ejemplo. Tóquelos y confirme o cambie los datos.`
+      : '✓ Todos los pasos tienen datos de su empresa.';
+  }
+
+  function pintarPanel() {
+    const indice = estado.sel;
+    const paso = estado.pasos[indice];
+    const confirmar = crear('button', paso.revisado ? 'Dato confirmado ✓' : 'Así es en mi empresa', 'btn chico');
+    confirmar.type = 'button';
+    confirmar.style.justifySelf = 'start';
+    confirmar.setAttribute('aria-pressed', String(paso.revisado));
+    const marcar = () => { confirmar.textContent = 'Dato confirmado ✓'; confirmar.setAttribute('aria-pressed', 'true'); };
+    confirmar.addEventListener('click', () => { cambiarPaso(indice, { revisado: true }); marcar(); pintarTodo(); });
+    const cambio = (clave) => (valor) => { cambiarPaso(indice, { [clave]: valor, revisado: true }); marcar(); pintarTodo(); };
+
+    // El nombre se edita solo si hace falta: el teclado tapa media pantalla en la tableta.
+    const titulo = crear('h3', paso.nombre);
+    const editar = crear('button', 'Editar nombre', 'btn chico');
+    editar.type = 'button';
+    const entrada = document.createElement('input');
+    Object.assign(entrada, { type: 'text', className: 'paso-nombre', value: paso.nombre, maxLength: 40, hidden: true });
+    entrada.setAttribute('aria-label', 'Nombre del paso');
+    editar.addEventListener('click', () => { entrada.hidden = false; editar.hidden = true; entrada.focus(); entrada.select(); });
+    entrada.addEventListener('input', () => {
+      cambiarPaso(indice, { nombre: entrada.value.trim() || `Paso ${indice + 1}`, revisado: true });
+      titulo.textContent = estado.pasos[indice].nombre;
+      marcar();
+      pintarTodo();
+    });
+    entrada.addEventListener('keydown', (evento) => { if (evento.key === 'Enter') entrada.blur(); });
+    entrada.addEventListener('blur', () => { entrada.hidden = true; editar.hidden = false; });
+    const cabecera = crear('div', undefined, 'panel-cab');
+    cabecera.append(titulo, editar);
+
+    $('panel-paso').replaceChildren(
+      crear('p', `Paso ${indice + 1} de ${estado.pasos.length} · cambie lo que no sea así en su empresa`, 'rotulo'),
+      cabecera,
+      entrada,
+      campoChips({ titulo: '¿Cuánto trabajo toma cada vez?', opciones: TRABAJOS, valor: paso.trabajo, formato: minutos, alElegir: cambio('trabajo') }),
+      campoChips({ titulo: '¿Cuánto espera antes de avanzar?', opciones: ESPERAS, valor: paso.espera, formato: duracion, alElegir: cambio('espera') }),
+      campoChips({ titulo: '¿Cada cuánto hay que rehacerlo?', opciones: REPROCESOS, valor: paso.retrabajo, formato: (v) => `${v} de cada 100`, alElegir: cambio('retrabajo') }),
+      confirmar,
+    );
+  }
+
+  /* ── 2 · Cuánto le cuesta ── */
+  function pintarAnalisis(hoy) {
+    $('heroe-analisis').replaceChildren(...(hoy.cobro
+      ? [crear('p', soles.format(hoy.detenido), 'cifra'), crear('p', 'detenidos en promedio: el servicio ya se entregó y el dinero todavía no llega.', 'heroe-nota')]
+      : [crear('p', `${deCien(hoy.parado)} de 100`, 'cifra'), crear('p', 'horas de cada vuelta, el trámite está parado esperando a alguien o a algo.', 'heroe-nota')]));
+    const filas = [
+      ['Tiempo de una vuelta', duracion(hoy.total)],
+      hoy.cobro ? ['Tiempo parado', `${deCien(hoy.parado)} de cada 100 h`] : ['Mano de obra al mes', `${soles.format(hoy.costoMes)} · ${n1.format(hoy.horasMes)} h`],
+      ['Se puede automatizar', `${soles.format(hoy.costoAtacableMes)} al mes`],
+    ];
+    if (hoy.cobro) filas.push(['Mano de obra al mes', `${soles.format(hoy.costoMes)} · ${n1.format(hoy.horasMes)} h`]);
+    $('kpis').replaceChildren(...filas.map(([termino, valor]) => {
+      const caja = document.createElement('div');
+      caja.append(crear('dt', termino), crear('dd', valor));
+      return caja;
+    }));
+    const orden = [...hoy.detalle].sort((a, b) => b.perdidoH - a.perdidoH);
+    const totalPerdido = orden.reduce((suma, d) => suma + d.perdidoH, 0) || 1;
+    let acumulado = 0;
+    $('pareto').replaceChildren(...orden.map((d) => {
+      acumulado += d.perdidoH;
+      const caja = crear('div', undefined, 'barra');
+      const pista = crear('div', undefined, 'pista');
+      const relleno = document.createElement('i');
+      relleno.style.width = `${(d.perdidoH / orden[0].perdidoH || 0) * 100}%`;
+      pista.append(relleno);
+      caja.append(crear('b', d.nombre), crear('span', duracion(d.perdidoH), 'v'), pista, crear('small', `Acumulado: ${Math.round((acumulado / totalPerdido) * 100)} % del tiempo perdido`));
+      return caja;
+    }));
+    const parte = Math.round((orden[0].perdidoH / totalPerdido) * 100);
+    $('lectura-pareto').replaceChildren(...frase(`«${orden[0].nombre}» se lleva `, [`${parte} %`], ' del tiempo perdido. Empezar ahí rinde más.'));
+  }
+  function pintarGlobales() {
+    $('globales').replaceChildren(
+      deslizador({ id: 'g-veces', texto: '¿Cuántas veces al mes ocurre este proceso?', min: 1, max: 1000, paso: 1, valor: estado.veces, formato: (v) => `${v} veces`, alCambiar: (v) => { actualizar({ veces: v }); pintarTodo(); } }),
+      deslizador({ id: 'g-costo', texto: 'Costo de una hora de quien lo hace', min: 5, max: 80, paso: 1, valor: estado.costoHora, formato: (v) => soles.format(v), alCambiar: (v) => { actualizar({ costoHora: v }); pintarTodo(); } }),
+      ...(PROCESOS[estado.proceso].cobro ? [deslizador({ id: 'g-monto', texto: 'Monto promedio de cada factura', min: 100, max: 20000, paso: 100, valor: estado.monto, formato: (v) => soles.format(v), nota: 'Con esto se calcula cuánto dinero queda detenido mientras el trámite avanza.', alCambiar: (v) => { actualizar({ monto: v }); pintarTodo(); } })] : []),
+    );
+  }
+
+  /* ── 3 · Qué mejorar, con el efecto en la misma pantalla ── */
+  function pintarPalancas(hoy, futuro) {
+    $('palancas').replaceChildren(...estado.pasos.map((paso, indice) => {
+      const fila = crear('div', undefined, 'palanca');
+      const info = crear('div', undefined, 'info');
+      info.append(crear('b', paso.nombre), crear('span', `${minutos(paso.trabajo)} de trabajo · espera ${duracion(paso.espera)}`));
+      if (paso.app) info.append(crear('span', `Herramienta: ${APPS[paso.app].nombre}`, 'sugerida'));
+      if (paso.automatizar || paso.sinEspera) {
+        const h = hoy.detalle[indice];
+        const f = futuro.detalle[indice];
+        const menosTiempo = (h.manoH + h.esperaH) - (f.manoH + f.esperaH);
+        const menosCosto = (h.manoH - f.manoH) * estado.veces * estado.costoHora;
+        const partes = [];
+        if (menosTiempo > 0.001) partes.push(`−${duracion(menosTiempo)} por vuelta`);
+        if (menosCosto >= 1) partes.push(`−${soles.format(menosCosto)} al mes`);
+        if (partes.length) info.append(crear('span', partes.join(' · '), 'efecto'));
+      }
+      const palanca = (texto, clave) => {
+        const boton = crear('button', texto, 'btn chico');
+        boton.type = 'button';
+        boton.setAttribute('aria-pressed', String(paso[clave]));
+        boton.addEventListener('click', () => { cambiarPaso(indice, { [clave]: !paso[clave] }); pintarTodo(); });
+        return boton;
+      };
+      fila.append(info, paso.app ? palanca('Automatizar', 'automatizar') : crear('span', 'Sin herramienta: no se automatiza', 'sin-app'), palanca('Quitar espera', 'sinEspera'));
+      return fila;
+    }));
+  }
+  function pintarSupuestos() {
+    $('supuestos').replaceChildren(
+      deslizador({ id: 's-auto', texto: 'Trabajo manual que desaparece al automatizar', min: 10, max: 95, paso: 5, valor: estado.supAuto, formato: (v) => `${v} %`, nota: 'Automatizar casi nunca elimina todo: alguien revisa las excepciones.', alCambiar: (v) => { actualizar({ supAuto: v }); pintarTodo(); } }),
+      deslizador({ id: 's-espera', texto: 'Espera que se elimina', min: 10, max: 95, paso: 5, valor: estado.supEspera, formato: (v) => `${v} %`, nota: 'Depende de avisos automáticos, aprobaciones por el celular y reglas claras.', alCambiar: (v) => { actualizar({ supEspera: v }); pintarTodo(); } }),
+    );
+  }
+  function pintarComparacion(hoy, futuro) {
+    const ahorro = hoy.costoMes - futuro.costoMes;
+    const caja = hoy.detenido - futuro.detenido;
+    const tiempo = hoy.total - futuro.total;
+    let heroe;
+    if (hoy.cobro && caja >= 1) {
+      heroe = [crear('p', soles.format(caja), 'cifra ok'), crear('p', `de caja liberada${ahorro >= 1 ? `, y ${soles.format(ahorro)} al mes en mano de obra` : ''}.`, 'heroe-nota')];
+    } else if (ahorro >= 1) {
+      heroe = [crear('p', soles.format(ahorro), 'cifra ok'), crear('p', `al mes en mano de obra, ${soles.format(ahorro * 12)} al año${tiempo > 0.001 ? `. Cada vuelta termina ${duracion(tiempo)} antes` : ''}.`, 'heroe-nota')];
+    } else if (tiempo > 0.001) {
+      heroe = [crear('p', `−${duracion(tiempo)}`, 'cifra ok'), crear('p', 'en cada vuelta del proceso.', 'heroe-nota')];
+    } else {
+      heroe = [crear('p', 'Active una mejora', 'cifra apagada'), crear('p', 'Toque «Automatizar» o «Quitar espera» en algún paso. Empiece por el que salió en rojo en el mapa.', 'heroe-nota')];
+    }
+    $('heroe-mejoras').replaceChildren(...heroe);
+
+    const filas = [
+      { nombre: 'Tiempo de una vuelta', hoy: hoy.total, futuro: futuro.total, formato: duracion },
+      { nombre: 'Horas-persona al mes', hoy: hoy.horasMes, futuro: futuro.horasMes, formato: (v) => `${n1.format(v)} h` },
+      { nombre: 'Costo de mano de obra al mes', hoy: hoy.costoMes, futuro: futuro.costoMes, formato: (v) => soles.format(v) },
+    ];
+    if (hoy.cobro) filas.push({ nombre: 'Dinero detenido, en promedio', hoy: hoy.detenido, futuro: futuro.detenido, formato: (v) => soles.format(v) });
+    $('comparacion').replaceChildren(...filas.map((fila) => {
+      const contenedor = crear('div', undefined, 'compara');
+      const cambio = fila.hoy > 0 ? Math.round((1 - fila.futuro / fila.hoy) * 100) : 0;
+      const titulo = crear('h3', fila.nombre);
+      titulo.append(crear('span', cambio > 0 ? `−${cambio} %` : 'sin cambio'));
+      const linea = (rotulo, valor, clase) => {
+        const nodo = crear('div', undefined, 'linea ' + clase);
+        const pista = crear('div', undefined, 'pista');
+        const relleno = document.createElement('i');
+        relleno.style.width = `${fila.hoy > 0 ? (valor / fila.hoy) * 100 : 0}%`;
+        pista.append(relleno);
+        nodo.append(crear('span', rotulo), pista, crear('span', fila.formato(valor), 'v'));
+        return nodo;
+      };
+      contenedor.append(titulo, linea('Hoy', fila.hoy, 'hoy'), linea('Simulado', fila.futuro, 'futuro'));
+      return contenedor;
+    }));
+  }
+
+  /* ── 4 · Herramientas ── */
+  function pintarApps() {
+    const delProceso = new Set(estado.pasos.map((p) => p.app).filter(Boolean));
+    const seleccion = estado.app || [...delProceso][0] || 'cotizador';
+    $('apps').replaceChildren(...Object.entries(APPS).map(([clave, app]) => {
+      const boton = crear('button', undefined, 'app' + (delProceso.has(clave) ? ' sirve' : ''));
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(clave === seleccion));
+      boton.append(crear('b', app.nombre), crear('span', delProceso.has(clave) ? '✓ Sirve en su proceso' : app.estado));
+      boton.addEventListener('click', () => { actualizar({ app: clave }); pintarApps(); });
+      return boton;
+    }));
+    const app = APPS[seleccion];
+    const donde = estado.pasos.filter((p) => p.app === seleccion).map((p) => `«${p.nombre}»`);
+    const filas = [['Qué hace', app.hace], ['Qué necesita', app.entra], ['Qué entrega', app.sale], ['Estado', app.estado],
+      ['En su proceso', donde.length ? `Resuelve ${donde.join(' y ')}.` : 'No aplica a los pasos de este proceso; sirve en otros.']];
+    $('app-detalle').replaceChildren(crear('h3', app.nombre), ...filas.map(([termino, valor]) => {
+      const caja = document.createElement('div');
+      caja.append(crear('dt', termino), crear('dd', valor));
+      return caja;
+    }));
+  }
+
+  /* ── 5 · Consultoría, conectada con los números del cliente ── */
+  function enSuCaso(clave, hoy, futuro) {
+    const nombre = PROCESOS[estado.proceso].nombre;
+    const peor = hoy.detalle.reduce((mayor, d) => (d.perdidoH > mayor.perdidoH ? d : mayor), hoy.detalle[0]);
+    const conHerramienta = estado.pasos.filter((p) => p.app).length;
+    if (clave === 'mejora') return frase('su proceso pasa ', [`${deCien(hoy.parado)} de cada 100 horas`], ' parado. El rediseño empieza por ', [`«${peor.nombre}»`], ', donde más se pierde.');
+    if (clave === 'automatizacion') return frase(`en «${nombre}» hay `, [`${soles.format(hoy.costoAtacableMes)} al mes`], ` de trabajo que se puede automatizar, en ${conHerramienta} de ${estado.pasos.length} pasos.`);
+    if (clave === 'continua') {
+      return futuro.total < hoy.total
+        ? frase('si la simulación se cumple, el tablero vigila que cada vuelta se quede en ', [duracion(futuro.total)], ' y no regrese a ', [duracion(hoy.total)], '.')
+        : frase(`un tablero con 3 a 5 indicadores de «${nombre}», revisado cada semana, para que lo que se mejore no se pierda.`);
+    }
+    return hoy.cobro
+      ? frase('con ', [soles.format(hoy.detenido)], ' por cobrar en promedio, conviene verificar que cada factura cuadre con sus guías y tarifas antes de enviarla.')
+      : frase(`se revisa que los registros de «${nombre}» cuadren con sus documentos fuente; lo que no cuadra se convierte en un monto en soles.`);
+  }
+  function pintarConsultoria(hoy, futuro) {
+    const ver = estado.verServicio;
+    $('servicios').replaceChildren(...Object.entries(SERVICIOS).map(([clave, servicio]) => {
+      const boton = crear('button', undefined, 'servicio');
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(clave === ver));
+      boton.append(crear('b', servicio.nombre), crear('span', servicio.corto), crear('span', precio(servicio), 'p'), crear('span', `Cliente nuevo: ${precioNuevo(servicio)}`, 'nuevo-precio'));
+      if (estado.servicio === clave) boton.append(crear('span', '✓ Le interesa', 'interes'));
+      boton.addEventListener('click', () => { actualizar({ verServicio: clave }); pintarConsultoria(calcular(false), calcular(true)); });
+      return boton;
+    }));
+    const servicio = SERVICIOS[ver];
+    const senales = crear('ul', undefined, 'senales');
+    servicio.senales.forEach((texto) => senales.append(crear('li', texto)));
+    const detalle = crear('dl', undefined, 'app-detalle');
+    detalle.append(...[['Cuándo lo necesita', senales], ['Qué hacemos', servicio.hace], ['Qué recibe', servicio.recibe], ['Plazo', servicio.plazo], ['Inversión', `${precio(servicio)}. Cliente nuevo, con 20 % de descuento: ${precioNuevo(servicio)}.`]].map(([termino, valor]) => {
+      const fila = document.createElement('div');
+      const dd = document.createElement('dd');
+      if (typeof valor === 'string') dd.textContent = valor; else dd.append(valor);
+      fila.append(crear('dt', termino), dd);
+      return fila;
+    }));
+    const caso = crear('p', undefined, 'detalle bien');
+    caso.append(crear('b', 'En su caso: '), ...enSuCaso(ver, hoy, futuro));
+    const elegido = estado.servicio === ver;
+    const interes = crear('button', elegido ? '✓ Le interesa: va en el mensaje final' : 'Me interesa este servicio', 'btn chico');
+    interes.type = 'button';
+    interes.style.justifySelf = 'start';
+    interes.setAttribute('aria-pressed', String(elegido));
+    interes.addEventListener('click', () => { actualizar({ servicio: elegido ? null : ver }); pintarTodo(); });
+    $('servicio-detalle').replaceChildren(crear('h3', servicio.nombre, 'servicio-titulo'), detalle, caso, interes);
+  }
+
+  /* ── 6 · Método ── */
+  const ETAPAS = [
+    { t: 'Medir', d: 'semana 1', x: 'Se levanta el proceso con quienes lo hacen: pasos, tiempos, esperas y errores. Recibe el mapa del proceso actual con datos, no con opiniones.' },
+    { t: 'Analizar', d: 'semana 2', x: 'Se ordenan las causas y se revisan los datos que su negocio ya tiene. Recibe la lista de brechas ordenada por impacto.' },
+    { t: 'Mejorar', d: 'semanas 3 y 4', x: 'Rediseño del flujo y automatización de lo repetitivo, sobre las herramientas que ya usa. Cada acción lleva su costo y su retorno.' },
+    { t: 'Controlar', d: 'en adelante', x: 'Un tablero con pocos indicadores para que la mejora no se pierda, y el procedimiento escrito para que no dependa de una persona.' },
+  ];
+  let etapa = 0;
+  function pintarMetodo() {
+    $('etapas').replaceChildren(...ETAPAS.map((e, indice) => {
+      const boton = crear('button', undefined, 'nodo bien' + (indice === ETAPAS.length - 1 ? ' ultimo' : ''));
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(indice === etapa));
+      boton.append(crear('b', e.t), crear('span', e.d, 'dato'));
+      boton.addEventListener('click', () => { etapa = indice; pintarMetodo(); });
+      return boton;
+    }));
+    $('lectura-metodo').textContent = ETAPAS[etapa].x;
+  }
+
+  /* ── 6 · Pruebas reales ── */
+  function pintarGrafico(id, datos, formato, alTocar) {
+    const maximo = Math.max(...datos.map((d) => d.valor));
+    const botones = datos.map((dato, indice) => {
+      const boton = crear('button', undefined, 'columna');
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(indice === 0));
+      const pista = crear('span', undefined, 'pista');
+      const relleno = document.createElement('i');
+      relleno.style.width = `${(dato.valor / maximo) * 100}%`;
+      pista.append(relleno);
+      boton.append(crear('span', dato.nombre, 'n'), pista, crear('span', formato(dato.valor), 'v'));
+      boton.addEventListener('click', () => {
+        botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+        if (alTocar) alTocar(dato);
+      });
+      return boton;
+    });
+    $(id).replaceChildren(...botones);
+  }
+
+  /* ── 7 · Cierre ── */
+  function pintarCierre(hoy, futuro) {
+    const propios = estado.pasos.filter((p) => p.revisado).length;
+    const filas = [['Proceso', PROCESOS[estado.proceso].nombre], ['Pasos con datos suyos', `${propios} de ${estado.pasos.length}`], ['Hoy tarda', duracion(hoy.total)], ['Simulado', duracion(futuro.total)]];
+    if (hoy.cobro) filas.push(['Dinero detenido', soles.format(hoy.detenido)]);
+    $('r-resumen').replaceChildren(...filas.map(([termino, valor]) => {
+      const caja = document.createElement('div');
+      caja.append(crear('dt', termino), crear('dd', valor));
+      return caja;
+    }));
+    $('r-servicios').replaceChildren(...Object.entries(SERVICIOS).map(([clave, servicio]) => {
+      const caja = document.createElement('div');
+      const dd = crear('dd', precio(servicio));
+      dd.append(document.createElement('br'), crear('span', `Nuevo: ${precioNuevo(servicio)}`, 'nuevo-precio'));
+      caja.append(crear('dt', (estado.servicio === clave ? '✓ ' : '') + servicio.nombre), dd);
+      return caja;
+    }));
+    const caja = $('qr');
+    if (typeof window.qrcode !== 'function') { caja.textContent = 'WhatsApp 980 443 485'; return; }
+    const extra = hoy.cobro
+      ? ` y tengo unos ${soles.format(hoy.detenido)} detenidos por cobrar`
+      : (hoy.costoMes > futuro.costoMes ? ` y podría ahorrar unos ${soles.format(hoy.costoMes - futuro.costoMes)} al mes` : '');
+    const mensaje = `Hola, estimé mi proceso "${PROCESOS[estado.proceso].nombre}" en la tableta: hoy tarda ${duracion(hoy.total)}${extra}. La simulación da ${duracion(futuro.total)}.${estado.servicio ? ` Me interesa: ${SERVICIOS[estado.servicio].nombre}.` : ''} Quiero conversar.`;
+    const qr = window.qrcode(0, 'M');
+    qr.addData('https://wa.me/51980443485?text=' + encodeURIComponent(mensaje));
+    qr.make();
+    caja.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+
+  /** Todo lo que depende de los números. No toca los deslizadores ni el panel, para no cortar lo que el cliente está tocando. */
+  function pintarTodo() {
+    const hoy = calcular(false);
+    const futuro = calcular(true);
+    pintarPasos(hoy);
+    pintarAnalisis(hoy);
+    pintarPalancas(hoy, futuro);
+    pintarComparacion(hoy, futuro);
+    pintarApps();
+    pintarConsultoria(hoy, futuro);
+    pintarCierre(hoy, futuro);
+  }
+
+  function pintarCasos() {
+    pintarGrafico('g-filas', [
+      { nombre: 'Facturación jun. 1.ª quincena', valor: 116628, x: 'Un solo archivo concentraba 116,628 filas ocultas, casi la mitad del total. A simple vista la hoja se veía completa.' },
+      { nombre: 'Facturación abr. 1.ª quincena', valor: 44305, x: '44,305 filas ocultas por un filtro que alguien dejó activo y nadie volvió a quitar.' },
+      { nombre: 'Facturación jun. 2.ª quincena', valor: 33664, x: '33,664 filas ocultas. El total que se veía en pantalla no era el total de la hoja.' },
+      { nombre: 'Otras 19 hojas', valor: 45052, x: 'En 19 hojas más había 45,052 filas ocultas en conjunto. El problema no era un archivo: era la forma de trabajar.' },
+    ], (v) => miles.format(v), (dato) => { $('g-detalle').textContent = dato.x; });
+    pintarGrafico('g-valor', [
+      { nombre: 'Val. 01 · Actividades adicionales', valor: 91868 },
+      { nombre: 'Val. 01 · Mayores metrados', valor: 89035 },
+    ], (v) => `US$ ${miles.format(v)}`);
+  }
+
+  /* ── Nuevo cliente: borra todo y vuelve al inicio ── */
+  function reiniciar() {
+    estado = estadoInicial();
+    etapa = 0;
+    pintarProcesos();
+    pintarPanel();
+    pintarGlobales();
+    pintarSupuestos();
+    pintarMetodo();
+    pintarCasos();
+    pintarTodo();
+    document.querySelectorAll('details').forEach((d) => { d.open = false; });
+    irA(0);
+  }
+  let armado = null;
+  const botonNuevo = $('nuevo');
+  const desarmar = () => { clearTimeout(armado); armado = null; botonNuevo.textContent = 'Nuevo cliente'; botonNuevo.classList.remove('armado'); };
+  botonNuevo.addEventListener('click', () => {
+    if (armado) { desarmar(); reiniciar(); return; }
+    // Doble toque en vez de una ventana de confirmación: no bloquea la página y evita borrar por accidente.
+    botonNuevo.textContent = 'Toque otra vez para borrar';
+    botonNuevo.classList.add('armado');
+    armado = setTimeout(desarmar, 4000);
+  });
+
+  /* ── Inactividad: tras 15 minutos sin tocar, avisa 30 segundos y luego borra para el siguiente cliente ── */
+  const REPOSO_MS = 15 * 60 * 1000;
+  const AVISO_S = 30;
+  let reloj = null;
+  let cuenta = null;
+  function actividad() {
+    clearTimeout(reloj);
+    clearInterval(cuenta);
+    $('reposo').hidden = true;
+    reloj = setTimeout(avisar, REPOSO_MS);
+  }
+  function avisar() {
+    let quedan = AVISO_S;
+    const texto = $('reposo-texto');
+    const escribir = () => { texto.textContent = `¿Sigue la conversación? En ${quedan} s se borra lo ingresado, para el siguiente cliente.`; };
+    escribir();
+    $('reposo').hidden = false;
+    cuenta = setInterval(() => {
+      quedan -= 1;
+      if (quedan <= 0) { reiniciar(); actividad(); return; }
+      escribir();
+    }, 1000);
+  }
+  ['pointerdown', 'keydown', 'input'].forEach((evento) => document.addEventListener(evento, actividad, { passive: true }));
+  $('reposo-seguir').addEventListener('click', actividad);
+
+  pintarProcesos();
+  pintarPanel();
+  pintarGlobales();
+  pintarSupuestos();
+  pintarMetodo();
+  pintarCasos();
+  pintarTodo();
+  irAlHash();
+  actividad();
+})();
+</script>
+</body>
+</html>

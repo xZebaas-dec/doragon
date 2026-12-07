@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Micro apps para la operación de su empresa</title>
+  <meta name="description" content="Herramientas de una sola función sobre los Excel de su empresa, entregadas en dos semanas. Cinco demos: auditor de fletes, validador de consolidados, cobranzas vencidas, liquidador de viajes y costeo de órdenes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <style>
+    :root {
+      --bg: #FAF7F1;
+      --surface: #FFFFFF;
+      --text: #1A1714;
+      --text-muted: #6B635B;
+      --rule: #E4DED5;
+      --accent: #C0362E;
+      --accent-ink: #FDF6F5;
+      --font: 'Inter', 'Segoe UI Variable Display', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --step--1: 0.875rem;
+      --step-0: 1rem;
+      --step-1: 1.25rem;
+      --step-2: 1.75rem;
+      --step-3: clamp(1.9rem, 1.2rem + 2vw, 2.5rem);
+      --step-5: clamp(2.75rem, 1rem + 6.5vw, 7.5rem);
+      --gutter: clamp(1.25rem, 4vw, 6rem);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171411;
+        --surface: #1F1B17;
+        --text: #F2EDE5;
+        --text-muted: #A79D91;
+        --rule: #332E28;
+        --accent: #E26A61;
+        --accent-ink: #1A0F0E;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: var(--step-0)/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    p { margin: 0; }
+
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(1rem, 1.5vw, 1.5rem); padding-inline: var(--gutter); max-width: 1680px; margin-inline: auto; }
+    .mono { font: 500 0.75rem/1.5 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .display { font-family: var(--font); font-variation-settings: "wght" 560, "opsz" 32; letter-spacing: -0.035em; line-height: 0.96; margin: 0; }
+
+    .barra { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem var(--gutter); border-bottom: 1px solid var(--rule); max-width: 1680px; margin-inline: auto; }
+    .barra a { text-decoration: none; }
+    .barra a:hover { color: var(--accent); }
+    .sello { color: var(--accent); }
+    .marca { font: 600 0.95rem/1 var(--font); letter-spacing: 0.14em; color: var(--text); }
+
+    .hero { padding-block: clamp(4rem, 10vw, 9rem) clamp(4rem, 8vw, 7rem); row-gap: 2.5rem; }
+    .hero .meta { grid-column: 1 / span 2; }
+    .hero h1 { grid-column: 1 / span 9; font-size: var(--step-5); }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero .bajada { grid-column: 3 / span 5; font-size: var(--step-1); color: var(--text-muted); line-height: 1.45; }
+    .hero .enlaces { grid-column: 10 / span 3; display: flex; flex-direction: column; gap: 0.75rem; align-self: end; }
+    .enlace { display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 0.5rem; text-decoration: none; transition: color .15s, border-color .15s; }
+    .enlace:hover, .enlace:focus-visible { color: var(--accent); border-color: var(--accent); }
+    .enlace.secundario { color: var(--text-muted); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    section { padding-block: clamp(3rem, 6vw, 6rem); }
+    .rotulo { grid-column: 1 / -1; border-top: 1px solid var(--text); padding-top: 1rem; margin-bottom: clamp(2rem, 4vw, 4rem); display: flex; justify-content: space-between; }
+
+    .valor h2 { grid-column: 1 / span 7; font-size: var(--step-3); }
+    .valor .texto { grid-column: 9 / span 4; color: var(--text-muted); display: grid; gap: 1rem; align-content: start; }
+
+    .fila { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-block: 1.75rem; border-bottom: 1px solid var(--rule); align-items: baseline; }
+    .fila:first-of-type { border-top: 1px solid var(--rule); }
+    .fila .n { grid-column: 1 / span 2; }
+    .fila h3 { grid-column: 3 / span 4; margin: 0; font-size: var(--step-2); font-variation-settings: "wght" 540, "opsz" 32; letter-spacing: -0.02em; line-height: 1.1; }
+    .fila p { grid-column: 8 / span 5; color: var(--text-muted); }
+    .fila .dato { grid-column: 8 / span 5; }
+
+    .caso h2 { grid-column: 1 / span 6; font-size: var(--step-3); }
+    .caso .problema { grid-column: 8 / span 5; color: var(--text-muted); display: grid; gap: 1rem; }
+    .caso .ficha { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-top: clamp(2rem, 4vw, 3.5rem); border-top: 1px solid var(--rule); }
+    .ficha div { grid-column: span 3; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+    .ficha dt { margin-bottom: 0.25rem; }
+    .ficha dd { margin: 0; font-size: var(--step-1); font-variation-settings: "wght" 540; letter-spacing: -0.01em; }
+    .casos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-top: clamp(2rem, 4vw, 3.5rem); }
+    .caso-mini { background: var(--surface); padding: 1.4rem 1.3rem 1.2rem; display: grid; align-content: start; gap: 0.6rem; }
+    .caso-mini h3 { margin: 0; font-size: var(--step-1); font-variation-settings: "wght" 560, "opsz" 32; letter-spacing: -0.02em; line-height: 1.15; }
+    .caso-mini > p:not(.mono) { color: var(--text-muted); font-size: var(--step--1); }
+    .mini-ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.4rem 0 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+    .mini-ficha dt { margin-bottom: 0.15rem; }
+    .mini-ficha dd { margin: 0; font-size: var(--step--1); font-variation-settings: "wght" 540; }
+    .caso-mini .enlace { margin-top: 0.4rem; }
+    .caso-mini.destacado { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .demo { grid-column: 1 / -1; margin-top: clamp(2rem, 4vw, 3.5rem); }
+    .demo-barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.6rem 0.9rem; border: 1px solid var(--text); border-bottom: 0; }
+    .demo iframe { display: block; width: 100%; height: min(78vh, 760px); border: 1px solid var(--text); background: var(--bg); }
+    .demo .nota { margin-top: 0.75rem; color: var(--text-muted); font-size: var(--step--1); max-width: 80ch; }
+
+    .oferta .precio { font: 500 var(--step-1)/1.2 var(--mono); letter-spacing: -0.02em; color: var(--text); }
+    .oferta .precio small { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; letter-spacing: 0.04em; }
+    .oferta .fila p + p { margin-top: 0.75rem; }
+    .oferta .pie { grid-column: 3 / span 8; margin-top: 1.5rem; color: var(--text-muted); font-size: var(--step--1); }
+
+    .honesto h2 { grid-column: 3 / span 8; font-size: var(--step-3); }
+    .honesto ul { grid-column: 3 / span 6; margin: 2rem 0 0; padding: 0; list-style: none; color: var(--text-muted); }
+    .honesto li { padding: 0.75rem 0; border-top: 1px solid var(--rule); }
+
+    .cta { border-top: 1px solid var(--text); }
+    .cta h2 { grid-column: 1 / span 8; font-size: var(--step-5); }
+    .cta .contacto { grid-column: 9 / span 4; align-self: end; display: flex; flex-direction: column; gap: 0.75rem; }
+    .boton { display: flex; justify-content: space-between; padding: 0.9rem 1rem; border: 1px solid var(--text); text-decoration: none; font-variation-settings: "wght" 560; transition: background .15s, color .15s, border-color .15s; }
+    .boton:hover, .boton:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+    footer { padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--rule); max-width: 1680px; margin-inline: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
+
+    .js .aparece { opacity: 0; transform: translateY(12px); transition: opacity .6s, transform .6s cubic-bezier(.16,1,.3,1); }
+    .js .aparece.visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .js .aparece { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+    @media (max-width: 860px) {
+      .hero .meta, .hero h1, .hero .bajada, .hero .enlaces,
+      .valor h2, .valor .texto, .caso h2, .caso .problema,
+      .fila .n, .fila h3, .fila p, .fila .dato, .oferta .pie,
+      .honesto h2, .honesto ul, .cta h2, .cta .contacto { grid-column: 1 / -1; }
+      .ficha div { grid-column: span 6; }
+      .casos { grid-template-columns: 1fr; }
+      .fila { row-gap: 0.6rem; }
+      .valor .texto, .caso .problema, .cta .contacto { margin-top: 1.5rem; }
+    }
+  
+/* Barra de navegación única del sitio */
+nav.dn{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.5rem;border-bottom:1px solid var(--rule);}
+.dn a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding-bottom:0;}
+.dn-marca{font-weight:600;letter-spacing:.14em;font-size:.95rem;color:var(--text);}
+.dn-enlaces{display:flex;align-items:center;gap:clamp(.9rem,2.5vw,1.6rem);font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;}
+.dn-enlaces a:hover,.dn-enlaces a:focus-visible{color:var(--accent);}
+.dn .dn-cta{padding:0 .9rem;background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.dn .dn-cta:hover,.dn .dn-cta:focus-visible{color:var(--accent-ink);filter:brightness(1.08);}
+@media (max-width:520px){.dn-servicios{display:none !important;}}
+
+    .enlace { align-items: center; min-height: 44px; }
+    .demo-movil { display: none; }
+    .demo-cifra { font: 700 2.6rem/1 var(--font); letter-spacing: -0.04em; color: var(--accent); font-variant-numeric: tabular-nums; }
+    @media (max-width: 860px) {
+      /* En teléfono una app dentro de un recuadro obliga a desplazar una página dentro de otra. */
+      .demo iframe, .demo-barra { display: none; }
+      .demo-movil { display: grid; gap: 0.7rem; padding: 1.2rem; border: 1px solid var(--text); }
+      .demo-movil p { color: var(--text-muted); }
+    }
+  </style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+  <nav class="dn barra" aria-label="Navegación principal">
+  <a class="dn-marca" href="inicio.html">DORAGON</a>
+  <span class="dn-enlaces">
+    <a class="dn-servicios" href="inicio.html#servicios">Servicios</a>
+    <a href="portafolio.html">Portafolio</a>
+    <a class="dn-cta" href="https://wa.me/51980443485?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Doragon%20y%20quiero%20conversar">WhatsApp</a>
+  </span>
+</nav>
+
+  <main>
+    <header class="grid hero">
+      <p class="meta mono">Micro apps · Logística<br>Claudio Sebastián López<br>Huancayo · Perú</p>
+      <h1 class="display">Una función.<br>Dos semanas.<br><em>Su Excel se queda.</em></h1>
+      <p class="bajada">Herramientas pequeñas para empresas que contratan transporte de carga: resuelven un solo problema operativo y trabajan sobre las hojas que usted ya lleva, sin cambiar de sistema.</p>
+      <div class="enlaces">
+        <a class="enlace" href="#caso"><span>Ver la demo</span><span aria-hidden="true">↓</span></a>
+        <a class="enlace secundario" href="#oferta"><span>Oferta y precios</span><span aria-hidden="true">↓</span></a>
+      </div>
+    </header>
+
+    <section class="grid valor aparece" aria-labelledby="t-valor">
+      <div class="rotulo mono"><span>/ Propuesta</span><span>02</span></div>
+      <h2 class="display" id="t-valor">Si su operación vive en Excel y cada mes alguien lo revisa a mano, eso no escala.</h2>
+      <div class="texto">
+        <p>Un sistema nuevo tampoco es la respuesta: cuesta meses y obliga a migrar. Una micro app hace una sola cosa sobre los Excel que ya lleva, se entrega rápido y se prueba con sus propios datos antes de pagarla completa.</p>
+        <p>La construye un ingeniero industrial con experiencia en auditoría de facturación logística, no una agencia de software genérica. El antecedente está en el <a href="portafolio.html">portafolio</a>: 176 archivos de facturación de un operador logístico consolidados y auditados.</p>
+      </div>
+    </section>
+
+    <section class="grid caso" id="caso" aria-labelledby="t-caso">
+      <div class="rotulo mono"><span>/ Casos demostrativos</span><span>03</span></div>
+      <h2 class="display aparece" id="t-caso">Cinco herramientas, una función cada una.</h2>
+      <div class="problema aparece">
+        <p><strong>Lo que tienen en común.</strong> Reciben el Excel que su empresa ya lleva, lo revisan en el navegador y devuelven un Excel con el resultado. Nada se instala y nada se envía a un servidor.</p>
+        <p><strong>Lo que las separa.</strong> Cada una responde una sola pregunta de una sola área: quién me cobró de más, qué quedó oculto, quién me debe, cuánto dejó cada viaje, qué orden costó más de lo debido.</p>
+      </div>
+      <dl class="ficha aparece">
+        <div><dt class="mono">Demos</dt><dd>5, con datos ficticios</dd></div>
+        <div><dt class="mono">Entrada</dt><dd>Sus Excel, sin migrar</dd></div>
+        <div><dt class="mono">Instalación</dt><dd>Ninguna</dd></div>
+        <div><dt class="mono">Sus datos</dt><dd>No salen de su equipo</dd></div>
+      </dl>
+      <div class="casos">
+      <article class="caso-mini aparece">
+        <p class="mono">Empresas que pagan fletes</p>
+        <h3>Auditor de fletes</h3>
+        <p>Cruza facturas de transportistas contra tarifario, despachos y detracción; lista las diferencias por reclamar.</p>
+        <dl class="mini-ficha"><div><dt class="mono">Revisa</dt><dd>10 tipos de hallazgo</dd></div><div><dt class="mono">Entrada</dt><dd>3 hojas Excel o CSV</dd></div></dl>
+        <a class="enlace" href="auditor-fletes/index.html?demo=1" target="_blank" rel="noopener"><span>Abrir demo</span><span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="caso-mini aparece">
+        <p class="mono">Quien arma la facturación quincenal</p>
+        <h3>Validador de consolidados</h3>
+        <p>Encuentra filas ocultas, duplicados entre quincenas, fechas fuera de periodo y totales que no cuadran.</p>
+        <dl class="mini-ficha"><div><dt class="mono">Revisa</dt><dd>12 tipos de hallazgo</dd></div><div><dt class="mono">Entrada</dt><dd>Uno o varios Excel</dd></div></dl>
+        <a class="enlace" href="validador-consolidados/index.html?demo=1" target="_blank" rel="noopener"><span>Abrir demo</span><span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="caso-mini aparece">
+        <p class="mono">Distribuidoras y mayoristas</p>
+        <h3>Cobranzas vencidas</h3>
+        <p>Antigüedad de la cartera en cuatro tramos, a quién cobrar primero y el recordatorio listo para copiar.</p>
+        <dl class="mini-ficha"><div><dt class="mono">Revisa</dt><dd>12 tipos de hallazgo</dd></div><div><dt class="mono">Entrada</dt><dd>Facturas y cobros</dd></div></dl>
+        <a class="enlace" href="cobranzas-vencidas/index.html?demo=1" target="_blank" rel="noopener"><span>Abrir demo</span><span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="caso-mini aparece">
+        <p class="mono">Transportistas y flota propia</p>
+        <h3>Liquidador de viajes</h3>
+        <p>Margen por viaje, unidad y conductor; qué facturar con IGV y detracción; qué revisar antes de cobrar.</p>
+        <dl class="mini-ficha"><div><dt class="mono">Revisa</dt><dd>11 tipos de hallazgo</dd></div><div><dt class="mono">Entrada</dt><dd>Una fila por viaje</dd></div></dl>
+        <a class="enlace" href="liquidador-viajes/index.html?demo=1" target="_blank" rel="noopener"><span>Abrir demo</span><span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="caso-mini aparece">
+        <p class="mono">Manufactura pequeña</p>
+        <h3>Costeo de órdenes</h3>
+        <p>Costo real contra estándar por orden: sobreconsumo, horas de más, merma y rendimiento.</p>
+        <dl class="mini-ficha"><div><dt class="mono">Revisa</dt><dd>9 tipos de hallazgo</dd></div><div><dt class="mono">Entrada</dt><dd>Órdenes, consumos y estándar</dd></div></dl>
+        <a class="enlace" href="costeo-ordenes/index.html?demo=1" target="_blank" rel="noopener"><span>Abrir demo</span><span aria-hidden="true">↗</span></a>
+      </article>
+      </div>
+      <div class="demo aparece">
+        <div class="demo-barra mono">
+          <span>Demo en vivo · Auditor de fletes · datos ficticios</span>
+          <a href="auditor-fletes/index.html?demo=1" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a>
+        </div>
+        <iframe src="auditor-fletes/index.html?demo=1" title="Demo del auditor de fletes con datos ficticios" loading="lazy"></iframe>
+        <div class="demo-movil">
+          <p class="mono">Demo · datos ficticios</p>
+          <p class="demo-cifra">S/ 7,310.00</p>
+          <p>por reclamar en 62 líneas de factura inventadas, con 19 hallazgos sembrados a propósito.</p>
+          <a class="boton" href="auditor-fletes/index.html?demo=1"><span>Abrir la demo</span><span aria-hidden="true">→</span></a>
+        </div>
+        <p class="nota">Lo que ve son 62 líneas de factura inventadas, con errores sembrados a propósito para mostrar cada regla. El monto en pantalla no es un resultado obtenido con un cliente. Use los filtros, descargue el CSV o cargue sus propias hojas: nada se envía a un servidor. Las otras cuatro demos se abren desde sus tarjetas.</p>
+      </div>
+    </section>
+
+    <section class="grid proceso" aria-labelledby="t-proceso">
+      <div class="rotulo mono"><span id="t-proceso">/ Proceso de trabajo</span><span>04</span></div>
+      <article class="fila aparece"><span class="n mono">Día 0</span><h3>Conversación de 30 minutos</h3><p>Usted cuenta cómo revisa hoy ese proceso. Si el problema no es frecuente o no cuesta dinero, se lo digo y no seguimos.</p></article>
+      <article class="fila aparece"><span class="n mono">Días 1 a 2</span><h3>Muestra de sus datos</h3><p>Un mes de sus Excel, tal como los tiene. Con eso confirmo qué reglas aplican a su operación.</p></article>
+      <article class="fila aparece"><span class="n mono">Días 3 a 8</span><h3>Construcción y ajuste</h3><p>Adapto la herramienta a sus columnas, sus formatos y sus condiciones pactadas. Usted ve un avance a mitad de camino.</p></article>
+      <article class="fila aparece"><span class="n mono">Días 9 a 10</span><h3>Entrega y capacitación</h3><p>Recibe la herramienta, una guía de uso y una sesión con la persona que la usará. Desde ahí la opera su equipo.</p></article>
+    </section>
+
+    <section class="grid oferta" id="oferta" aria-labelledby="t-oferta">
+      <div class="rotulo mono"><span id="t-oferta">/ Oferta · precios referenciales</span><span>05</span></div>
+      <article class="fila aparece">
+        <span class="n mono">Piloto</span>
+        <h3>Auditoría de 3 meses de sus facturas</h3>
+        <div class="dato">
+          <p class="precio">S/ 1,500<small>USD 439 · PRIMEROS 3 CLIENTES</small></p>
+          <p>Entrega en 10 días hábiles. Adelanto de 50%. Si las diferencias detectadas no superan lo que pagó, se le devuelve el adelanto.</p>
+        </div>
+      </article>
+      <article class="fila aparece">
+        <span class="n mono">A medida</span>
+        <h3>Micro app adaptada a su operación</h3>
+        <div class="dato">
+          <p class="precio">S/ 2,500 a S/ 5,000<small>USD 732 A 1,465 · PAGO ÚNICO</small></p>
+          <p>Cualquiera de las cinco, o una nueva, ajustada a sus columnas, sus reglas y sus formatos. Queda en su empresa.</p>
+        </div>
+      </article>
+      <article class="fila aparece">
+        <span class="n mono">Opcional</span>
+        <h3>Mantenimiento mensual</h3>
+        <div class="dato">
+          <p class="precio">S/ 150 a S/ 500<small>USD 44 A 146 · AL MES</small></p>
+          <p>Cambios de tarifario, reglas nuevas y soporte a su equipo.</p>
+        </div>
+      </article>
+      <p class="pie">Precios referenciales a noviembre de 2026, sujetos a alcance. Tipo de cambio S/ 3.414 por USD (SBS, 11-11-2026). Se emite Recibo por Honorarios Electrónico, sin IGV.</p>
+    </section>
+
+    <section class="grid honesto aparece" aria-labelledby="t-honesto">
+      <div class="rotulo mono"><span>/ Lo que esta página no tiene</span><span>06</span></div>
+      <h2 class="display" id="t-honesto">Esto es una demo, y se presenta como demo.</h2>
+      <ul>
+        <li>No hay testimonios ni logos de clientes: la micro app todavía no tiene clientes. El trabajo previo en auditoría de facturación logística fue consultoría, y está en el <a href="portafolio.html">portafolio</a>.</li>
+        <li>No hay cifras de ahorro: las únicas cifras son las de los datos ficticios de las cinco demos.</li>
+        <li>Las herramientas apoyan la revisión; no reemplazan el criterio de su contador, en especial en IGV y detracciones.</li>
+      </ul>
+    </section>
+
+    <section class="grid cta" id="contacto" aria-labelledby="t-cta">
+      <h2 class="display" id="t-cta">¿Probamos con un mes de sus Excel?</h2>
+      <div class="contacto">
+        <a class="boton" href="https://wa.me/51980443485?text=Hola%2C%20quiero%20conversar%20sobre%20una%20micro%20app%20para%20mi%20empresa"><span>Escribir por WhatsApp</span><span aria-hidden="true">→</span></a>
+        <p class="mono">30 minutos · sin compromiso</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <span>DORAGON · Claudio Sebastián López</span>
+    <span>Huancayo · Junín · Perú · Demo con datos ficticios · 2026</span>
+  </footer>
+
+  <script>
+    (function () {
+      var nodos = document.querySelectorAll('.aparece');
+      if (!('IntersectionObserver' in window)) {
+        nodos.forEach(function (n) { n.classList.add('visible'); });
+        return;
+      }
+      var observador = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (entrada) {
+          if (!entrada.isIntersecting) return;
+          entrada.target.classList.add('visible');
+          observador.unobserve(entrada.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      nodos.forEach(function (n) { observador.observe(n); });
+    })();
+  </script>
+</body>
+</html>

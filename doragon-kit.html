@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doragon · Kit — Servicios, Portafolio y Demo</title>
+<meta name="description" content="Doragon Consultoría de Gestión: digitalización y mejora continua para negocios de Huancayo. Servicios, portafolio y demo en un solo archivo." />
+<style>
+/* KIT TODO-EN-UNO · autocontenido: funciona sin internet, en celular o publicado */
+:root{
+  --bg:#FAF7F1; --surface:#FFFFFF; --text:#1A1714; --muted:#6B635B;
+  --rule:#E4DED5; --rule-strong:#CFC7BB; --accent:#C0362E; --accent-ink:#FDF6F5;
+  --ok:#2E7D4F; --warn:#B26A00;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --step-1:1.15rem; --step-2:1.5rem; --step-3:2rem;
+  --step-5:clamp(2.2rem, 1.1rem + 4.5vw, 4.6rem);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171411; --surface:#1F1B17; --text:#F2EDE5; --muted:#A79D91;
+         --rule:#332E28; --rule-strong:#4A443C; --accent:#D9564D; --accent-ink:#1A0F0E;
+         --ok:#5BBF8A; --warn:#E0A44C; }
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+.mono{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.display{font-weight:640;letter-spacing:-.03em;line-height:1.05;}
+a{color:inherit;}
+.rule-link{display:inline-block;text-decoration:none;border-bottom:1px solid var(--rule-strong);padding-bottom:.3rem;transition:color .2s,border-color .2s;}
+.rule-link:hover{color:var(--accent);border-color:var(--accent);}
+.cta{display:inline-block;text-decoration:none;font-weight:600;background:var(--accent);color:var(--accent-ink);padding:.8rem 1.5rem;border:1px solid var(--accent);}
+.cta:active,.cta:hover{filter:brightness(1.08);}
+.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(1.1rem,4vw,3rem);}
+
+/* barra de navegación del kit */
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule);}
+.topbar .in{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  max-width:1100px;margin:0 auto;padding:.8rem clamp(1.1rem,4vw,3rem);}
+.topbar .wm{font-weight:600;letter-spacing:.14em;font-size:.9rem;white-space:nowrap;}
+.topbar .wm .yo{color:var(--accent);font-size:1.1rem;}
+.tabs{display:flex;gap:1.2rem;}
+.tabs a{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  text-decoration:none;color:var(--muted);padding:.3rem 0;border-bottom:2px solid transparent;}
+.tabs a.on{color:var(--text);border-color:var(--accent);}
+
+.view{display:none;}
+.view.on{display:block;animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section{padding-block:clamp(1.8rem,4.5vw,3.5rem);}
+.sec-head{border-top:1px solid var(--rule-strong);padding-top:1rem;margin-bottom:1rem;}
+h1.big{margin:0;font-size:var(--step-5);}
+h1.big em{font-style:normal;color:var(--accent);}
+.lead{color:var(--muted);font-size:var(--step-1);max-width:56ch;}
+.row{display:grid;grid-template-columns:2.4rem 1fr;gap:.6rem 1rem;padding-block:1.3rem;border-bottom:1px solid var(--rule);}
+.row .n{font-family:var(--mono);color:var(--accent);font-size:.78rem;padding-top:.35rem;}
+.row h3{margin:0;font-size:var(--step-2);font-weight:640;letter-spacing:-.02em;line-height:1.15;}
+.row p{margin:.4rem 0 0;color:var(--muted);}
+.row .tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:.35rem;}
+.row .tag b{color:var(--accent);font-weight:500;}
+table{width:100%;border-collapse:collapse;font-size:.92rem;}
+th,td{text-align:left;padding:.7rem .5rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+th{font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom:1px solid var(--rule-strong);}
+td.num{text-align:right;font-family:var(--mono);white-space:nowrap;font-size:.85rem;}
+.aside{color:var(--muted);font-size:.9rem;border-left:2px solid var(--accent);padding-left:1rem;margin-top:1.2rem;}
+footer{border-top:1px solid var(--rule);margin-top:1rem;padding:1.2rem 0 2rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+
+/* resultados de casos */
+.res{list-style:none;margin:.8rem 0 0;padding:0;max-width:34rem;}
+.res li{padding:.45rem 0;border-bottom:1px solid var(--rule);font-size:.88rem;}
+.res li b{font-family:var(--mono);color:var(--accent);font-weight:500;}
+.sector{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+
+/* demo app */
+.demo-banner{background:var(--accent);color:#fff;text-align:center;font-family:var(--mono);
+  font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;padding:5px;margin:0 -100vw;padding-inline:100vw;}
+.app{max-width:520px;margin:0 auto;}
+.app header{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 10px;}
+.app header h2{margin:0;font-size:1.1rem;font-weight:640;}
+.app .fecha{font-family:var(--mono);font-size:.66rem;color:var(--muted);}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.kpi{background:var(--surface);border:1px solid var(--rule);padding:11px 13px;}
+.kpi .lbl{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.kpi .val{font-size:1.35rem;font-weight:640;letter-spacing:-.02em;}
+.kpi .sub{font-size:.7rem;color:var(--muted);}
+.kpi .val.ok{color:var(--ok);} .kpi .val.warn{color:var(--warn);}
+.app h4{font-size:.72rem;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px;margin:20px 0 10px;}
+.chart{display:flex;align-items:flex-end;gap:8px;height:100px;background:var(--surface);border:1px solid var(--rule);padding:12px 12px 8px;}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;}
+.bar i{display:block;width:100%;background:var(--text);opacity:.82;}
+.bar.hoy i{background:var(--accent);opacity:1;}
+.bar b{font-family:var(--mono);font-size:.58rem;color:var(--muted);font-weight:400;}
+.list{background:var(--surface);border:1px solid var(--rule);}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--rule);}
+.item:last-child{border-bottom:0;}
+.item .who b{display:block;font-weight:600;font-size:.88rem;}
+.item .who span{font-size:.7rem;color:var(--muted);}
+.item .amt{font-family:var(--mono);font-size:.88rem;white-space:nowrap;}
+.item .amt.bad{color:var(--accent);}
+.item button{font-family:var(--sans);font-size:.7rem;border:1px solid var(--rule);background:transparent;color:var(--text);padding:5px 9px;cursor:pointer;white-space:nowrap;}
+.item button:active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none;}
+.dot.bad{background:var(--accent);}
+.cuadre{background:var(--surface);border:1px solid var(--rule);padding:11px 13px;}
+.cuadre .fila{display:flex;justify-content:space-between;padding:3px 0;font-size:.86rem;}
+.cuadre .fila b{font-family:var(--mono);font-weight:500;}
+.cuadre .fila.total{border-top:1px solid var(--rule);margin-top:5px;padding-top:7px;font-weight:600;}
+.cuadre .fila.total b{color:var(--ok);}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);
+  background:var(--text);color:var(--bg);padding:9px 16px;font-size:.78rem;border-radius:3px;
+  transition:transform .3s;max-width:90%;text-align:center;z-index:30;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@media (max-width:560px){ .tabs{gap:.9rem;} .tabs a{font-size:.62rem;} }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="in">
+  <span class="wm"> DORAGON</span>
+  <nav class="tabs">
+    <a href="#inicio" data-v="inicio">Inicio</a>
+    <a href="#ejemplos" data-v="ejemplos">Ejemplos</a>
+    <a href="#portafolio" data-v="portafolio">Portafolio</a>
+    <a href="#demo" data-v="demo">Demo</a>
+  </nav>
+</div></div>
+
+<!-- ===================== VISTA 1 · INICIO ===================== -->
+<main id="v-inicio" class="view">
+  <div class="wrap">
+    <section>
+      <div class="mono" style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.2rem">
+        <span>Huancayo · Junín</span><span>Digitalización de negocios</span><span>2026</span>
+      </div>
+      <h1 class="big display">¿Todavía apuntas<br />tus ventas <em>en un cuaderno?</em></h1>
+      <p class="lead" style="margin-top:1.2rem">Ordeno las ventas, los fiados y la caja de tu negocio usando lo que ya tienes:
+      tu celular, WhatsApp y hojas de cálculo. Sin comprar ningún sistema, sin mensualidades de software.</p>
+      <div style="margin-top:1.6rem;display:flex;flex-direction:column;gap:.8rem;align-items:flex-start">
+        <a class="cta" href="https://wa.me/51980443485?text=Hola,%20quiero%20el%20diagn%C3%B3stico%20de%20mi%20negocio">Diagnóstico en tu local — S/ 150</a>
+        <span style="font-size:.8rem;color:var(--muted)">60–90 minutos. Si luego contratas cualquier paquete, <strong>los S/ 150 se descuentan íntegros.</strong></span>
+        <a class="rule-link" href="#demo">Mira cómo se ve tu negocio ordenado →</a>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ ¿Te suena?</div>
+      <div class="row"><span class="n">01</span><div><h3>No sabes cuánto vendiste esta semana</h3><p>Las ventas están en el cuaderno, en la memoria y en el Yape. Para saber el total hay que sumar todo a mano un domingo.</p></div></div>
+      <div class="row"><span class="n">02</span><div><h3>Los fiados se cobran de memoria</h3><p>Sabes que te deben, pero no cuánto en total ni desde cuándo. Cada sol no cobrado sale de tu bolsillo.</p></div></div>
+      <div class="row"><span class="n">03</span><div><h3>El Yape no cuadra con la caja</h3><p>Entre efectivo, Yape y Plin, al cierre nunca se sabe si falta o sobra — ni por qué.</p></div></div>
+      <div class="row"><span class="n">04</span><div><h3>Se acaba el stock de lo que más vendes</h3><p>Compras por costumbre, no por dato. Lo que más rota se agota y lo que no rota junta polvo y plata parada.</p></div></div>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ Cómo trabajo</div>
+      <div class="row"><span class="n">P1</span><div><h3>Diagnóstico exprés</h3><div class="tag">1 visita · 60–90 min · <b>S/ 150</b> descontable</div><p>Voy a tu local, reviso contigo cómo registras ventas, fiados, pagos y stock, y te dejo por escrito las 3 mejoras que más plata te ahorran.</p></div></div>
+      <div class="row"><span class="n">P2</span><div><h3>Negocio Digital</h3><div class="tag">2–3 semanas · <b>S/ 900 – 1,800</b> según alcance</div><p>Paso tus registros a un sistema simple en tu celular: ventas y caja al día, fiados con recordatorios por WhatsApp, cuadre de Yape/Plin y control de stock. Capacito a tu personal para que funcione solo.</p></div></div>
+      <div class="row"><span class="n">P3</span><div><h3>Soporte mensual</h3><div class="tag">Opcional · desde <b>S/ 250/mes</b></div><p>Mantengo todo funcionando, te mando el reporte mensual de tu negocio y respondo tus consultas por WhatsApp. Mínimo 3 meses.</p></div></div>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ Precios claros</div>
+      <table>
+        <thead><tr><th>Servicio</th><th>Qué recibes</th><th>Inversión (S/)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Diagnóstico exprés</strong></td><td>Visita + informe con 3 mejoras priorizadas</td><td class="num">150</td></tr>
+          <tr><td><strong>Paquete Negocio Digital</strong></td><td>Ventas, caja, fiados y stock ordenados + capacitación</td><td class="num">900 – 1,800</td></tr>
+          <tr><td><strong>Automatización adicional</strong></td><td>Un flujo específico (cobranzas, reportes, alertas)</td><td class="num">400 – 900</td></tr>
+          <tr><td><strong>Soporte mensual</strong></td><td>Mantenimiento + reporte + consultas WhatsApp</td><td class="num">250 – 500 /mes</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:.82rem;color:var(--muted);margin-top:.8rem">Pago 50% al inicio y 50% a la entrega, por Yape, Plin o transferencia.
+      Recibo por Honorarios Electrónico (sin IGV). Todo sobre herramientas gratuitas: no pagas licencias.</p>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ Quién está detrás</div>
+      <p style="font-size:var(--step-1);max-width:60ch"><strong>Doragon</strong> es la práctica independiente de <strong>Claudio Sebastián López</strong>,
+      especialista en procesos y mejora continua, con base en Huancayo. He trabajado ordenando y auditando operaciones y datos
+      de empresas de logística y servicios — la misma disciplina, aplicada al tamaño de tu negocio.</p>
+      <div class="aside"><a class="rule-link" href="#portafolio">Mira el trabajo realizado →</a></div>
+    </section>
+
+    <section>
+      <h2 class="display" style="font-size:var(--step-3);margin:0 0 1.2rem">Empieza con la visita.<br />Lo demás se decide después.</h2>
+      <div style="display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center">
+        <a class="cta" href="https://wa.me/51980443485?text=Hola,%20quiero%20el%20diagn%C3%B3stico%20de%20mi%20negocio">Escríbeme por WhatsApp</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ===================== VISTA 1B · EJEMPLOS (antes → después) ===================== -->
+<main id="v-ejemplos" class="view">
+  <div class="wrap">
+    <section>
+      <div class="mono" style="margin-bottom:1rem">Así queda · ejemplos antes → después</div>
+      <h1 class="big display" style="font-size:var(--step-3)">Lo que cambia,<br />mostrado — no prometido.</h1>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ Digitalización 01 · Ventas, caja y fiados</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+        <div class="cuadre">
+          <div class="mono" style="margin-bottom:.5rem">Antes — el cuaderno</div>
+          <div class="fila"><span>«¿Cuánto vendí esta semana?»</span><b style="color:var(--accent)">a sumar…</b></div>
+          <div class="fila"><span>«¿Julio ya pagó los 160?»</span><b style="color:var(--warn)">no me acuerdo</b></div>
+          <div class="fila"><span>«Falta como 30 en caja»</span><b style="color:var(--accent)">¿por qué?</b></div>
+        </div>
+        <div class="cuadre" style="border-left:2px solid var(--ok)">
+          <div class="mono" style="margin-bottom:.5rem;color:var(--ok)">Después — en tu celular</div>
+          <div class="fila"><span>Ventas de hoy</span><b>S/ 487 ✓</b></div>
+          <div class="fila"><span>Cuadre Yape vs. caja</span><b style="color:var(--ok)">S/ 0 ✓</b></div>
+          <div class="fila"><span>Fiados con recordatorio</span><b>S/ 1,240 al día</b></div>
+          <div class="fila total"><span><a class="rule-link" href="#demo">Ver la demo →</a></span><b></b></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ Digitalización 02 · Procesos y flujogramas en una plataforma</div>
+      <p style="font-size:.85rem;color:var(--muted);margin:.2rem 0 .8rem">Para empresas con más estructura:
+      los procesos que viven en la cabeza del dueño o en Word sueltos pasan a una plataforma central.
+      Levantamiento con ficha estándar → flujograma por roles → inventario con vigencia y alertas de revisión.</p>
+      <div class="list">
+        <div class="item"><div class="who"><b>PR-COM-01 · Selección de proveedores</b><span>dueño: M. Torres · revisado hace 2 meses</span></div><span class="amt" style="color:var(--ok)">VIGENTE</span></div>
+        <div class="item"><div class="who"><b>PR-COM-02 · Órdenes de compra</b><span>dueño: M. Torres · en actualización</span></div><span class="amt" style="color:var(--warn)">EN REVISIÓN</span></div>
+        <div class="item"><div class="who"><b>PR-FAC-03 · Comprobantes electrónicos</b><span>dueño: J. Ramírez</span></div><span class="amt" style="color:var(--ok)">VIGENTE</span></div>
+        <div class="item"><div class="who"><b>PR-SOP-03 · Reclutamiento</b><span>7 meses sin revisión — alerta activa</span></div><span class="amt" style="color:var(--accent)">OBSOLETO</span></div>
+      </div>
+      <p style="font-size:.78rem;color:var(--muted);margin-top:.6rem">↑ Extracto del prototipo real (8 procesos de una empresa de ejemplo, 2 alertas de revisión activas).</p>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ Automatización · el negocio te reporta solo</div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:34rem">
+        <div class="cuadre" style="border-left:2px solid var(--accent)">
+          <div class="mono" style="margin-bottom:.4rem">Mensaje automático · 8:02 p. m.</div>
+          <b style="font-size:.85rem">Cierre de hoy — Bodega Los Andes</b>
+          <div style="font-size:.8rem;color:var(--muted)">Ventas: S/ 487 (+12%) · Yape cuadró ✓ · Fiados cobrados: S/ 95</div>
+        </div>
+        <div class="cuadre" style="border-left:2px solid var(--accent)">
+          <div class="mono" style="margin-bottom:.4rem">Cobranza automática · día 7 del fiado</div>
+          <div style="font-size:.8rem;color:var(--muted)">Recordatorio amable por WhatsApp al cliente — sin que tengas que perseguir a nadie. Día 15: segundo aviso. Día 21: alerta al dueño.</div>
+        </div>
+        <div class="cuadre" style="border-left:2px solid var(--accent)">
+          <div class="mono" style="margin-bottom:.4rem">Lunes · 7:00 a. m.</div>
+          <b style="font-size:.85rem">Resumen semanal</b>
+          <div style="font-size:.8rem;color:var(--muted)">S/ 3,215 vendidos · mejor día: sábado · merma de pan subió 2 días seguidos — revisar pedido.</div>
+        </div>
+      </div>
+      <p style="font-size:.78rem;color:var(--muted);margin-top:.6rem">Cada flujo se implementa por separado (desde S/ 400) y queda corriendo sobre tus propios registros.</p>
+      <div style="margin-top:1.2rem">
+        <a class="cta" href="https://wa.me/51980443485?text=Hola,%20quiero%20esto%20para%20mi%20negocio">Quiero esto en mi negocio</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ===================== VISTA 2 · PORTAFOLIO ===================== -->
+<main id="v-portafolio" class="view">
+  <div class="wrap">
+    <section>
+      <div class="mono" style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.2rem">
+        <span>Portafolio</span><span>Claudio Sebastián López</span><span>Huancayo · Perú</span>
+      </div>
+      <h1 class="big display">Trabajo hecho,<br /><em>no promesas.</em></h1>
+      <p class="lead" style="margin-top:1.2rem">Casos reales de orden, datos y control — y las herramientas propias con las
+      que se entregan. Los nombres de las empresas se omiten por confidencialidad; los números son reales.</p>
+      <div class="kpis" style="margin-top:1.4rem">
+        <div class="kpi"><div class="lbl">Archivos consolidados</div><div class="val">176</div><div class="sub">en una base única confiable</div></div>
+        <div class="kpi"><div class="lbl">Filas ocultas halladas</div><div class="val" style="color:var(--accent)">239,649</div><div class="sub">alteraban totales facturables</div></div>
+        <div class="kpi"><div class="lbl">Valorizaciones verificadas</div><div class="val">US$ 180k+</div><div class="sub">contra documento fuente</div></div>
+        <div class="kpi"><div class="lbl">Tests automatizados</div><div class="val">281</div><div class="sub">en herramientas propias</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ Casos realizados · 2026</div>
+      <div class="row"><span class="n">01</span><div>
+        <h3>Consolidación y auditoría de facturación logística multi-cliente</h3>
+        <div class="sector">Operador logístico nacional · retail y consumo masivo</div>
+        <p>Tres meses de facturación dispersos en <strong>176 archivos Excel</strong> de más de 15 clientes con formatos y reglas
+        distintas. Se construyó el consolidado único con reglas documentadas por cliente y se auditó contra las fuentes.
+        El control de calidad detectó <strong>239,649 filas ocultas por filtros</strong> — una sola hoja escondía 116,628 —
+        que alteraban los totales facturables.</p>
+        <ul class="res">
+          <li><b>176</b> archivos consolidados en una base única confiable</li>
+          <li><b>239,649</b> filas ocultas detectadas y tratadas</li>
+          <li><b>0</b> pérdida de datos en las auditorías de consolidación</li>
+        </ul>
+      </div></div>
+      <div class="row"><span class="n">02</span><div>
+        <h3>Auditoría documental de valorizaciones y actas de conformidad</h3>
+        <div class="sector">Mantenimiento de infraestructura · aeropuertos regionales</div>
+        <p>Expedientes técnicos de obras en pistas (informes de 168 a 223 páginas): se extrajo y cruzó cotizaciones,
+        valorizaciones y actas de tres regiones, verificando montos, fechas y adjuntos contra fuente. Resultado en un
+        <strong>libro de control de 8 hojas</strong>, con observaciones documentadas — incluida evidencia fotográfica
+        duplicada detectada por metadatos EXIF.</p>
+        <ul class="res">
+          <li><b>+US$ 180 mil</b> en valorizaciones verificadas contra fuente</li>
+          <li><b>3</b> regiones consolidadas en un solo libro de control</li>
+          <li>Observaciones de fechas y adjuntos faltantes documentadas</li>
+        </ul>
+      </div></div>
+      <div class="row"><span class="n">03</span><div>
+        <h3>Sistema de gestión propio: de la estrategia al procedimiento</h3>
+        <div class="sector">Doragon · consultoría de gestión</div>
+        <p>Doragon opera con su propia medicina: modelo de negocio con hipótesis medibles y compuertas de decisión,
+        manual de 21 procedimientos operativos, tarifario, contratos, guiones de campo y este mismo kit.
+        Todo el sistema que se ofrece al cliente, funcionando primero en casa.</p>
+        <ul class="res">
+          <li><b>2</b> documentos oficiales de gestión emitidos</li>
+          <li><b>21</b> procedimientos operativos formalizados</li>
+          <li><b>11</b> piezas comerciales listas para operar</li>
+        </ul>
+      </div></div>
+    </section>
+
+    <section>
+      <div class="sec-head mono">/ Herramientas propias</div>
+      <div class="row"><span class="n">T1</span><div><h3 style="font-size:1.1rem">Demo Negocio Digital</h3><p>Ventas, fiados, cuadre Yape/Plin y alertas de stock en el celular. <a class="rule-link" href="#demo">Verla ahora →</a></p></div></div>
+      <div class="row"><span class="n">T2</span><div><h3 style="font-size:1.1rem">Suite de mejora continua</h3><p>Pareto costo-ponderado, mapas VSM, pronósticos y casos de negocio con ROI — sobre Google Sheets, sin licencias. <span class="mono">demo en visita</span></p></div></div>
+      <div class="row"><span class="n">T3</span><div><h3 style="font-size:1.1rem">Motor de informes DMAIC</h3><p>Análisis VSM y plan kaizen calculados por el motor AuditFlow sobre 32 expedientes. <a class="rule-link" href="demo-mejora-continua.html">Ver análisis →</a></p></div></div>
+      <div class="row"><span class="n">T4</span><div><h3 style="font-size:1.1rem">Plataforma de procesos y flujogramas</h3><p>Inventario central de procesos con dueño, vigencia y alertas de revisión. <a class="rule-link" href="demo-explorador-procesos.html">Abrir prototipo →</a> · <a class="rule-link" href="#ejemplos">Ver ejemplo →</a></p></div></div>
+      <div class="aside">Los casos de negocios de Huancayo se irán sumando aquí con sus métricas (antes → después) conforme
+      se entreguen los primeros paquetes. Trabajos anteriores realizados bajo acuerdos de confidencialidad.</div>
+    </section>
+
+    <section>
+      <h2 class="display" style="font-size:var(--step-3);margin:0 0 1.2rem">¿Quieres esto para tu negocio?</h2>
+      <div style="display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center">
+        <a class="cta" href="https://wa.me/51980443485?text=Hola,%20vi%20tu%20portafolio%20y%20quiero%20el%20diagn%C3%B3stico">Escríbeme por WhatsApp</a>
+        <a class="rule-link" href="#inicio">Ver servicios y precios →</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ===================== VISTA 3 · DEMO ===================== -->
+<main id="v-demo" class="view">
+  <div class="demo-banner">Demo · datos de ejemplo · así se ve tu negocio ordenado</div>
+  <div class="wrap"><div class="app">
+    <header><h2>Bodega Los Andes</h2><span class="fecha">Sábado 09 · 6:45 p. m.</span></header>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Ventas de hoy</div><div class="val">S/ 487</div><div class="sub">+12% vs. sábado pasado</div></div>
+      <div class="kpi"><div class="lbl">Semana</div><div class="val">S/ 3,215</div><div class="sub">meta: S/ 3,500</div></div>
+      <div class="kpi"><div class="lbl">Fiados por cobrar</div><div class="val warn">S/ 1,240</div><div class="sub">9 personas · 3 atrasadas</div></div>
+      <div class="kpi"><div class="lbl">Cuadre Yape vs. caja</div><div class="val ok">S/ 0</div><div class="sub">todo cuadrado hoy ✓</div></div>
+    </div>
+    <h4>Ventas de la semana</h4>
+    <div class="chart">
+      <div class="bar"><i style="height:52%"></i><b>Lu</b></div>
+      <div class="bar"><i style="height:44%"></i><b>Ma</b></div>
+      <div class="bar"><i style="height:58%"></i><b>Mi</b></div>
+      <div class="bar"><i style="height:47%"></i><b>Ju</b></div>
+      <div class="bar"><i style="height:72%"></i><b>Vi</b></div>
+      <div class="bar hoy"><i style="height:88%"></i><b>Sá</b></div>
+      <div class="bar"><i style="height:8%"></i><b>Do</b></div>
+    </div>
+    <h4>Fiados — cobrar primero</h4>
+    <div class="list">
+      <div class="item"><div class="who"><b>Sra. Carmen Q.</b><span>S/ 285 · hace 24 días</span></div><span class="amt bad">S/ 285</span><button onclick="toast('Recordatorio enviado por WhatsApp a Sra. Carmen ✓')">Recordar</button></div>
+      <div class="item"><div class="who"><b>Taller Huamán</b><span>S/ 420 · hace 18 días</span></div><span class="amt bad">S/ 420</span><button onclick="toast('Recordatorio enviado por WhatsApp a Taller Huamán ✓')">Recordar</button></div>
+      <div class="item"><div class="who"><b>Don Julio (menú)</b><span>S/ 160 · hace 12 días</span></div><span class="amt">S/ 160</span><button onclick="toast('Recordatorio enviado por WhatsApp a Don Julio ✓')">Recordar</button></div>
+      <div class="item"><div class="who"><b>Otros 6 clientes</b><span>al día o con menos de 7 días</span></div><span class="amt">S/ 375</span><button onclick="toast('Lista completa de fiados abierta')">Ver todos</button></div>
+    </div>
+    <h4>Cuadre de caja — hoy</h4>
+    <div class="cuadre">
+      <div class="fila"><span>Efectivo contado</span><b>S/ 213.50</b></div>
+      <div class="fila"><span>Yape</span><b>S/ 224.00</b></div>
+      <div class="fila"><span>Plin</span><b>S/ 49.50</b></div>
+      <div class="fila total"><span>Total vs. registrado (S/ 487.00)</span><b>cuadra ✓</b></div>
+    </div>
+    <h4>Alertas de stock</h4>
+    <div class="list">
+      <div class="item"><i class="dot bad"></i><div class="who"><b>Leche Gloria tarro</b><span>quedan 4 · se vende ~9/día</span></div><span class="amt bad">pedir hoy</span></div>
+      <div class="item"><i class="dot bad"></i><div class="who"><b>Arroz Costeño 5 kg</b><span>quedan 2 sacos</span></div><span class="amt bad">pedir hoy</span></div>
+      <div class="item"><i class="dot"></i><div class="who"><b>Aceite Primor 1 L</b><span>quedan 7 · alcanza 3 días</span></div><span class="amt">esta semana</span></div>
+      <div class="item"><i class="dot"></i><div class="who"><b>Gaseosa 3 L surtida</b><span>quedan 11</span></div><span class="amt">esta semana</span></div>
+    </div>
+    <p style="text-align:center;margin-top:1.6rem"><a class="cta" href="https://wa.me/51980443485?text=Hola,%20quiero%20esto%20para%20mi%20negocio">Quiero esto para mi negocio</a></p>
+    <p class="mono" style="text-align:center;margin-top:1rem"><span style="color:var(--accent)"></span> esto queda funcionando en tu celular · sin comprar ningún sistema</p>
+  </div></div>
+</main>
+
+<div class="wrap"><footer>
+  <span>DORAGON · Claudio Sebastián López · Consultoría de Gestión</span>
+  <span>Huancayo · Junín · Perú — 2026</span>
+</footer></div>
+
+<div class="toast" id="toast"></div>
+<script>
+// Router por hash: #inicio / #portafolio / #demo
+const VIEWS = ['inicio', 'ejemplos', 'portafolio', 'demo'];
+function route(){
+  const v = location.hash.replace('#','') || 'inicio';
+  const cur = VIEWS.includes(v) ? v : 'inicio';
+  for (const name of VIEWS){
+    document.getElementById('v-' + name).classList.toggle('on', name === cur);
+  }
+  document.querySelectorAll('.tabs a').forEach(a =>
+    a.classList.toggle('on', a.dataset.v === cur));
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+
+let t;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(t); t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+</script>
+
+</body>
+</html>

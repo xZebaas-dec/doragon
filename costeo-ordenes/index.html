@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Costeo de órdenes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <script>if (window.self !== window.top) document.documentElement.classList.add('incrustado');</script>
+  <nav class="barra-marca" aria-label="Doragon">
+    <a href="../inicio.html">DORAGON</a>
+    <a href="../micro-apps.html">← Micro apps</a>
+  </nav>
+  <header class="cabecera">
+    <div>
+      <p class="sobretitulo">Micro app · una sola función</p>
+      <h1>Costeo de órdenes</h1>
+    </div>
+    <p class="promesa">Cargue el Excel de órdenes de producción, consumos y estándar de su planta y vea qué órdenes costaron más que el estándar, cuánto y por qué: material, horas o merma. El archivo se procesa en este equipo y no se envía a ningún servidor.</p>
+  </header>
+
+  <main>
+    <section class="panel carga" aria-labelledby="titulo-carga">
+      <h2 id="titulo-carga"><span class="paso">1</span> Cargue su Excel</h2>
+      <p class="ayuda">Un libro con tres hojas: órdenes, consumos y estándar. La primera fila de cada una debe traer los nombres de columna.</p>
+
+      <label class="zona-carga" id="zona-carga" for="archivos">
+        <span class="zona-titulo">Arrastre el archivo aquí</span>
+        <span class="zona-sub">o haga clic para elegirlo</span>
+        <input type="file" id="archivos" accept=".xlsx,.xlsm,.xls">
+      </label>
+      <ul class="lista-archivos" id="lista-archivos" aria-live="polite"></ul>
+
+      <h2><span class="paso">2</span> Tolerancias</h2>
+      <div class="ajustes">
+        <label for="tolerancia-consumo">Sobreconsumo de material que se tolera (%)</label>
+        <input type="number" id="tolerancia-consumo" min="0" max="100" step="1" value="5">
+        <label for="merma-maxima">Merma máxima (%)</label>
+        <input type="number" id="merma-maxima" min="0" max="100" step="0.5" value="3">
+        <label for="rendimiento-minimo">Rendimiento mínimo (%)</label>
+        <input type="number" id="rendimiento-minimo" min="0" max="100" step="1" value="90">
+      </div>
+
+      <div class="acciones">
+        <button type="button" id="boton-limpiar" disabled>Quitar archivo</button>
+        <button type="button" id="boton-ejemplo">Probar con datos de ejemplo</button>
+      </div>
+      <div id="mensajes" role="alert"></div>
+
+      <details class="que-revisa">
+        <summary>Qué necesita y qué revisa</summary>
+        <p><b>Órdenes:</b> OP, producto, fecha, unidades planificadas, buenas, rechazadas y horas reales.</p>
+        <p><b>Consumos:</b> OP, material, cantidad y costo unitario. Una fila por material consumido.</p>
+        <p><b>Estándar:</b> producto, material, cantidad por unidad, costo unitario estándar, horas por unidad y tarifa por hora.</p>
+        <ul>
+          <li>Costo real contra estándar por orden y por producto, separando material y mano de obra.</li>
+          <li>Sobreconsumo de material, precio distinto al estándar, material fuera de la receta.</li>
+          <li>Horas sobre el estándar, merma alta y rendimiento bajo.</li>
+          <li>Productos sin estándar y órdenes sin consumos registrados.</li>
+        </ul>
+        <p>El estándar se calcula sobre las unidades buenas: la merma encarece el costo unitario real.</p>
+      </details>
+    </section>
+
+    <section class="resultados" id="resultados" aria-labelledby="titulo-resultados" hidden>
+      <p class="aviso-demo" id="aviso-demo" hidden>Datos de ejemplo ficticios: la planta, los productos, los materiales y las órdenes son inventados.</p>
+      <h2 id="titulo-resultados"><span class="paso">3</span> Resultado</h2>
+
+      <div class="cifra-principal">
+        <p class="cifra" id="cifra-sobrecosto"></p>
+        <p class="cifra-leyenda" id="leyenda-sobrecosto">sobrecosto frente al estándar</p>
+        <dl class="cifras-secundarias" id="cifras-secundarias"></dl>
+      </div>
+
+      <div class="tramos" id="variaciones" aria-label="De dónde viene la variación"></div>
+      <ul class="notas" id="notas" aria-label="Avisos sobre el archivo"></ul>
+
+      <h3 class="titulo-bloque">Por orden</h3>
+      <div class="tabla-desplazable">
+        <table id="tabla-ordenes">
+          <thead><tr><th>OP</th><th>Producto</th><th class="num">Buenas</th><th class="num">Merma</th><th class="num">Estándar</th><th class="num">Real</th><th class="num">Variación</th><th class="num">Unit. real</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3 class="titulo-bloque">Por producto</h3>
+      <div class="tabla-desplazable">
+        <table id="tabla-productos">
+          <thead><tr><th>Producto</th><th class="num">Órdenes</th><th class="num">Buenas</th><th class="num">Merma</th><th class="num">Estándar</th><th class="num">Real</th><th class="num">Variación</th><th class="num">%</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="detalle-cabecera">
+        <h3>Detalle de hallazgos <span id="conteo-detalle" class="conteo"></span></h3>
+        <div class="filtros">
+          <label for="filtro-severidad">Mostrar</label>
+          <select id="filtro-severidad">
+            <option value="alta-media">Altos y medios</option>
+            <option value="alta">Solo altos</option>
+            <option value="">Todos</option>
+          </select>
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo"></select>
+          <label for="filtro-producto">Producto</label>
+          <select id="filtro-producto"></select>
+        </div>
+      </div>
+      <div class="tabla-desplazable">
+        <table id="tabla-hallazgos">
+          <thead><tr><th>Tipo</th><th>OP</th><th>Producto</th><th>Material</th><th>Detalle</th><th class="num">Monto</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="ayuda" id="aviso-recorte" hidden></p>
+
+      <div class="acciones exportar">
+        <button type="button" id="boton-excel" class="principal">Descargar Excel de costeo</button>
+        <button type="button" id="boton-csv">Descargar hallazgos (CSV)</button>
+        <button type="button" id="boton-imprimir">Imprimir o guardar PDF</button>
+      </div>
+      <p class="ayuda">El Excel trae RESUMEN, POR_ORDEN (material y mano de obra, estándar y real), POR_PRODUCTO y HALLAZGOS.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Herramienta de apoyo. Costea con los consumos y el estándar tal como están en el Excel; no incluye costos indirectos ni reemplaza la contabilidad de costos de su empresa.</p>
+  </footer>
+
+  <script src="vendor/xlsx.full.min.js" onerror="this.remove()"></script>
+  <script src="js/lectura.js"></script>
+  <script src="js/costeo.js"></script>
+  <script src="js/exportar.js"></script>
+  <script src="js/datos-ejemplo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

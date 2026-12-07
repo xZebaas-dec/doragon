@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doragon · Demo Negocio Digital</title>
+<style>
+/* Autocontenido — funciona sin internet, pensado para mostrarse en el celular */
+:root{
+  --bg:#FAF7F1; --card:#FFFFFF; --text:#1A1714; --muted:#6B635B;
+  --rule:#E4DED5; --accent:#C0362E; --ok:#2E7D4F; --warn:#B26A00;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171411; --card:#1F1B17; --text:#F2EDE5; --muted:#A79D91;
+         --rule:#332E28; --accent:#D9564D; --ok:#5BBF8A; --warn:#E0A44C; }
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px 40px;}
+.demo-banner{background:var(--accent);color:#fff;text-align:center;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;padding:6px;}
+header.app{display:flex;justify-content:space-between;align-items:baseline;padding:16px 2px 10px;}
+header.app h1{margin:0;font-size:1.15rem;font-weight:640;}
+header.app .fecha{font-family:var(--mono);font-size:.7rem;color:var(--muted);}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.kpi{background:var(--card);border:1px solid var(--rule);padding:12px 14px;}
+.kpi .lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.kpi .val{font-size:1.45rem;font-weight:640;letter-spacing:-.02em;margin-top:2px;}
+.kpi .sub{font-size:.72rem;color:var(--muted);}
+.kpi .val.ok{color:var(--ok);} .kpi .val.warn{color:var(--warn);} .kpi .val.bad{color:var(--accent);}
+section{margin-top:22px;}
+section h2{font-size:.78rem;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);border-top:1px solid var(--rule);padding-top:10px;margin:0 0 10px;}
+/* gráfico de barras CSS */
+.chart{display:flex;align-items:flex-end;gap:8px;height:110px;background:var(--card);
+  border:1px solid var(--rule);padding:14px 14px 8px;}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;}
+.bar i{display:block;width:100%;background:var(--text);opacity:.82;}
+.bar.hoy i{background:var(--accent);opacity:1;}
+.bar b{font-family:var(--mono);font-size:.6rem;color:var(--muted);font-weight:400;}
+/* listas */
+.list{background:var(--card);border:1px solid var(--rule);}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px 14px;border-bottom:1px solid var(--rule);}
+.item:last-child{border-bottom:0;}
+.item .who{min-width:0;}
+.item .who b{display:block;font-weight:600;font-size:.9rem;}
+.item .who span{font-size:.72rem;color:var(--muted);}
+.item .amt{font-family:var(--mono);font-size:.9rem;white-space:nowrap;}
+.item .amt.bad{color:var(--accent);}
+.item button{font-family:var(--sans);font-size:.72rem;border:1px solid var(--rule);
+  background:transparent;color:var(--text);padding:5px 9px;cursor:pointer;white-space:nowrap;}
+.item button:active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.stock .item i.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none;}
+.stock .item i.dot.bad{background:var(--accent);}
+.cuadre{background:var(--card);border:1px solid var(--rule);padding:12px 14px;}
+.cuadre .fila{display:flex;justify-content:space-between;padding:4px 0;font-size:.88rem;}
+.cuadre .fila b{font-family:var(--mono);font-weight:500;}
+.cuadre .fila.total{border-top:1px solid var(--rule);margin-top:6px;padding-top:8px;font-weight:600;}
+.cuadre .fila.total b{color:var(--ok);}
+.pie{margin-top:30px;text-align:center;font-family:var(--mono);font-size:.65rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.pie .yo{color:var(--accent);}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);
+  background:var(--text);color:var(--bg);padding:10px 18px;font-size:.8rem;border-radius:3px;
+  transition:transform .3s;max-width:90%;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">Demo · datos de ejemplo · así se ve tu negocio ordenado</div>
+
+<div class="wrap">
+
+  <header class="app">
+    <h1>Bodega Los Andes</h1>
+    <span class="fecha">Sábado 09 · 6:45 p. m.</span>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Ventas de hoy</div><div class="val">S/ 487</div><div class="sub">+12% vs. sábado pasado</div></div>
+    <div class="kpi"><div class="lbl">Semana</div><div class="val">S/ 3,215</div><div class="sub">meta: S/ 3,500</div></div>
+    <div class="kpi"><div class="lbl">Fiados por cobrar</div><div class="val warn">S/ 1,240</div><div class="sub">9 personas · 3 atrasadas</div></div>
+    <div class="kpi"><div class="lbl">Cuadre Yape vs. caja</div><div class="val ok">S/ 0</div><div class="sub">todo cuadrado hoy ✓</div></div>
+  </div>
+
+  <section>
+    <h2>Ventas de la semana</h2>
+    <div class="chart">
+      <div class="bar"><i style="height:52%"></i><b>Lu</b></div>
+      <div class="bar"><i style="height:44%"></i><b>Ma</b></div>
+      <div class="bar"><i style="height:58%"></i><b>Mi</b></div>
+      <div class="bar"><i style="height:47%"></i><b>Ju</b></div>
+      <div class="bar"><i style="height:72%"></i><b>Vi</b></div>
+      <div class="bar hoy"><i style="height:88%"></i><b>Sá</b></div>
+      <div class="bar"><i style="height:8%"></i><b>Do</b></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Fiados — cobrar primero</h2>
+    <div class="list">
+      <div class="item">
+        <div class="who"><b>Sra. Carmen Q.</b><span>S/ 285 · hace 24 días</span></div>
+        <span class="amt bad">S/ 285</span>
+        <button onclick="toast('Recordatorio enviado por WhatsApp a Sra. Carmen ✓')">Recordar</button>
+      </div>
+      <div class="item">
+        <div class="who"><b>Taller Huamán</b><span>S/ 420 · hace 18 días</span></div>
+        <span class="amt bad">S/ 420</span>
+        <button onclick="toast('Recordatorio enviado por WhatsApp a Taller Huamán ✓')">Recordar</button>
+      </div>
+      <div class="item">
+        <div class="who"><b>Don Julio (menú)</b><span>S/ 160 · hace 12 días</span></div>
+        <span class="amt">S/ 160</span>
+        <button onclick="toast('Recordatorio enviado por WhatsApp a Don Julio ✓')">Recordar</button>
+      </div>
+      <div class="item">
+        <div class="who"><b>Otros 6 clientes</b><span>al día o con menos de 7 días</span></div>
+        <span class="amt">S/ 375</span>
+        <button onclick="toast('Lista completa de fiados abierta')">Ver todos</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cuadre de caja — hoy</h2>
+    <div class="cuadre">
+      <div class="fila"><span>Efectivo contado</span><b>S/ 213.50</b></div>
+      <div class="fila"><span>Yape</span><b>S/ 224.00</b></div>
+      <div class="fila"><span>Plin</span><b>S/ 49.50</b></div>
+      <div class="fila total"><span>Total vs. registrado (S/ 487.00)</span><b>cuadra ✓</b></div>
+    </div>
+  </section>
+
+  <section class="stock">
+    <h2>Alertas de stock</h2>
+    <div class="list">
+      <div class="item"><i class="dot bad"></i><div class="who"><b>Leche Gloria tarro</b><span>quedan 4 · se vende ~9/día</span></div><span class="amt bad">pedir hoy</span></div>
+      <div class="item"><i class="dot bad"></i><div class="who"><b>Arroz Costeño 5 kg</b><span>quedan 2 sacos</span></div><span class="amt bad">pedir hoy</span></div>
+      <div class="item"><i class="dot"></i><div class="who"><b>Aceite Primor 1 L</b><span>quedan 7 · alcanza 3 días</span></div><span class="amt">esta semana</span></div>
+      <div class="item"><i class="dot"></i><div class="who"><b>Gaseosa 3 L surtida</b><span>quedan 11</span></div><span class="amt">esta semana</span></div>
+    </div>
+  </section>
+
+  <div class="pie"> DORAGON · esto queda funcionando en tu celular<br/>sin comprar ningún sistema</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+let t;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(t); t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+</script>
+
+</body>
+</html>

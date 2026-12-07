@@ -1,0 +1,11 @@
+{
+  "name": "liquidador-viajes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Liquidación de viajes de transporte de carga desde un Excel: margen por viaje, unidad y conductor, qué facturar con IGV y detracción, y qué revisar. Corre en el navegador, sin red.",
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=js/lectura.js --test-coverage-include=js/liquidacion.js --test-coverage-include=js/exportar.js",
+    "ejemplo": "node scripts/generar-ejemplo.js"
+  }
+}

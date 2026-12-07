@@ -1,0 +1,11 @@
+{
+  "name": "cobranzas-vencidas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Antigüedad de cuentas por cobrar desde el Excel de facturas y cobros: quién debe, desde cuándo y a quién cobrar primero. Corre en el navegador, sin red.",
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=js/lectura.js --test-coverage-include=js/antiguedad.js --test-coverage-include=js/exportar.js",
+    "ejemplo": "node scripts/generar-ejemplo.js"
+  }
+}

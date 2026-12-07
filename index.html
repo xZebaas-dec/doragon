@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doragon · Suite de documentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..144,400..600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@500;700&display=swap" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..144,400..600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@500;700&display=swap" /></noscript>
+<link rel="stylesheet" href="doragon.css" />
+<script>
+  // En la raíz del sitio publicado la portada es inicio.html; este índice interno se abre con ?indice=1.
+  if (!/[?&]indice=1/.test(location.search) && /github\.io$/.test(location.hostname)) location.replace('inicio.html');
+</script>
+<style>
+  body{background:var(--washi);}
+  .hub{max-width:980px;margin:0 auto;padding:clamp(2rem,5vw,5rem) clamp(1.25rem,4vw,3rem);}
+  .hub__head{display:flex;align-items:center;gap:16px;padding-bottom:1.5rem;border-bottom:2px solid var(--sumi);}
+  .hub__head .wm{font-size:30px;font-weight:600;letter-spacing:.14em;line-height:1;}
+  .hub__head .wm small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.28em;color:var(--muted);margin-top:6px;}
+  .hub h1{font-size:clamp(2rem,1rem+4vw,3.4rem);font-weight:640;letter-spacing:-.04em;line-height:1;margin:2.5rem 0 .5rem;}
+  .hub .sub{color:var(--muted);font-size:1.15rem;max-width:52ch;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:3rem;}
+  .card{background:var(--washi);padding:1.8rem 1.6rem;text-decoration:none;color:var(--sumi);display:flex;flex-direction:column;gap:.6rem;transition:background .2s;min-height:200px;}
+  .card:hover{background:#fff;}
+  .card .n{font-family:var(--mono);font-size:11px;color:var(--shu);letter-spacing:.12em;}
+  .card h2{margin:0;font-size:1.25rem;}
+  .card p{margin:0;font-size:13px;color:var(--muted);flex:1;}
+  .card .go{font-family:var(--mono);font-size:12px;color:var(--shu);}
+  .foot{margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;}
+</style>
+</head>
+<body>
+<div class="hub">
+  <div class="hub__head">
+    <svg width="50" height="50" viewBox="0 0 64 64" aria-hidden="true" style="color:var(--sumi)">
+      <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.18"/>
+      <g stroke="currentColor" stroke-width="1.5" opacity="0.34" stroke-linecap="square">
+        <line x1="32" y1="3" x2="32" y2="9"/><line x1="61" y1="32" x2="55" y2="32"/>
+        <line x1="32" y1="61" x2="32" y2="55"/><line x1="3" y1="32" x2="9" y2="32"/></g>
+      <path d="M32 8 L26 32 L38 32 Z" fill="#C0362E"/>
+      <path d="M32 56 L26 32 L38 32 Z" fill="currentColor"/>
+      <circle cx="32" cy="32" r="2.4" fill="currentColor"/>
+    </svg>
+    <div class="wm">DORAGON<small>CONSULTORÍA DE GESTIÓN</small></div>
+  </div>
+
+  <h1>Suite de documentos</h1>
+  <p class="sub">Plantillas listas para tu operación diaria, en la identidad de Doragon. Ábrelas, reemplaza los campos resaltados y descarga el PDF.</p>
+
+  <div class="cards">
+    <a class="card" href="propuesta.html">
+      <span class="n">01 · pre-venta</span>
+      <h2>Propuesta</h2>
+      <p>One-pager profesional: contexto, objetivos, enfoque, entregables, cronograma e inversión (sin IGV).</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="tarifario.html">
+      <span class="n">02 · pre-venta</span>
+      <h2>Tarifario</h2>
+      <p>Líneas de servicio y modalidades de cobro (proyecto / hora / retainer), con notas tributarias 4ta categoría.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="contrato.html">
+      <span class="n">03 · cierre</span>
+      <h2>Contrato</h2>
+      <p>Locación de servicios (Código Civil art. 1764°+): 17 cláusulas, naturaleza civil, RHE y anexo de entregables.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="cotizador.html">
+      <span class="n">04 · cobro</span>
+      <h2>Cotizador →</h2>
+      <p>Genera cotizaciones y recibos con marca, retención 8% y exportación a PDF. (Herramienta aparte.)</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="diagnostico-express.html">
+      <span class="n">05 · campo · mype</span>
+      <h2>Diagnóstico exprés</h2>
+      <p>Guion de visita de 60–90 min con checklist de digitalización en 6 áreas, preguntas por rubro y cierre con oferta.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="propuesta-mype.html">
+      <span class="n">06 · pre-venta · mype</span>
+      <h2>Propuesta MYPE</h2>
+      <p>Propuesta de 1 página en lenguaje llano: dolores encontrados, entregables, precio cerrado y pago por Yape/RHE.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="landing.html">
+      <span class="n">07 · captación</span>
+      <h2>Landing</h2>
+      <p>«¿Todavía apuntas tus ventas en un cuaderno?» — página de captación autocontenida (funciona sin internet) con precios y CTA a WhatsApp.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="mapa-prospectos.html">
+      <span class="n">08 · prospección</span>
+      <h2>Mapa de prospectos</h2>
+      <p>Rubros priorizados, circuitos de visita por zona (Huancayo · El Tambo · Chilca), rutina semanal y tabla de seguimiento.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="guion-llamada-contables.html">
+      <span class="n">09 · prospección</span>
+      <h2>Guion de llamada — contables</h2>
+      <p>Guion telefónico para estudios contables: apertura, sondeo, ruta cliente / ruta alianza, objeciones y cierre con doble alternativa.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="demo-negocio-digital.html">
+      <span class="n">10 · venta en campo</span>
+      <h2>Demo Negocio Digital</h2>
+      <p>«Bodega Los Andes»: ventas, fiados, cuadre Yape y stock con datos de ejemplo. Para mostrar en el celular durante la visita (funciona sin internet).</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="portafolio.html">
+      <span class="n">11 · credibilidad</span>
+      <h2>Portafolio</h2>
+      <p>Casos reales anonimizados (consolidación de facturación, auditoría de valorizaciones) + herramientas propias. Enlazado desde la landing.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="doragon-kit.html">
+      <span class="n">12 · todo-en-uno ★</span>
+      <h2>Kit completo</h2>
+      <p>Un solo archivo con 3 vistas: Inicio (servicios y precios), Portafolio y Demo. El que va al celular y el que se publica como link único.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="demo-mejora-continua.html">
+      <span class="n">13 · venta · mejora continua</span>
+      <h2>Demo Mejora Continua</h2>
+      <p>Análisis VSM real calculado por el motor AuditFlow: lead time, esperas, variantes, plan kaizen y estado futuro (−57% de lead time).</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="demo-explorador-procesos.html">
+      <span class="n">14 · venta · procesos</span>
+      <h2>Explorador de procesos</h2>
+      <p>Prototipo interactivo de process mining empaquetado en un solo archivo. Para demo a estudios contables y empresas medianas.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="portfolio-en.html">
+      <span class="n">15 · pista remota (H5)</span>
+      <h2>Portfolio EN</h2>
+      <p>One-pager en inglés para el experimento remoto del modelo: servicios, 2 casos con números y CTA por correo. «Messy data in. Decisions out.»</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="demo-digitalizacion-automatizacion.html">
+      <span class="n">16 · venta · antes/después</span>
+      <h2>Digitalización + Automatización</h2>
+      <p>Ejemplos «así queda»: del cuaderno al celular, flujogramas en plataforma central con vigencias, cobranza automática y reportes que llegan solos.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="inicio.html">
+      <span class="n">17 · captación ★</span>
+      <h2>Inicio Doragon</h2>
+      <p>Página de entrada única: dos puertas (negocio y empresa), la escalera de 4 servicios con precios y el trabajo hecho.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="micro-apps.html">
+      <span class="n">18 · captación · empresas</span>
+      <h2>Micro apps</h2>
+      <p>Propuesta para empresas con la operación en Excel: proceso de 10 días, oferta y las cinco demos.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="auditor-fletes/index.html?demo=1">
+      <span class="n">19 · venta · micro app</span>
+      <h2>Auditor de fletes</h2>
+      <p>Cruza facturas de flete contra tarifario, despachos y detracción. Lee Excel y CSV, corre sin internet. 42 pruebas automáticas.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="validador-consolidados/index.html?demo=1">
+      <span class="n">20 · venta · micro app</span>
+      <h2>Validador de consolidados</h2>
+      <p>Filas ocultas, duplicados entre quincenas, fechas fuera de periodo y totales que no cuadran. 36 pruebas automáticas.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="cobranzas-vencidas/index.html?demo=1">
+      <span class="n">21 · venta · micro app</span>
+      <h2>Cobranzas vencidas</h2>
+      <p>Antigüedad de cartera en cuatro tramos, prioridad de cobro y recordatorio listo para copiar. 31 pruebas automáticas.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="liquidador-viajes/index.html?demo=1">
+      <span class="n">22 · venta · micro app</span>
+      <h2>Liquidador de viajes</h2>
+      <p>Margen por viaje, unidad y conductor; qué facturar con IGV y detracción. 27 pruebas automáticas.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="costeo-ordenes/index.html?demo=1">
+      <span class="n">23 · venta · micro app</span>
+      <h2>Costeo de órdenes</h2>
+      <p>Costo real contra estándar por orden de producción: material, horas, merma y rendimiento. 20 pruebas automáticas.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="validacion/fase-4-plan-de-validacion.md">
+      <span class="n">24 · validación</span>
+      <h2>Plan de validación de fletes</h2>
+      <p>10 entrevistas con guion, mensajes de primer contacto, preventa y umbrales. En la misma carpeta: estudio de mercado y dos listas de prospectos.</p>
+      <span class="go">Abrir →</span>
+    </a>
+  </div>
+
+  <div class="foot">
+    <span>DORAGON · flujo MYPE: diagnóstico exprés → propuesta 1 pág. → digitalización → automatización → mejora continua</span>
+    <span>v2 · 2026 · Huancayo, Perú</span>
+  </div>
+</div>
+</body>
+</html>

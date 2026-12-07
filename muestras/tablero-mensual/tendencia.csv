@@ -1,0 +1,25 @@
+mes,indicador,sentido,meta,valor
+2026-06,Días de la entrega al cobro,menor,20,33
+2026-07,Días de la entrega al cobro,menor,20,32
+2026-08,Días de la entrega al cobro,menor,20,32
+2026-09,Días de la entrega al cobro,menor,20,32
+2026-10,Días de la entrega al cobro,menor,20,31
+2026-11,Días de la entrega al cobro,menor,20,32
+2026-06,Facturas rechazadas por el cliente,menor,2,8.6
+2026-07,Facturas rechazadas por el cliente,menor,2,9.4
+2026-08,Facturas rechazadas por el cliente,menor,2,8.9
+2026-09,Facturas rechazadas por el cliente,menor,2,9.2
+2026-10,Facturas rechazadas por el cliente,menor,2,8.8
+2026-11,Facturas rechazadas por el cliente,menor,2,9.0
+2026-06,Entregas a tiempo,mayor,95,89.5
+2026-07,Entregas a tiempo,mayor,95,90.1
+2026-08,Entregas a tiempo,mayor,95,91.0
+2026-09,Entregas a tiempo,mayor,95,90.6
+2026-10,Entregas a tiempo,mayor,95,91.8
+2026-11,Entregas a tiempo,mayor,95,92.4
+2026-06,Rendimiento de combustible,mayor,14,13.1
+2026-07,Rendimiento de combustible,mayor,14,13.0
+2026-08,Rendimiento de combustible,mayor,14,13.3
+2026-09,Rendimiento de combustible,mayor,14,13.4
+2026-10,Rendimiento de combustible,mayor,14,13.5
+2026-11,Rendimiento de combustible,mayor,14,13.6

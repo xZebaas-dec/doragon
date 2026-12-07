@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra · Tablero de cobranzas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --papel:#FAF7F1; --superficie:#FFFFFF; --tinta:#1A1714; --suave:#5E5750; --linea:#E4DED5; --linea-fuerte:#CFC7BB;
+  --rojo:#C0362E; --rojo-suave:#F8E6E3; --ambar:#8A5200; --ambar-suave:#F6ECD9; --ok:#2A7349; --ok-suave:#E3F1E8;
+  --sans:"Inter","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace; color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;}
+p,h1,h2,h3{margin:0;}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px;}
+[hidden]{display:none !important;}
+.envoltura{max-width:1180px;margin:0 auto;padding:clamp(1rem,3vw,2rem);display:grid;gap:1.25rem;}
+.muestra{padding:.55rem .9rem;border:1px dashed var(--ambar);background:var(--ambar-suave);color:var(--ambar);font-weight:600;font-size:.95rem;}
+.cabecera{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:.75rem 2rem;}
+.cabecera h1{font-size:clamp(1.5rem,1rem + 1.8vw,2.2rem);font-weight:650;letter-spacing:-.03em;line-height:1.1;}
+.cabecera p{color:var(--suave);}
+.corte{font:600 .9rem/1.4 var(--mono);color:var(--suave);}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);}
+.kpi{background:var(--superficie);padding:.9rem 1rem;display:grid;gap:.15rem;}
+.kpi span{color:var(--suave);font-size:.95rem;}
+.kpi b{font-size:clamp(1.4rem,1rem + 1.4vw,2rem);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.kpi small{color:var(--suave);font-size:.875rem;}
+.kpi.mal b{color:var(--rojo);}
+.dos{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.25rem;align-items:start;}
+.tarjeta{background:var(--superficie);border:1px solid var(--linea);padding:1rem 1.1rem;display:grid;gap:.75rem;}
+.tarjeta h2{font-size:1.05rem;font-weight:650;}
+.tramos{display:grid;gap:.35rem;}
+.tramo{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 8.5rem;gap:.75rem;align-items:center;min-height:44px;padding:0 .4rem;border:0;background:transparent;text-align:left;width:100%;}
+.tramo .pista{height:18px;background:var(--linea);}
+.tramo .pista i{display:block;height:100%;}
+.tramo .v{font:600 .95rem/1.2 var(--mono);text-align:right;font-variant-numeric:tabular-nums;}
+.tramo[aria-pressed="true"]{background:var(--papel);outline:2px solid var(--tinta);}
+.clientes{display:grid;gap:.3rem;}
+.cliente{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .75rem;padding:.35rem 0;border-top:1px solid var(--linea);}
+.cliente .pista{grid-column:1/-1;height:8px;background:var(--linea);}
+.cliente .pista i{display:block;height:100%;background:var(--tinta);opacity:.6;}
+.cliente .v{font:600 .92rem/1.4 var(--mono);font-variant-numeric:tabular-nums;}
+.filtros{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;}
+.filtros button{min-height:44px;padding:0 .9rem;border:1px solid var(--linea-fuerte);background:var(--superficie);font-weight:600;font-size:.95rem;}
+.filtros button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta);}
+.filtros input{min-height:44px;flex:1;min-width:12rem;padding:0 .8rem;border:1px solid var(--linea-fuerte);background:var(--superficie);font:inherit;}
+.tabla-marco{overflow-x:auto;background:var(--superficie);border:1px solid var(--linea);}
+table{width:100%;border-collapse:collapse;font-size:.95rem;}
+th{text-align:left;font-weight:600;font-size:.875rem;color:var(--suave);padding:.6rem .75rem;border-bottom:1px solid var(--tinta);white-space:nowrap;}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--linea);vertical-align:middle;}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;}
+td.f{font-family:var(--mono);white-space:nowrap;}
+tr.pagada td{color:var(--suave);text-decoration:line-through;}
+tr.pagada td:last-child{text-decoration:none;}
+.chip{display:inline-block;padding:.15rem .5rem;font-weight:600;font-size:.85rem;white-space:nowrap;}
+.chip.ok{background:var(--ok-suave);color:var(--ok);}
+.chip.ambar{background:var(--ambar-suave);color:var(--ambar);}
+.chip.rojo{background:var(--rojo-suave);color:var(--rojo);}
+.chip.gris{background:var(--linea);color:var(--suave);}
+.accion{min-height:40px;padding:0 .75rem;border:1px solid var(--tinta);background:transparent;font-weight:600;font-size:.875rem;white-space:nowrap;}
+.vacio{padding:1.25rem;color:var(--suave);text-align:center;}
+.panel{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--superficie);border-top:3px solid var(--tinta);box-shadow:0 -12px 30px rgba(0,0,0,.18);}
+.panel .dentro{max-width:1180px;margin:0 auto;padding:1rem clamp(1rem,3vw,2rem) 1.25rem;display:grid;gap:.75rem;}
+.panel h2{font-size:1.1rem;font-weight:650;}
+.panel textarea{width:100%;min-height:7.5rem;padding:.75rem;border:1px solid var(--linea-fuerte);font:inherit;line-height:1.45;resize:vertical;}
+.botones{display:flex;flex-wrap:wrap;gap:.5rem;}
+.btn{min-height:48px;padding:0 1.1rem;border:1px solid var(--tinta);background:transparent;font-weight:650;}
+.btn.fuerte{background:var(--ok);border-color:var(--ok);color:#fff;}
+.btn.rojo{border-color:var(--rojo);color:var(--rojo);}
+.nota{color:var(--suave);font-size:.92rem;}
+.pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;color:var(--suave);font-size:.92rem;border-top:1px solid var(--linea);padding-top:1rem;margin-bottom:10rem;}
+@media (max-width:900px){ .dos{grid-template-columns:minmax(0,1fr);} .kpis{grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media (max-width:560px){ .tramo{grid-template-columns:6rem minmax(0,1fr);} .tramo .v{grid-column:1/-1;text-align:left;} }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <p class="muestra">Muestra con datos ficticios. Así se ve la herramienta que se entrega en el servicio de Automatizaciones: funciona, puede probarla.</p>
+
+  <header class="cabecera">
+    <div>
+      <h1>Tablero de cobranzas</h1>
+      <p>Carga Andina del Centro S.A.C. (empresa ficticia) · Lee el Excel de facturas y ordena qué cobrar primero.</p>
+    </div>
+    <p class="corte" id="corte"></p>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Resumen de la cartera"></section>
+
+  <div class="dos">
+    <section class="tarjeta" aria-labelledby="t-tramos">
+      <h2 id="t-tramos">Cartera por antigüedad · toque un tramo para filtrar</h2>
+      <div class="tramos" id="tramos"></div>
+    </section>
+    <section class="tarjeta" aria-labelledby="t-clientes">
+      <h2 id="t-clientes">Quién debe más</h2>
+      <div class="clientes" id="clientes"></div>
+    </section>
+  </div>
+
+  <section class="filtros" aria-label="Filtros">
+    <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+    <button type="button" data-filtro="vencidas" aria-pressed="false">Vencidas</button>
+    <button type="button" data-filtro="porvencer" aria-pressed="false">Por vencer</button>
+    <button type="button" data-filtro="detraccion" aria-pressed="false">Detracción por verificar</button>
+    <input type="search" id="buscar" placeholder="Buscar cliente o factura" aria-label="Buscar cliente o factura">
+  </section>
+
+  <div class="tabla-marco">
+    <table>
+      <thead><tr><th>Factura</th><th>Cliente</th><th>Vence</th><th class="n">Monto</th><th>Estado</th><th>Detracción 4 %</th><th>Acción</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </div>
+  <p class="nota" id="conteo"></p>
+
+  <footer class="pie">
+    <span>En la versión instalada, el tablero se actualiza solo cada mañana desde el Excel de facturación y envía el resumen a gerencia por WhatsApp.</span>
+    <span>Claudio López · Consultor en procesos · WhatsApp 980 443 485</span>
+  </footer>
+</div>
+
+<div class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="panel-titulo" hidden>
+  <div class="dentro">
+    <h2 id="panel-titulo"></h2>
+    <textarea id="mensaje" aria-label="Mensaje de recordatorio"></textarea>
+    <div class="botones">
+      <button type="button" class="btn fuerte" id="whatsapp">Abrir en WhatsApp</button>
+      <button type="button" class="btn" id="copiar">Copiar mensaje</button>
+      <button type="button" class="btn" id="pagada">Marcar como pagada</button>
+      <button type="button" class="btn rojo" id="cerrar">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', maximumFractionDigits: 0 });
+  const crear = (etiqueta, texto, clase) => { const n = document.createElement(etiqueta); if (texto !== undefined) n.textContent = String(texto); if (clase) n.className = clase; return n; };
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+  const dia = (iso) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 864e5;
+  const fecha = (n) => { const d = new Date(n * 864e5); return `${d.getUTCDate()} ${MESES.at(d.getUTCMonth())}`; };
+
+  /* Fecha de corte fija para la muestra; en la versión instalada es la fecha del día. */
+  const HOY = dia('2026-12-04');
+  const TASA_DETRACCION = 0.04;
+
+  /* Clientes ficticios y su crédito pactado en días. */
+  const CLIENTES = Object.freeze({
+    agro: { nombre: 'Agroandina Valle Alto SAC', credito: 15 },
+    quillca: { nombre: 'Distribuidora Quillca EIRL', credito: 30 },
+    puna: { nombre: 'Ferretera Puna Norte SAC', credito: 15 },
+    sicaya: { nombre: 'Molinos Sicaya Grande SAC', credito: 30 },
+    ruta: { nombre: 'Constructora Ruta Verde SAC', credito: 30 },
+    lacteos: { nombre: 'Lácteos Altoandino SAC', credito: 15 },
+    kimiri: { nombre: 'Maderera Kimiri Sur SAC', credito: 15 },
+    tulumayo: { nombre: 'Embotelladora Tulumayo SAC', credito: 30 },
+  });
+
+  /* [factura, cliente, emisión, monto con IGV, detracción depositada] — datos ficticios. */
+  const FACTURAS = [
+    ['F001-01760', 'kimiri', '2026-09-08', 1947, false], ['F001-01781', 'sicaya', '2026-09-22', 2360, true],
+    ['F001-01790', 'ruta', '2026-09-28', 3540, false], ['F001-01802', 'quillca', '2026-10-06', 1770, true],
+    ['F001-01811', 'agro', '2026-10-14', 1180, true], ['F001-01818', 'puna', '2026-10-21', 1416, false],
+    ['F001-01826', 'tulumayo', '2026-10-27', 2950, true], ['F001-01833', 'lacteos', '2026-11-03', 1298, true],
+    ['F001-01839', 'kimiri', '2026-11-07', 2124, false], ['F001-01845', 'sicaya', '2026-11-10', 1888, true],
+    ['F001-01851', 'agro', '2026-11-12', 1062, true], ['F001-01858', 'ruta', '2026-11-14', 4130, true],
+    ['F001-01864', 'quillca', '2026-11-18', 1534, true], ['F001-01870', 'puna', '2026-11-20', 1180, true],
+    ['F001-01877', 'lacteos', '2026-11-21', 1416, true], ['F001-01883', 'tulumayo', '2026-11-24', 2714, true],
+    ['F001-01890', 'kimiri', '2026-11-25', 1770, true], ['F001-01896', 'agro', '2026-11-27', 1357, true],
+    ['F001-01903', 'sicaya', '2026-11-28', 2006, true], ['F001-01909', 'quillca', '2026-12-01', 1652, true],
+    ['F001-01915', 'ruta', '2026-12-02', 3186, true], ['F001-01921', 'lacteos', '2026-12-03', 1121, true],
+  ].map(([numero, cliente, emision, monto, detraccion]) => {
+    const vence = dia(emision) + CLIENTES[cliente].credito;
+    return { numero, cliente, emision: dia(emision), vence, monto, detraccion, atraso: HOY - vence, pagada: false };
+  });
+
+  const TRAMOS = [
+    { clave: 'porvencer', nombre: 'Por vencer', dentro: (f) => f.atraso <= 0, color: 'var(--ok)' },
+    { clave: '1-15', nombre: '1 a 15 días', dentro: (f) => f.atraso >= 1 && f.atraso <= 15, color: 'var(--ambar)' },
+    { clave: '16-30', nombre: '16 a 30 días', dentro: (f) => f.atraso >= 16 && f.atraso <= 30, color: 'var(--rojo)' },
+    { clave: '31-60', nombre: '31 a 60 días', dentro: (f) => f.atraso >= 31 && f.atraso <= 60, color: 'var(--rojo)' },
+    { clave: '60+', nombre: 'Más de 60', dentro: (f) => f.atraso > 60, color: 'var(--tinta)' },
+  ];
+
+  let filtro = 'todas';
+  let tramo = null;
+  let elegida = null;
+  const pendientes = () => FACTURAS.filter((f) => !f.pagada);
+  const suma = (lista) => lista.reduce((t, f) => t + f.monto, 0);
+
+  function estado(f) {
+    if (f.pagada) return ['Pagada', 'gris'];
+    if (f.atraso > 30) return [`Vencida hace ${f.atraso} días`, 'rojo'];
+    if (f.atraso > 0) return [`Vencida hace ${f.atraso} ${f.atraso === 1 ? 'día' : 'días'}`, 'ambar'];
+    if (f.atraso === 0) return ['Vence hoy', 'ambar'];
+    return [`Vence en ${-f.atraso} ${f.atraso === -1 ? 'día' : 'días'}`, 'ok'];
+  }
+
+  function pintarKpis() {
+    const lista = pendientes();
+    const vencidas = lista.filter((f) => f.atraso > 0);
+    const sinDetraccion = lista.filter((f) => !f.detraccion);
+    const atrasoProm = vencidas.length ? Math.round(vencidas.reduce((t, f) => t + f.atraso, 0) / vencidas.length) : 0;
+    const datos = [
+      ['Por cobrar', soles.format(suma(lista)), `${lista.length} facturas`, ''],
+      ['Vencido', soles.format(suma(vencidas)), `${vencidas.length} facturas · ${Math.round((suma(vencidas) / (suma(lista) || 1)) * 100)} % de la cartera`, 'mal'],
+      ['Atraso promedio', `${atrasoProm} días`, 'de las facturas vencidas', atrasoProm > 15 ? 'mal' : ''],
+      ['Detracción por verificar', soles.format(Math.round(suma(sinDetraccion) * TASA_DETRACCION)), `${sinDetraccion.length} facturas sin depósito encontrado`, sinDetraccion.length ? 'mal' : ''],
+    ];
+    $('kpis').replaceChildren(...datos.map(([titulo, valor, nota, clase]) => {
+      const caja = crear('div', undefined, 'kpi ' + clase);
+      caja.append(crear('span', titulo), crear('b', valor), crear('small', nota));
+      return caja;
+    }));
+  }
+
+  function pintarTramos() {
+    const lista = pendientes();
+    const maximo = Math.max(...TRAMOS.map((t) => suma(lista.filter(t.dentro))), 1);
+    $('tramos').replaceChildren(...TRAMOS.map((t) => {
+      const delTramo = lista.filter(t.dentro);
+      const boton = crear('button', undefined, 'tramo');
+      boton.type = 'button';
+      boton.setAttribute('aria-pressed', String(tramo === t.clave));
+      const pista = crear('span', undefined, 'pista');
+      const relleno = crear('i');
+      relleno.style.width = `${(suma(delTramo) / maximo) * 100}%`;
+      relleno.style.background = t.color;
+      pista.append(relleno);
+      boton.append(crear('span', t.nombre), pista, crear('span', `${soles.format(suma(delTramo))} · ${delTramo.length}`, 'v'));
+      boton.addEventListener('click', () => { tramo = tramo === t.clave ? null : t.clave; pintarTodo(); });
+      return boton;
+    }));
+  }
+
+  function pintarClientes() {
+    const porCliente = Object.entries(CLIENTES).map(([clave, c]) => ({ nombre: c.nombre, monto: suma(pendientes().filter((f) => f.cliente === clave)), vencido: suma(pendientes().filter((f) => f.cliente === clave && f.atraso > 0)) }))
+      .filter((c) => c.monto > 0).sort((a, b) => b.monto - a.monto).slice(0, 5);
+    const maximo = porCliente.length ? porCliente[0].monto : 1;
+    $('clientes').replaceChildren(...porCliente.map((c) => {
+      const fila = crear('div', undefined, 'cliente');
+      const pista = crear('span', undefined, 'pista');
+      const relleno = crear('i');
+      relleno.style.width = `${(c.monto / maximo) * 100}%`;
+      pista.append(relleno);
+      fila.append(crear('span', c.nombre), crear('span', soles.format(c.monto), 'v'), pista);
+      if (c.vencido > 0) fila.append(crear('small', `${soles.format(c.vencido)} vencido`, 'nota'));
+      return fila;
+    }));
+  }
+
+  function visibles() {
+    const texto = $('buscar').value.trim().toLowerCase();
+    return FACTURAS.filter((f) => {
+      if (filtro === 'vencidas' && !(f.atraso > 0 && !f.pagada)) return false;
+      if (filtro === 'porvencer' && !(f.atraso <= 0 && !f.pagada)) return false;
+      if (filtro === 'detraccion' && !(f.detraccion === false && !f.pagada)) return false;
+      if (tramo) { const t = TRAMOS.find((x) => x.clave === tramo); if (f.pagada || !t.dentro(f)) return false; }
+      if (texto && !(`${f.numero} ${CLIENTES[f.cliente].nombre}`.toLowerCase().includes(texto))) return false;
+      return true;
+    }).sort((a, b) => (a.pagada - b.pagada) || (b.atraso - a.atraso));
+  }
+
+  function pintarFilas() {
+    const lista = visibles();
+    if (!lista.length) {
+      const fila = crear('tr');
+      const celda = crear('td', 'No hay facturas con este filtro.', 'vacio');
+      celda.colSpan = 7;
+      fila.append(celda);
+      $('filas').replaceChildren(fila);
+    } else {
+      $('filas').replaceChildren(...lista.map((f) => {
+        const fila = crear('tr', undefined, f.pagada ? 'pagada' : '');
+        const [texto, clase] = estado(f);
+        const celdaEstado = crear('td');
+        celdaEstado.append(crear('span', texto, 'chip ' + clase));
+        const celdaDet = crear('td');
+        celdaDet.append(crear('span', f.detraccion ? 'Depositada' : 'Por verificar', 'chip ' + (f.detraccion ? 'ok' : 'ambar')));
+        const celdaAccion = crear('td');
+        if (!f.pagada) {
+          const boton = crear('button', 'Recordatorio', 'accion');
+          boton.type = 'button';
+          boton.addEventListener('click', () => abrir(f));
+          celdaAccion.append(boton);
+        }
+        fila.append(crear('td', f.numero, 'f'), crear('td', CLIENTES[f.cliente].nombre), crear('td', fecha(f.vence)), crear('td', soles.format(f.monto), 'n'), celdaEstado, celdaDet, celdaAccion);
+        return fila;
+      }));
+    }
+    $('conteo').textContent = `Mostrando ${lista.length} de ${FACTURAS.length} facturas. Ordenadas por días de atraso: arriba, lo que hay que cobrar primero.`;
+  }
+
+  /* Mensaje según el atraso: más firme cuanto más vencida está la factura. */
+  function mensaje(f) {
+    const c = CLIENTES[f.cliente].nombre;
+    const base = `la factura ${f.numero} por ${soles.format(f.monto)}`;
+    let texto;
+    if (f.atraso < 0) texto = `Buenos días, estimados de ${c}. Les recordamos que ${base} vence el ${fecha(f.vence)}. Quedamos atentos a su pago.`;
+    else if (f.atraso === 0) texto = `Buenos días, estimados de ${c}. Les recordamos que ${base} vence hoy, ${fecha(f.vence)}. Quedamos atentos a su pago.`;
+    else if (f.atraso <= 15) texto = `Buenos días, estimados de ${c}. ${base.charAt(0).toUpperCase() + base.slice(1)} venció el ${fecha(f.vence)}, hace ${f.atraso} ${f.atraso === 1 ? 'día' : 'días'}. ¿Nos podrían confirmar la fecha de pago?`;
+    else texto = `Buenos días, estimados de ${c}. ${base.charAt(0).toUpperCase() + base.slice(1)} tiene ${f.atraso} días de vencida (venció el ${fecha(f.vence)}). Les agradeceremos regularizar el pago esta semana o indicarnos si hay alguna observación sobre el servicio.`;
+    if (!f.detraccion) texto += ` Además, no encontramos el depósito de la detracción (${soles.format(Math.round(f.monto * TASA_DETRACCION))}). ¿Nos podrían enviar la constancia?`;
+    return `${texto}\n\nCobranzas · Carga Andina del Centro S.A.C.`;
+  }
+
+  function abrir(f) {
+    elegida = f;
+    $('panel-titulo').textContent = `Recordatorio · ${f.numero} · ${CLIENTES[f.cliente].nombre}`;
+    $('mensaje').value = mensaje(f);
+    $('panel').hidden = false;
+    $('mensaje').focus();
+  }
+  function cerrar() { $('panel').hidden = true; elegida = null; }
+
+  $('cerrar').addEventListener('click', cerrar);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
+  $('copiar').addEventListener('click', async () => {
+    const boton = $('copiar');
+    try { await navigator.clipboard.writeText($('mensaje').value); boton.textContent = 'Copiado ✓'; }
+    catch (error) { $('mensaje').select(); boton.textContent = 'Seleccionado: copie con Ctrl+C'; }
+    setTimeout(() => { boton.textContent = 'Copiar mensaje'; }, 2500);
+  });
+  $('whatsapp').addEventListener('click', () => {
+    window.open('https://wa.me/?text=' + encodeURIComponent($('mensaje').value), '_blank', 'noopener');
+  });
+  $('pagada').addEventListener('click', () => { if (elegida) { elegida.pagada = true; cerrar(); pintarTodo(); } });
+
+  document.querySelectorAll('[data-filtro]').forEach((boton) => boton.addEventListener('click', () => {
+    filtro = boton.dataset.filtro;
+    tramo = null;
+    document.querySelectorAll('[data-filtro]').forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+    pintarTodo();
+  }));
+  $('buscar').addEventListener('input', pintarFilas);
+
+  function pintarTodo() { pintarKpis(); pintarTramos(); pintarClientes(); pintarFilas(); }
+  $('corte').textContent = `Fecha de corte: ${fecha(HOY)} de 2026`;
+  pintarTodo();
+})();
+</script>
+</body>
+</html>

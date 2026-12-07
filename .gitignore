@@ -1,0 +1,18 @@
+# Datos de prospectos y trabajo comercial: nunca se publican
+clientes/
+validacion/
+mapa-prospectos.html
+guion-llamada-contables.html
+
+# Excel reales; solo se publican los de ejemplo
+*.xlsx
+*.xlsm
+*.xls
+!*/datos-ejemplo/*.xlsx
+
+# Entorno local
+.claude/
+node_modules/
+Thumbs.db
+.DS_Store
+*.log

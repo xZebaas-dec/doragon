@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cobranzas vencidas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <script>if (window.self !== window.top) document.documentElement.classList.add('incrustado');</script>
+  <nav class="barra-marca" aria-label="Doragon">
+    <a href="../inicio.html">DORAGON</a>
+    <a href="../micro-apps.html">← Micro apps</a>
+  </nav>
+  <header class="cabecera">
+    <div>
+      <p class="sobretitulo">Micro app · una sola función</p>
+      <h1>Cobranzas vencidas</h1>
+    </div>
+    <p class="promesa">Cargue el Excel de facturas y cobros de su distribuidora y sepa quién le debe, desde cuándo y a quién cobrar primero. Los archivos se procesan en este equipo y no se envían a ningún servidor.</p>
+  </header>
+
+  <main>
+    <section class="panel carga" aria-labelledby="titulo-carga">
+      <h2 id="titulo-carga"><span class="paso">1</span> Cargue su Excel</h2>
+      <p class="ayuda">Un libro con la hoja de facturas y, si la tiene, la de cobros. La primera fila debe traer los nombres de columna.</p>
+
+      <label class="zona-carga" id="zona-carga" for="archivos">
+        <span class="zona-titulo">Arrastre el archivo aquí</span>
+        <span class="zona-sub">o haga clic para elegirlo</span>
+        <input type="file" id="archivos" accept=".xlsx,.xlsm,.xls">
+      </label>
+      <ul class="lista-archivos" id="lista-archivos" aria-live="polite"></ul>
+
+      <h2><span class="paso">2</span> Ajustes</h2>
+      <div class="ajustes">
+        <label for="fecha-corte">Fecha de corte</label>
+        <input type="date" id="fecha-corte">
+        <label for="dias-credito">Días de crédito si falta el vencimiento</label>
+        <input type="number" id="dias-credito" min="0" step="1" value="30">
+        <label for="nombre-empresa">Su empresa, para los recordatorios</label>
+        <input type="text" id="nombre-empresa" placeholder="Distribuidora …" maxlength="80">
+      </div>
+
+      <div class="acciones">
+        <button type="button" id="boton-limpiar" disabled>Quitar archivo</button>
+        <button type="button" id="boton-ejemplo">Probar con datos de ejemplo</button>
+      </div>
+      <div id="mensajes" role="alert"></div>
+
+      <details class="que-revisa">
+        <summary>Qué necesita y qué revisa</summary>
+        <p><b>Hoja de facturas:</b> RUC, cliente, comprobante (F001-123), emisión, vencimiento (o días de crédito), total y, si quiere, vendedor o zona.</p>
+        <p><b>Hoja de cobros</b> (opcional): comprobante, fecha de pago y monto. Los cobros se restan de cada factura.</p>
+        <ul>
+          <li>Saldo vencido por cliente en cuatro tramos: hasta 30, 31 a 60, 61 a 90 y más de 90 días.</li>
+          <li>A quién cobrar primero: monto por días vencidos.</li>
+          <li>Comprobantes cargados dos veces, cobros sin factura, cobros mayores que la factura.</li>
+          <li>RUC que no pasan el dígito verificador y clientes que concentran la cartera.</li>
+        </ul>
+        <p>No envía mensajes: arma el texto del recordatorio y usted lo pega donde quiera.</p>
+      </details>
+    </section>
+
+    <section class="resultados" id="resultados" aria-labelledby="titulo-resultados" hidden>
+      <p class="aviso-demo" id="aviso-demo" hidden>Datos de ejemplo ficticios: la distribuidora, los clientes, los RUC y los comprobantes son inventados.</p>
+      <h2 id="titulo-resultados"><span class="paso">3</span> Resultado</h2>
+
+      <div class="cifra-principal">
+        <p class="cifra" id="cifra-vencida"></p>
+        <p class="cifra-leyenda" id="leyenda-vencida">vencido al corte</p>
+        <dl class="cifras-secundarias" id="cifras-secundarias"></dl>
+      </div>
+
+      <div class="tramos" id="tramos" aria-label="Cartera vencida por tramo"></div>
+      <ul class="notas" id="notas" aria-label="Avisos sobre el archivo"></ul>
+
+      <h3 class="titulo-bloque">A quién cobrar primero</h3>
+      <div class="tabla-desplazable">
+        <table id="tabla-prioridad">
+          <thead><tr><th class="num">#</th><th>Cliente</th><th class="num">Vencido</th><th class="num">Días máx.</th><th>Comprobantes</th><th>Recordatorio</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <textarea id="texto-copiar" class="texto-copiar" rows="7" readonly hidden aria-label="Recordatorio para copiar a mano"></textarea>
+
+      <h3 class="titulo-bloque">Antigüedad por cliente</h3>
+      <div class="tabla-desplazable">
+        <table id="tabla-antiguedad">
+          <thead><tr><th>Cliente</th><th class="num">Al día</th><th class="num">0-30</th><th class="num">31-60</th><th class="num">61-90</th><th class="num">+90</th><th class="num">Vencido</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="detalle-cabecera">
+        <h3>Detalle de hallazgos <span id="conteo-detalle" class="conteo"></span></h3>
+        <div class="filtros">
+          <label for="filtro-severidad">Mostrar</label>
+          <select id="filtro-severidad">
+            <option value="alta-media">Altos y medios</option>
+            <option value="alta">Solo altos</option>
+            <option value="">Todos</option>
+          </select>
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo"></select>
+        </div>
+      </div>
+      <div class="tabla-desplazable">
+        <table id="tabla-hallazgos">
+          <thead><tr><th>Tipo</th><th>Cliente</th><th>Comprobante</th><th class="num">Días</th><th>Detalle</th><th class="num">Monto</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="ayuda" id="aviso-recorte" hidden></p>
+
+      <div class="acciones exportar">
+        <button type="button" id="boton-excel" class="principal">Descargar Excel de cobranza</button>
+        <button type="button" id="boton-csv">Descargar hallazgos (CSV)</button>
+        <button type="button" id="boton-imprimir">Imprimir o guardar PDF</button>
+      </div>
+      <p class="ayuda">El Excel trae RESUMEN, ANTIGUEDAD, PRIORIDAD, HALLAZGOS y RECORDATORIOS (un texto por cliente, listo para copiar).</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Herramienta de apoyo. Los saldos salen de las facturas y cobros tal como están en el Excel; no reemplaza la conciliación con su contador ni el estado de cuenta del banco.</p>
+  </footer>
+
+  <script src="vendor/xlsx.full.min.js" onerror="this.remove()"></script>
+  <script src="js/lectura.js"></script>
+  <script src="js/antiguedad.js"></script>
+  <script src="js/exportar.js"></script>
+  <script src="js/datos-ejemplo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

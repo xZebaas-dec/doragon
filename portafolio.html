@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doragon · Portafolio — Claudio Sebastián López</title>
+<meta name="description" content="Trabajos realizados: consolidación y auditoría de datos de facturación, auditoría documental de valorizaciones, y herramientas propias de mejora continua." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'" />
+<style>
+/* Autocontenido — funciona sin internet (file://) · gráficos: neutro + 1 acento, identidad por etiqueta directa */
+:root{
+  --bg:#FAF7F1; --surface:#FFFFFF; --text:#1A1714; --muted:#6B635B;
+  --rule:#E4DED5; --rule-strong:#CFC7BB; --accent:#C0362E; --accent-ink:#FDF6F5;
+  --ok:#2E7D4F; --warn:#9A5B00;
+  --sans:"Inter","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono","Segoe UI Mono",Consolas,monospace;
+  --step-1:1.2rem; --step-2:1.6rem; --step-3:2.2rem;
+  --step-5:clamp(2.4rem, 1.2rem + 4.5vw, 5rem);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171411; --surface:#1F1B17; --text:#F2EDE5; --muted:#A79D91;
+         --rule:#332E28; --rule-strong:#4A443C; --accent:#E26A61; --accent-ink:#1A0F0E;
+         --ok:#5BBF8A; --warn:#E0A44C; }
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:clamp(.75rem,1vw,1.5rem);
+  padding-inline:clamp(1.25rem,4vw,5rem);max-width:1400px;margin-inline:auto;}
+.mono{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.display{font-weight:640;letter-spacing:-.03em;line-height:1.05;}
+a{color:inherit;}
+.rule-link{display:inline-block;text-decoration:none;border-bottom:1px solid var(--rule-strong);
+  padding-bottom:.35rem;transition:color .2s,border-color .2s;}
+.rule-link:hover{color:var(--accent);border-color:var(--accent);}
+.cta{display:inline-block;text-decoration:none;font-weight:600;background:var(--accent);color:var(--accent-ink);
+  padding:.85rem 1.6rem;border:1px solid var(--accent);transition:filter .2s;}
+.cta:hover{filter:brightness(1.08);}
+nav{display:flex;justify-content:space-between;align-items:center;
+  padding:1.1rem clamp(1.25rem,4vw,5rem);border-bottom:1px solid var(--rule);}
+nav .wm{font-weight:600;letter-spacing:.14em;font-size:.95rem;display:flex;align-items:center;gap:.6rem;}
+nav .wm .yo{color:var(--accent);font-size:1.2rem;line-height:1;}
+nav a.go{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
+  border-bottom:1px solid var(--rule-strong);padding-bottom:2px;}
+nav a.go:hover{color:var(--accent);border-color:var(--accent);}
+.hero{padding-block:clamp(3rem,7vw,5rem) clamp(1.5rem,4vw,3rem);row-gap:1.6rem;}
+.hero__meta{grid-column:1/span 12;display:flex;gap:2rem;flex-wrap:wrap;}
+.hero h1{grid-column:1/span 10;margin:0;font-size:var(--step-5);}
+.hero h1 em{font-style:normal;color:var(--accent);}
+.hero__sub{grid-column:1/span 7;color:var(--muted);font-size:var(--step-1);margin:0;}
+/* stat strip */
+.stats{grid-column:1/span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:1rem;}
+.stat{background:var(--surface);padding:1.1rem 1.2rem;}
+.stat .v{font-family:var(--mono);font-size:1.6rem;font-weight:600;letter-spacing:-.02em;}
+.stat .v em{font-style:normal;color:var(--accent);}
+.stat .l{font-size:.75rem;color:var(--muted);margin-top:.15rem;}
+section{padding-block:clamp(2rem,5vw,4rem);}
+.sec-head{grid-column:1/span 12;border-top:1px solid var(--rule-strong);padding-top:1.2rem;margin-bottom:.6rem;}
+.caso{grid-column:1/span 12;display:grid;grid-template-columns:subgrid;
+  padding-block:2rem;border-bottom:1px solid var(--rule);}
+.caso .n{grid-column:1/span 1;font-family:var(--mono);color:var(--accent);font-size:.8rem;padding-top:.5rem;}
+.caso .body{grid-column:2/span 6;}
+.caso h3{margin:0 0 .3rem;font-size:var(--step-2);font-weight:640;letter-spacing:-.02em;line-height:1.15;}
+.caso .sector{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.caso p{color:var(--muted);margin:.7rem 0 0;}
+.caso .fig{grid-column:9/span 4;}
+/* figuras */
+.fig .cap{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;}
+.panel{background:var(--surface);border:1px solid var(--rule);padding:.9rem 1rem;}
+.hbar{margin-bottom:.65rem;}
+.hbar:last-child{margin-bottom:0;}
+.hbar .lab{display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:3px;}
+.hbar .lab b{font-weight:500;color:var(--text);}
+.hbar .lab span{font-family:var(--mono);color:var(--muted);}
+.hbar .lab span.hi{color:var(--accent);}
+.hbar .track{height:10px;background:transparent;}
+.hbar .track i{display:block;height:100%;background:var(--text);opacity:.55;border-radius:0 3px 3px 0;}
+.hbar.hi .track i{background:var(--accent);opacity:1;}
+.tot{border-top:1px solid var(--rule);margin-top:.7rem;padding-top:.5rem;display:flex;justify-content:space-between;font-size:.75rem;}
+.tot b{font-family:var(--mono);color:var(--accent);font-weight:600;}
+/* pestañas de libro (caso 02) */
+.tabsmock{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:.8rem;}
+.tabsmock span{font-family:var(--mono);font-size:.56rem;letter-spacing:.04em;padding:3px 7px;
+  background:var(--bg);border:1px solid var(--rule);border-bottom:2px solid var(--rule-strong);color:var(--muted);white-space:nowrap;}
+.tabsmock span.on{border-bottom-color:var(--accent);color:var(--text);}
+/* pipeline (caso 03) */
+.pipe{display:flex;flex-direction:column;gap:0;}
+.pipe .nodo{background:var(--surface);border:1px solid var(--rule);padding:.7rem .9rem;display:flex;gap:.8rem;align-items:baseline;}
+.pipe .nodo .num{font-family:var(--mono);font-size:1.3rem;font-weight:600;color:var(--accent);min-width:2.2rem;text-align:right;}
+.pipe .nodo .txt b{display:block;font-size:.82rem;font-weight:600;}
+.pipe .nodo .txt span{font-size:.75rem;color:var(--muted);}
+.pipe .flecha{text-align:center;color:var(--rule-strong);font-size:.8rem;line-height:1.1;padding:2px 0;}
+/* herramientas: tarjetas visuales */
+.tools{grid-column:1/span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;}
+.tcard{background:var(--surface);border:1px solid var(--rule);padding:1.1rem 1.2rem;text-decoration:none;color:var(--text);
+  display:flex;flex-direction:column;gap:.7rem;transition:border-color .2s;}
+.tcard:hover{border-color:var(--accent);}
+.tcard .tn{font-family:var(--mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em;}
+.tcard h3{margin:0;font-size:1.05rem;font-weight:640;letter-spacing:-.01em;}
+.tcard .mock{border:1px solid var(--rule);background:var(--bg);padding:.6rem .7rem;flex:1;}
+.tcard .go{font-family:var(--mono);font-size:.75rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;}
+/* mini-mockups */
+.mkpi{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.mkpi div{background:var(--surface);border:1px solid var(--rule);padding:5px 7px;}
+.mkpi .l{font-family:var(--mono);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;}
+.mkpi .v{font-size:.82rem;font-weight:640;}
+.mkpi .v.ok{color:var(--ok);} .mkpi .v.warn{color:var(--warn);}
+.mpareto{display:flex;align-items:flex-end;gap:4px;height:64px;}
+.mpareto i{flex:1;background:var(--text);opacity:.55;border-radius:3px 3px 0 0;}
+.mpareto i.hi{background:var(--accent);opacity:1;}
+.mlead .row2{display:flex;justify-content:space-between;font-size:.66rem;margin-bottom:3px;font-family:var(--mono);color:var(--muted);}
+.mlead .track{height:9px;margin-bottom:8px;}
+.mlead .track i{display:block;height:100%;border-radius:0 3px 3px 0;}
+.mlead .delta{font-family:var(--mono);font-size:.75rem;color:var(--ok);font-weight:600;}
+.mproc{font-size:.66rem;}
+.mproc .f{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid var(--rule);}
+.mproc .f:last-child{border-bottom:0;}
+.mproc .pill{font-family:var(--mono);font-size:.52rem;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border:1px solid;}
+.mproc .pill.v{color:var(--ok);border-color:var(--ok);}
+.mproc .pill.r{color:var(--warn);border-color:var(--warn);}
+.mproc .pill.o{color:var(--accent);border-color:var(--accent);}
+.nota{grid-column:1/span 8;color:var(--muted);font-size:.85rem;border-left:2px solid var(--accent);padding-left:1.1rem;}
+.close{padding-block:clamp(3rem,7vw,5rem);}
+.close h2{grid-column:1/span 9;margin:0 0 1.5rem;font-size:var(--step-3);letter-spacing:-.02em;line-height:1.1;}
+.close .act{grid-column:1/span 9;display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;}
+footer{border-top:1px solid var(--rule);padding:1.4rem clamp(1.25rem,4vw,5rem);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+  font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.js .fade-up{opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s cubic-bezier(.16,1,.3,1);}
+.js .fade-up.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion: reduce){.js .fade-up{opacity:1;transform:none;transition:none;}}
+@media (max-width:860px){
+  .hero h1,.hero__sub{grid-column:1/span 12;}
+  .caso{display:block;}
+  .caso .fig{margin-top:1.2rem;}
+  .nota,.close h2,.close .act{grid-column:1/span 12;}
+}
+
+/* Barra de navegación única del sitio */
+nav.dn{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.5rem;border-bottom:1px solid var(--rule);}
+.dn a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding-bottom:0;}
+.dn-marca{font-weight:600;letter-spacing:.14em;font-size:.95rem;color:var(--text);}
+.dn-enlaces{display:flex;align-items:center;gap:clamp(.9rem,2.5vw,1.6rem);font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;}
+.dn-enlaces a:hover,.dn-enlaces a:focus-visible{color:var(--accent);}
+.dn .dn-cta{padding:0 .9rem;background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.dn .dn-cta:hover,.dn .dn-cta:focus-visible{color:var(--accent-ink);filter:brightness(1.08);}
+@media (max-width:520px){.dn-servicios{display:none !important;}}
+
+h2.sec-head{margin-top:0;font-weight:500;}
+.rule-link{display:inline-flex;align-items:center;min-height:44px;}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<nav class="dn" aria-label="Navegación principal">
+  <a class="dn-marca" href="inicio.html">DORAGON</a>
+  <span class="dn-enlaces">
+    <a class="dn-servicios" href="inicio.html#servicios">Servicios</a>
+    <a href="portafolio.html">Portafolio</a>
+    <a class="dn-cta" href="https://wa.me/51980443485?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Doragon%20y%20quiero%20conversar">WhatsApp</a>
+  </span>
+</nav>
+
+<header class="grid hero">
+  <div class="hero__meta mono">
+    <span>Portafolio</span>
+    <span>Claudio Sebastián López</span>
+    <span>Huancayo · Perú</span>
+  </div>
+  <h1 class="display fade-up">Trabajo hecho,<br /><em>no promesas.</em></h1>
+  <p class="hero__sub fade-up">Casos reales de orden, datos y control — y las herramientas propias con las
+  que se entregan. Los nombres de las empresas se omiten por confidencialidad; los números son reales.</p>
+  <div class="stats fade-up">
+    <div class="stat"><div class="v">176</div><div class="l">archivos Excel consolidados en una base única</div></div>
+    <div class="stat"><div class="v"><em>239,649</em></div><div class="l">filas ocultas detectadas que alteraban totales</div></div>
+    <div class="stat"><div class="v">US$ 180k+</div><div class="l">en valorizaciones verificadas contra fuente</div></div>
+    <div class="stat"><div class="v">281</div><div class="l">pruebas automatizadas en herramientas propias</div></div>
+  </div>
+</header>
+
+<!-- CASOS -->
+<section class="grid">
+  <h2 class="sec-head mono">/ Casos realizados · 2026</h2>
+
+  <article class="caso fade-up">
+    <span class="n">01</span>
+    <div class="body">
+      <h3>Consolidación y auditoría de facturación logística multi-cliente</h3>
+      <div class="sector">Operador logístico nacional · retail y consumo masivo</div>
+      <p>Tres meses de facturación dispersos en <strong>176 archivos Excel</strong> de más de 15 clientes,
+      cada uno con formatos y reglas distintas. Se construyó el consolidado único con reglas de negocio
+      documentadas por cliente (penalidades, cargos excluidos, períodos cruzados) y se auditó la calidad
+      del resultado contra las fuentes, con <strong>0 pérdida de datos</strong>.</p>
+      <p>El control de calidad detectó un problema invisible a simple vista: <strong>239,649 filas ocultas
+      por filtros</strong> en las hojas consolidadas que alteraban los totales facturables si no se trataban.</p>
+    </div>
+    <div class="fig">
+      <div class="cap">Filas ocultas por archivo — el hallazgo</div>
+      <div class="panel">
+        <div class="hbar hi" title="Facturación junio 1Q: 116,628 filas ocultas — casi la mitad del hallazgo total">
+          <div class="lab"><b>Facturación jun. 1Q</b><span class="hi">116,628</span></div>
+          <div class="track"><i style="width:100%"></i></div>
+        </div>
+        <div class="hbar" title="Facturación abril 1Q: 44,305 filas ocultas">
+          <div class="lab"><b>Facturación abr. 1Q</b><span>44,305</span></div>
+          <div class="track"><i style="width:38%"></i></div>
+        </div>
+        <div class="hbar" title="Facturación junio 2Q: 33,664 filas ocultas">
+          <div class="lab"><b>Facturación jun. 2Q</b><span>33,664</span></div>
+          <div class="track"><i style="width:28.9%"></i></div>
+        </div>
+        <div class="hbar" title="19 hojas adicionales: 45,052 filas ocultas en conjunto">
+          <div class="lab"><b>Otras 19 hojas</b><span>45,052</span></div>
+          <div class="track"><i style="width:38.6%"></i></div>
+        </div>
+        <div class="tot"><span>Total detectado y tratado</span><b>239,649 filas</b></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="caso fade-up">
+    <span class="n">02</span>
+    <div class="body">
+      <h3>Auditoría documental de valorizaciones y actas de conformidad</h3>
+      <div class="sector">Mantenimiento de infraestructura · aeropuertos regionales</div>
+      <p>Expedientes técnicos de obras de mantenimiento de pistas (informes de 168 a 223 páginas, PDF y Excel dispersos):
+      se extrajo y cruzó la información de cotizaciones, valorizaciones y actas de conformidad de <strong>tres regiones</strong>,
+      verificando montos, fechas y adjuntos contra los documentos fuente.</p>
+      <p>El resultado se estructuró en un <strong>libro de control de 8 hojas</strong> con observaciones documentadas
+      para control interno — incluyendo evidencia de imágenes reutilizadas entre informes, detectada por
+      análisis de metadatos EXIF.</p>
+    </div>
+    <div class="fig">
+      <div class="cap">El libro de control · valorizaciones verificadas</div>
+      <div class="panel">
+        <div class="tabsmock" aria-hidden="true">
+          <span class="on">Detalle</span><span>Resumen</span><span>Inf. Técnico</span><span>Acta conf.</span>
+          <span>Cotización</span><span>Cajamarca</span><span>Tumbes</span><span>Anta</span>
+        </div>
+        <div class="hbar" title="Valorización 01 — Mayores metrados: US$ 89,035 antes de IGV">
+          <div class="lab"><b>Val. 01 · Mayores metrados</b><span>US$ 89,035</span></div>
+          <div class="track"><i style="width:96.9%"></i></div>
+        </div>
+        <div class="hbar" title="Valorización 01 — Actividades adicionales: US$ 91,868 antes de IGV">
+          <div class="lab"><b>Val. 01 · Adicionales</b><span>US$ 91,868</span></div>
+          <div class="track"><i style="width:100%"></i></div>
+        </div>
+        <div class="tot"><span>Verificado contra fuente (pre-IGV)</span><b>US$ 180,903</b></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="caso fade-up">
+    <span class="n">03</span>
+    <div class="body">
+      <h3>Sistema de gestión propio: de la estrategia al procedimiento</h3>
+      <div class="sector">Doragon · consultoría de gestión</div>
+      <p>Doragon opera con su propia medicina: modelo de negocio documentado con hipótesis medibles y compuertas
+      de decisión, manual de procedimientos operativos, tarifario, contratos, guiones de campo y este mismo
+      portafolio. Todo el sistema que se ofrece al cliente, funcionando primero en casa.</p>
+    </div>
+    <div class="fig">
+      <div class="cap">El sistema, de arriba hacia abajo</div>
+      <div class="pipe">
+        <div class="nodo"><span class="num">1</span><div class="txt"><b>Modelo de negocio · KAN-DOC-001</b><span>6 hipótesis medibles · compuertas día 30/60/90</span></div></div>
+        <div class="flecha">↓</div>
+        <div class="nodo"><span class="num">21</span><div class="txt"><b>Procedimientos · KAN-DOC-002</b><span>cada función con pasos, herramienta y registro</span></div></div>
+        <div class="flecha">↓</div>
+        <div class="nodo"><span class="num">16</span><div class="txt"><b>Piezas comerciales operativas</b><span>tarifario · contratos · guiones · demos · este portafolio</span></div></div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- HERRAMIENTAS -->
+<section class="grid">
+  <h2 class="sec-head mono">/ Herramientas propias — toca para abrir cada demo</h2>
+  <div class="tools">
+    <a class="tcard fade-up" href="demo-negocio-digital.html">
+      <span class="tn">T1 · digitalización MYPE</span>
+      <h3>Demo Negocio Digital</h3>
+      <div class="mock mkpi" aria-hidden="true">
+        <div><span class="l">Ventas hoy</span><span class="v">S/ 487</span></div>
+        <div><span class="l">Cuadre Yape</span><span class="v ok">S/ 0 ✓</span></div>
+        <div><span class="l">Fiados</span><span class="v warn">S/ 1,240</span></div>
+        <div><span class="l">Stock crítico</span><span class="v">2 ítems</span></div>
+      </div>
+      <span class="go">Ver demo →</span>
+    </a>
+    <a class="tcard fade-up" href="demo-digitalizacion-automatizacion.html">
+      <span class="tn">T2 · suite de mejora continua</span>
+      <h3>Pareto · VSM · ROI · Forecast</h3>
+      <div class="mock" aria-hidden="true" title="Pareto costo-ponderado: pocas causas concentran la mayor parte del costo">
+        <div class="mpareto"><i class="hi" style="height:100%"></i><i style="height:62%"></i><i style="height:38%"></i><i style="height:22%"></i><i style="height:12%"></i><i style="height:7%"></i></div>
+        <div class="mono" style="font-size:.55rem;margin-top:4px">pareto costo-ponderado · sobre google sheets</div>
+      </div>
+      <span class="go">Ver ejemplos antes/después →</span>
+    </a>
+    <a class="tcard fade-up" href="demo-mejora-continua.html">
+      <span class="tn">T3 · motor DMAIC · 281 tests</span>
+      <h3>Análisis VSM + plan kaizen</h3>
+      <div class="mock mlead" aria-hidden="true" title="Lead time actual 236 min frente al estado futuro simulado de 101 min">
+        <div class="row2"><span>hoy</span><span>236 min</span></div>
+        <div class="track"><i style="width:100%;background:var(--text);opacity:.55"></i></div>
+        <div class="row2"><span>futuro simulado</span><span>101 min</span></div>
+        <div class="track"><i style="width:42.8%;background:var(--accent)"></i></div>
+        <div class="delta">−57% de lead time · +19 pts de eficiencia</div>
+      </div>
+      <span class="go">Ver análisis completo →</span>
+    </a>
+    <a class="tcard fade-up" href="demo-explorador-procesos.html">
+      <span class="tn">T4 · plataforma de procesos</span>
+      <h3>Flujogramas y vigencias</h3>
+      <div class="mock mproc" aria-hidden="true">
+        <div class="f"><span>PR-COM-01 · Proveedores</span><span class="pill v">vigente</span></div>
+        <div class="f"><span>PR-COM-02 · Órdenes</span><span class="pill r">revisión</span></div>
+        <div class="f"><span>PR-FAC-03 · Comprobantes</span><span class="pill v">vigente</span></div>
+        <div class="f"><span>PR-SOP-03 · Reclutamiento</span><span class="pill o">obsoleto</span></div>
+      </div>
+      <span class="go">Abrir prototipo →</span>
+    </a>
+    <a class="tcard fade-up" href="auditor-fletes/index.html?demo=1">
+      <span class="tn">T5 · micro app · 42 tests</span>
+      <h3>Auditor de fletes</h3>
+      <div class="mock mproc" aria-hidden="true">
+        <div class="f"><span>Guía facturada dos veces</span><span class="pill o">S/ 5,700</span></div>
+        <div class="f"><span>Sobrecobro contra tarifario</span><span class="pill o">S/ 1,610</span></div>
+        <div class="f"><span>Detracción sin depósito</span><span class="pill r">3 casos</span></div>
+        <div class="f"><span>Montos de ejemplo</span><span class="pill v">datos ficticios</span></div>
+      </div>
+      <span class="go">Abrir demo →</span>
+    </a>
+    <a class="tcard fade-up" href="validador-consolidados/index.html?demo=1">
+      <span class="tn">T6 · micro app · 36 tests</span>
+      <h3>Validador de consolidados</h3>
+      <div class="mock mproc" aria-hidden="true">
+        <div class="f"><span>Filas ocultas por filtro</span><span class="pill o">S/ 250</span></div>
+        <div class="f"><span>Viaje cobrado dos veces</span><span class="pill r">2 casos</span></div>
+        <div class="f"><span>Fecha fuera de quincena</span><span class="pill o">3 filas</span></div>
+        <div class="f"><span>Montos de ejemplo</span><span class="pill v">datos ficticios</span></div>
+      </div>
+      <span class="go">Abrir demo →</span>
+    </a>
+    <a class="tcard fade-up" href="cobranzas-vencidas/index.html?demo=1">
+      <span class="tn">T7 · micro app · 31 tests</span>
+      <h3>Cobranzas vencidas</h3>
+      <div class="mock mproc" aria-hidden="true">
+        <div class="f"><span>Cartera vencida</span><span class="pill o">S/ 25,730</span></div>
+        <div class="f"><span>Más de 90 días</span><span class="pill r">S/ 15,700</span></div>
+        <div class="f"><span>A quién cobrar primero</span><span class="pill o">10 clientes</span></div>
+        <div class="f"><span>Montos de ejemplo</span><span class="pill v">datos ficticios</span></div>
+      </div>
+      <span class="go">Abrir demo →</span>
+    </a>
+    <a class="tcard fade-up" href="liquidador-viajes/index.html?demo=1">
+      <span class="tn">T8 · micro app · 27 tests</span>
+      <h3>Liquidador de viajes</h3>
+      <div class="mock mproc" aria-hidden="true">
+        <div class="f"><span>Margen neto del mes</span><span class="pill o">S/ 14,680</span></div>
+        <div class="f"><span>Detracción sin depósito</span><span class="pill r">2 viajes</span></div>
+        <div class="f"><span>Guía repetida</span><span class="pill o">1 caso</span></div>
+        <div class="f"><span>Montos de ejemplo</span><span class="pill v">datos ficticios</span></div>
+      </div>
+      <span class="go">Abrir demo →</span>
+    </a>
+    <a class="tcard fade-up" href="costeo-ordenes/index.html?demo=1">
+      <span class="tn">T9 · micro app · 20 tests</span>
+      <h3>Costeo de órdenes</h3>
+      <div class="mock mproc" aria-hidden="true">
+        <div class="f"><span>Sobrecosto vs estándar</span><span class="pill o">S/ 1,626</span></div>
+        <div class="f"><span>Merma alta</span><span class="pill r">1 orden</span></div>
+        <div class="f"><span>Sobreconsumo de material</span><span class="pill o">1 orden</span></div>
+        <div class="f"><span>Montos de ejemplo</span><span class="pill v">datos ficticios</span></div>
+      </div>
+      <span class="go">Abrir demo →</span>
+    </a>
+  </div>
+  <p class="nota fade-up" style="margin-top:1.8rem">Los casos de negocios de Huancayo se irán sumando aquí con sus métricas
+  (antes → después) conforme se entreguen los primeros paquetes. Trabajos anteriores realizados bajo acuerdos de
+  confidencialidad: se muestran sector, alcance y resultados sin identificar a las empresas.</p>
+</section>
+
+<!-- CIERRE -->
+<section class="grid close" id="contacto">
+  <h2 class="display fade-up">¿Quieres esto para tu negocio?</h2>
+  <div class="act fade-up">
+    <a class="cta" href="https://wa.me/51980443485?text=Hola,%20vi%20tu%20portafolio%20y%20quiero%20el%20diagn%C3%B3stico">Escríbeme por WhatsApp</a>
+    <a class="rule-link" href="inicio.html">Ver servicios y precios →</a>
+    <a class="rule-link" href="micro-apps.html">Micro apps para empresas →</a>
+  </div>
+</section>
+
+<footer>
+  <span>DORAGON · Claudio Sebastián López</span>
+  <span>Huancayo · Junín · Perú — 2026</span>
+</footer>
+
+<script>
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liquidador de viajes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <script>if (window.self !== window.top) document.documentElement.classList.add('incrustado');</script>
+  <nav class="barra-marca" aria-label="Doragon">
+    <a href="../inicio.html">DORAGON</a>
+    <a href="../micro-apps.html">← Micro apps</a>
+  </nav>
+  <header class="cabecera">
+    <div>
+      <p class="sobretitulo">Micro app · una sola función</p>
+      <h1>Liquidador de viajes</h1>
+    </div>
+    <p class="promesa">Cargue el Excel de viajes de su flota y vea cuánto dejó cada viaje, cada unidad y cada conductor, qué facturar con IGV y detracción, y qué revisar antes de cobrar. El archivo se procesa en este equipo y no se envía a ningún servidor.</p>
+  </header>
+
+  <main>
+    <section class="panel carga" aria-labelledby="titulo-carga">
+      <h2 id="titulo-carga"><span class="paso">1</span> Cargue su Excel</h2>
+      <p class="ayuda">Una fila por viaje. La primera fila debe traer los nombres de columna.</p>
+
+      <label class="zona-carga" id="zona-carga" for="archivos">
+        <span class="zona-titulo">Arrastre el archivo aquí</span>
+        <span class="zona-sub">o haga clic para elegirlo</span>
+        <input type="file" id="archivos" accept=".xlsx,.xlsm,.xls">
+      </label>
+      <ul class="lista-archivos" id="lista-archivos" aria-live="polite"></ul>
+
+      <h2><span class="paso">2</span> Ajustes</h2>
+      <div class="ajustes">
+        <label for="fecha-corte">Fecha de corte</label>
+        <input type="date" id="fecha-corte">
+        <label for="margen-minimo">Margen mínimo por viaje (%)</label>
+        <input type="number" id="margen-minimo" min="0" max="100" step="1" value="15">
+        <label for="dias-cobrar">Días para cobrar un viaje</label>
+        <input type="number" id="dias-cobrar" min="0" step="1" value="30">
+        <label for="con-igv">Régimen</label>
+        <select id="con-igv">
+          <option value="1">Flete sin IGV: se agrega 18 %</option>
+          <option value="0">Sin IGV (RUS u otro)</option>
+        </select>
+      </div>
+
+      <div class="acciones">
+        <button type="button" id="boton-limpiar" disabled>Quitar archivo</button>
+        <button type="button" id="boton-ejemplo">Probar con datos de ejemplo</button>
+      </div>
+      <div id="mensajes" role="alert"></div>
+
+      <details class="que-revisa">
+        <summary>Qué necesita y qué revisa</summary>
+        <p><b>Columnas:</b> fecha, placa, conductor, origen, destino, cliente, guía, flete (sin IGV), peajes, combustible, viáticos, otros gastos y, si ya los tiene, cobrado y detracción depositada. Los gastos que falten valen cero. Los gastos van en soles, no en galones ni litros.</p>
+        <p><b>Cobrado</b> es el total que el cliente pagó con IGV, antes de restar la detracción. Si anota lo que llegó al banco (neto), cada viaje mostrará un cobro menor por el monto de la detracción.</p>
+        <ul>
+          <li>Margen por viaje, por unidad y por conductor.</li>
+          <li>Qué facturar: flete, IGV, detracción del 4 % cuando el total pasa S/ 400 y neto a cobrar.</li>
+          <li>Viajes sin flete, con gastos mayores que el flete o con margen bajo.</li>
+          <li>Combustible o viáticos fuera de lo normal para la misma ruta.</li>
+          <li>Guías repetidas, detracción sin depositar, cobros menores al total y viajes sin cobrar.</li>
+        </ul>
+        <p>Las tasas de IGV y detracción son las vigentes al escribir la herramienta; confírmelas con su contador.</p>
+      </details>
+    </section>
+
+    <section class="resultados" id="resultados" aria-labelledby="titulo-resultados" hidden>
+      <p class="aviso-demo" id="aviso-demo" hidden>Datos de ejemplo ficticios: la empresa, las placas, los conductores, los clientes y las guías son inventados.</p>
+      <h2 id="titulo-resultados"><span class="paso">3</span> Resultado</h2>
+
+      <div class="cifra-principal">
+        <p class="cifra" id="cifra-margen"></p>
+        <p class="cifra-leyenda" id="leyenda-margen">margen neto del periodo</p>
+        <dl class="cifras-secundarias" id="cifras-secundarias"></dl>
+      </div>
+
+      <div class="tramos" id="facturacion" aria-label="Qué facturar"></div>
+      <ul class="notas" id="notas" aria-label="Avisos sobre el archivo"></ul>
+
+      <div class="tablas-resumen">
+        <div>
+          <h3>Por unidad</h3>
+          <table id="tabla-unidades"><thead><tr><th>Placa</th><th class="num">Viajes</th><th class="num">Flete</th><th class="num">Gastos</th><th class="num">Margen</th><th class="num">%</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div>
+          <h3>Por conductor</h3>
+          <table id="tabla-conductores"><thead><tr><th>Conductor</th><th class="num">Viajes</th><th class="num">Flete</th><th class="num">Gastos</th><th class="num">Margen</th><th class="num">%</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+
+      <div class="detalle-cabecera">
+        <h3>Detalle de hallazgos <span id="conteo-detalle" class="conteo"></span></h3>
+        <div class="filtros">
+          <label for="filtro-severidad">Mostrar</label>
+          <select id="filtro-severidad">
+            <option value="alta-media">Altos y medios</option>
+            <option value="alta">Solo altos</option>
+            <option value="">Todos</option>
+          </select>
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo"></select>
+          <label for="filtro-placa">Placa</label>
+          <select id="filtro-placa"></select>
+        </div>
+      </div>
+      <div class="tabla-desplazable">
+        <table id="tabla-hallazgos">
+          <thead><tr><th>Tipo</th><th>Fecha</th><th>Placa</th><th>Guía</th><th>Ruta</th><th>Detalle</th><th class="num">Monto</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="ayuda" id="aviso-recorte" hidden></p>
+
+      <div class="acciones exportar">
+        <button type="button" id="boton-excel" class="principal">Descargar Excel de liquidación</button>
+        <button type="button" id="boton-csv">Descargar hallazgos (CSV)</button>
+        <button type="button" id="boton-imprimir">Imprimir o guardar PDF</button>
+      </div>
+      <p class="ayuda">El Excel trae RESUMEN, POR_UNIDAD, POR_CONDUCTOR, A_FACTURAR (flete, IGV, detracción y neto por viaje) y HALLAZGOS.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Herramienta de apoyo. IGV 18 % y detracción 4 % sobre el total con IGV cuando supera S/ 400 (transporte de carga por carretera); no aplica las tablas de valor referencial del MTC ni reemplaza la revisión de su contador.</p>
+  </footer>
+
+  <script src="vendor/xlsx.full.min.js" onerror="this.remove()"></script>
+  <script src="js/lectura.js"></script>
+  <script src="js/liquidacion.js"></script>
+  <script src="js/exportar.js"></script>
+  <script src="js/datos-ejemplo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

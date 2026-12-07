@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doragon · Diagnóstico Exprés Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..144,400..600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@500&display=swap" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..144,400..600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@500&display=swap" /></noscript>
+<link rel="stylesheet" href="doragon.css" />
+<style>
+  .score{font-family:var(--mono);white-space:nowrap;letter-spacing:.15em;}
+  .agenda td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--shu);}
+  .rubro{border:1px solid var(--rule);padding:.8rem 1rem;margin:.8rem 0;}
+  .rubro h3{margin:0 0 .3rem;}
+  .rubro p{margin:.2rem 0;font-size:13px;}
+  .writein{border-bottom:1px dashed var(--rule-strong);min-height:1.4em;display:block;}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="tb-l">DORAGON — Diagnóstico exprés</span>
+  <span><a href="index.html">← Índice</a> &nbsp;&nbsp; <button class="btn" onclick="window.print()">Descargar PDF</button></span>
+</div>
+
+<article class="sheet">
+
+  <header class="doc-header">
+    <div class="brand-lockup">
+      <svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.18"/>
+        <g stroke="currentColor" stroke-width="1.5" opacity="0.34" stroke-linecap="square">
+          <line x1="32" y1="3" x2="32" y2="9"/><line x1="61" y1="32" x2="55" y2="32"/>
+          <line x1="32" y1="61" x2="32" y2="55"/><line x1="3" y1="32" x2="9" y2="32"/></g>
+        <path d="M32 8 L26 32 L38 32 Z" fill="#C0362E"/>
+        <path d="M32 56 L26 32 L38 32 Z" fill="currentColor"/>
+        <circle cx="32" cy="32" r="2.4" fill="currentColor"/>
+      </svg>
+      <div class="wm">DORAGON<small>CONSULTORÍA DE GESTIÓN</small></div>
+    </div>
+    <div class="doc-id">
+      <span class="badge">Diagnóstico exprés</span>
+      <dl>
+        <div class="r"><dt>Negocio</dt><dd><span class="ph">[nombre]</span></dd></div>
+        <div class="r"><dt>Rubro</dt><dd><span class="ph">[bodega / rest. / serv.]</span></dd></div>
+        <div class="r"><dt>Fecha</dt><dd><span class="ph">[DD/MM/AAAA]</span></dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <span class="eyebrow">/ Guion de visita · uso interno en campo</span>
+  <h1 class="title">Diagnóstico exprés de digitalización</h1>
+  <p class="lead">Una visita de 60–90 minutos. Objetivo: entender cómo maneja el negocio sus registros, detectar los 3 dolores más caros y salir con una propuesta concreta agendada.</p>
+
+  <h2>1 · Agenda de la visita</h2>
+  <table class="lined agenda">
+    <thead><tr><th>Min.</th><th>Momento</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td>0–10</td><td><strong>Apertura</strong></td><td>Presentación breve. Pregunta ancla: <em>«¿Qué es lo que más tiempo le quita cada día que no sea atender clientes?»</em> Anotar textual.</td></tr>
+      <tr><td>10–55</td><td><strong>Recorrido con checklist</strong></td><td>Recorrer el local y puntuar las 6 áreas de la sección 2. Pedir ver el cuaderno / Excel / celular real, no quedarse con lo que dicen.</td></tr>
+      <tr><td>55–70</td><td><strong>Preguntas de rubro</strong></td><td>Aplicar el bloque de la sección 3 según el tipo de negocio.</td></tr>
+      <tr><td>70–90</td><td><strong>Cierre</strong></td><td>Resumir en voz alta los 3 dolores detectados y cuánto le cuestan (horas o soles). Agendar fecha para entregar la propuesta de 1 página.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2 · Checklist de digitalización <span class="muted" style="font-weight:400;font-size:.85rem">(puntuar 0 = manual/caos · 1 = parcial · 2 = ordenado y digital)</span></h2>
+  <table class="lined">
+    <thead><tr><th>Área</th><th>Qué observar / preguntar</th><th class="num">Punt.</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A. Ventas y caja</strong></td><td>¿Dónde registra cada venta: cuaderno, calculadora, POS, app? ¿Cuadra caja al cierre? ¿Sabe cuánto vendió la semana pasada sin buscar?</td><td class="num score">0 · 1 · 2</td></tr>
+      <tr><td><strong>B. Inventario y compras</strong></td><td>¿Sabe qué productos le quedan y cuáles rotan más? ¿Cómo decide qué comprar? ¿Se le acaba stock de lo que más vende?</td><td class="num score">0 · 1 · 2</td></tr>
+      <tr><td><strong>C. Cobranzas y fiados</strong></td><td>¿Vende al crédito / fiado? ¿Dónde apunta quién le debe? ¿Cuánto tiene por cobrar hoy? ¿Cómo recuerda a los que deben?</td><td class="num score">0 · 1 · 2</td></tr>
+      <tr><td><strong>D. Pagos digitales y bancos</strong></td><td>¿Acepta Yape/Plin/tarjeta? ¿Concilia lo del celular con lo de caja? ¿Mezcla plata del negocio con la personal?</td><td class="num score">0 · 1 · 2</td></tr>
+      <tr><td><strong>E. Comprobantes y SUNAT</strong></td><td>¿Emite boleta/factura electrónica? ¿Régimen (NRUS/RER/MYPE)? ¿Quién le lleva la contabilidad y qué le entrega cada mes?</td><td class="num score">0 · 1 · 2</td></tr>
+      <tr><td><strong>F. Clientes y comunicación</strong></td><td>¿Usa WhatsApp para pedidos? ¿Tiene lista de clientes con contacto? ¿WhatsApp Business con catálogo o el personal?</td><td class="num score">0 · 1 · 2</td></tr>
+    </tbody>
+  </table>
+  <div class="totline"><span>Total (máx. 12)</span><span class="v mono"><span class="ph">[__ / 12]</span></span></div>
+
+  <h2>3 · Preguntas por rubro</h2>
+  <div class="rubro">
+    <h3>Bodega / ferretería / comercio</h3>
+    <p>· ¿Cuántos productos distintos maneja aprox.? ¿Tiene lista de precios escrita o «de memoria»?</p>
+    <p>· ¿Cuánto pierde al mes en fiados no cobrados o mermas que no detecta?</p>
+    <p>· ¿El proveedor le deja factura? ¿Alguien las revisa contra lo que llegó?</p>
+  </div>
+  <div class="rubro">
+    <h3>Restaurante / food service</h3>
+    <p>· ¿Cómo toman los pedidos: voz, papel, WhatsApp? ¿Se pierden o se equivocan pedidos en hora punta?</p>
+    <p>· ¿Sabe el costo de su plato más vendido? ¿Calcula merma de insumos?</p>
+    <p>· ¿Controla propinas, delivery y Yape por separado de la caja?</p>
+  </div>
+  <div class="rubro">
+    <h3>Servicios / estudio contable / taller</h3>
+    <p>· ¿Cómo controla los trabajos en curso y sus fechas de entrega? ¿Se le pasan plazos?</p>
+    <p>· ¿Cuánto demora en cotizar y facturar un trabajo terminado? ¿Cuántas cobranzas tiene atrasadas?</p>
+    <p>· ¿Dónde guarda los archivos de cada cliente? ¿Los encuentra en menos de un minuto?</p>
+  </div>
+
+  <h2>4 · Lectura del puntaje y qué ofrecer</h2>
+  <table class="lined">
+    <thead><tr><th class="num">Total</th><th>Situación</th><th>Oferta recomendada</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0–4</td><td>Todo en cuaderno y memoria. Dolor alto y visible.</td><td><strong>Paquete Negocio Digital completo</strong> (S/ 900–1,800). Empezar por el área con puntaje 0 que más le duela.</td></tr>
+      <tr><td class="num">5–8</td><td>Digital a medias: Excel sueltos, WhatsApp personal, sin conciliar.</td><td><strong>Paquete Negocio Digital acotado + 1 automatización</strong> (ej. cobranzas por WhatsApp o conciliación Yape/Plin).</td></tr>
+      <tr><td class="num">9–12</td><td>Registros razonables. El dolor está en tiempo y decisiones.</td><td><strong>Automatizaciones por flujo + soporte mensual</strong>; sembrar el diagnóstico operativo (Línea 2) para mejora continua.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5 · Resultado de la visita <span class="muted" style="font-weight:400;font-size:.85rem">(llenar antes de irse del local)</span></h2>
+  <table class="lined">
+    <thead><tr><th>#</th><th>Dolor detectado (en palabras del dueño)</th><th>Costo estimado (h/sem o S/)</th><th>Mejora propuesta</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><span class="writein">&nbsp;</span></td><td><span class="writein">&nbsp;</span></td><td><span class="writein">&nbsp;</span></td></tr>
+      <tr><td>2</td><td><span class="writein">&nbsp;</span></td><td><span class="writein">&nbsp;</span></td><td><span class="writein">&nbsp;</span></td></tr>
+      <tr><td>3</td><td><span class="writein">&nbsp;</span></td><td><span class="writein">&nbsp;</span></td><td><span class="writein">&nbsp;</span></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Compromiso agendado:</strong> entrega de propuesta el <span class="ph">[DD/MM]</span> por <span class="ph">[WhatsApp / visita]</span>.</li>
+    <li><strong>Recordar:</strong> el diagnóstico cuesta S/ 150 y <strong>se descuenta íntegro</strong> si contrata cualquier paquete.</li>
+  </ul>
+
+  <div class="sheet-foot">
+    <span>DORAGON · CONSULTORÍA DE GESTIÓN</span>
+    <span><span class="ph">[correo]</span> · doragon.pe</span>
+  </div>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validador de consolidados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <script>if (window.self !== window.top) document.documentElement.classList.add('incrustado');</script>
+  <nav class="barra-marca" aria-label="Doragon">
+    <a href="../inicio.html">DORAGON</a>
+    <a href="../micro-apps.html">← Micro apps</a>
+  </nav>
+  <header class="cabecera">
+    <div>
+      <p class="sobretitulo">Micro app · una sola función</p>
+      <h1>Validador de consolidados</h1>
+    </div>
+    <p class="promesa">Revisa sus Excel de facturación antes de enviarlos: filas ocultas o filtradas, cobros repetidos entre quincenas, fechas fuera de periodo y totales que no cuadran. Los archivos se procesan en este equipo y no se envían a ningún servidor.</p>
+  </header>
+
+  <main>
+    <section class="panel carga" aria-labelledby="titulo-carga">
+      <h2 id="titulo-carga"><span class="paso">1</span> Cargue sus Excel</h2>
+      <p class="ayuda">Uno o varios .xlsx de la misma quincena o de quincenas seguidas. Se revisan todas las hojas.</p>
+
+      <label class="zona-carga" id="zona-carga" for="archivos">
+        <span class="zona-titulo">Arrastre los archivos aquí</span>
+        <span class="zona-sub">o haga clic para elegirlos</span>
+        <input type="file" id="archivos" accept=".xlsx,.xlsm,.xls" multiple>
+      </label>
+      <ul class="lista-archivos" id="lista-archivos" aria-live="polite"></ul>
+
+      <div class="acciones">
+        <button type="button" id="boton-limpiar" disabled>Quitar archivos</button>
+        <button type="button" id="boton-ejemplo">Probar con datos de ejemplo</button>
+      </div>
+      <div id="mensajes" role="alert"></div>
+
+      <details class="que-revisa">
+        <summary>Qué revisa</summary>
+        <ul>
+          <li><b>Filas ocultas o filtradas</b> y cuánto dinero esconden.</li>
+          <li><b>Códigos (PO, guía, servicio) que solo existen en filas ocultas.</b></li>
+          <li><b>Filas idénticas</b> en la misma hoja o en otro archivo, sin contar mes ni quincena.</li>
+          <li><b>Fechas fuera de la quincena</b> o del mes declarado.</li>
+          <li><b>Filas sin monto</b>, filas vacías y hojas ocultas.</li>
+        </ul>
+        <p>No borra nada: los duplicados se marcan para que usted decida cuál queda.</p>
+      </details>
+    </section>
+
+    <section class="resultados" id="resultados" aria-labelledby="titulo-resultados" hidden>
+      <p class="aviso-demo" id="aviso-demo" hidden>Datos de ejemplo ficticios: la cuenta, las PO, placas y conductores son inventados.</p>
+      <h2 id="titulo-resultados"><span class="paso">2</span> Resultado</h2>
+
+      <div class="cifra-principal">
+        <p class="cifra" id="cifra-riesgo"></p>
+        <p class="cifra-leyenda" id="leyenda-riesgo">en riesgo: oculto o cobrado dos veces</p>
+        <dl class="cifras-secundarias" id="cifras-secundarias"></dl>
+      </div>
+
+      <h3 class="titulo-bloque">Semáforo por archivo y hoja</h3>
+      <div class="tabla-desplazable">
+        <table id="tabla-hojas">
+          <thead><tr><th>Estado</th><th>Archivo · hoja</th><th>Columna de monto</th><th class="num">Filas</th><th class="num">Total real</th><th class="num">Oculto</th><th class="num">Hallazgos</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="ayuda nota-monto">Si la columna de monto no es la correcta, cámbiela en la tabla y el resultado se recalcula.</p>
+
+      <div class="detalle-cabecera">
+        <h3>Detalle de hallazgos <span id="conteo-detalle" class="conteo"></span></h3>
+        <div class="filtros">
+          <label for="filtro-severidad">Mostrar</label>
+          <select id="filtro-severidad">
+            <option value="alta-media">Altos y medios</option>
+            <option value="alta">Solo altos</option>
+            <option value="">Todos</option>
+          </select>
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo"></select>
+          <label for="filtro-archivo">Archivo</label>
+          <select id="filtro-archivo"></select>
+        </div>
+      </div>
+      <div class="tabla-desplazable">
+        <table id="tabla-hallazgos">
+          <thead><tr><th>Tipo</th><th>Archivo · hoja</th><th class="num">Fila</th><th>Código</th><th>Detalle</th><th class="num">Monto</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="ayuda" id="aviso-recorte" hidden></p>
+
+      <div class="acciones exportar">
+        <button type="button" id="boton-excel" class="principal">Descargar Excel revisado</button>
+        <button type="button" id="boton-csv">Descargar todos los hallazgos (CSV)</button>
+        <button type="button" id="boton-imprimir">Imprimir o guardar PDF</button>
+      </div>
+      <p class="ayuda">El Excel revisado trae RESUMEN, HALLAZGOS y una hoja LIMPIO por tipo de tabla: solo filas visibles y con datos, con una columna REVISAR que marca duplicados y fechas.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Herramienta de apoyo. Detecta señales para revisar; no decide qué se factura. Los montos se suman tal como están en la columna de monto elegida, sin IGV ni ajustes.</p>
+  </footer>
+
+  <script src="vendor/xlsx.full.min.js" onerror="this.remove()"></script>
+  <script src="js/lectura.js"></script>
+  <script src="js/validaciones.js"></script>
+  <script src="js/exportar.js"></script>
+  <script src="js/datos-ejemplo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
